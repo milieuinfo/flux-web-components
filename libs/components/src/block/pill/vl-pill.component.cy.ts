@@ -15,6 +15,7 @@ const mount = ({
     isInMap,
     type,
     content = 'Pill',
+    handleCheck,
     handleClick,
 }: {
     checkable?: boolean;
@@ -25,7 +26,8 @@ const mount = ({
     isInMap?: boolean;
     type?: (typeof PILL_TYPES)[number];
     content?: string;
-    handleClick?: () => void;
+    handleCheck?: (event: CustomEvent) => void;
+    handleClick?: (event: MouseEvent) => void;
 }) =>
     cy.mount(html`
         <vl-pill
@@ -37,11 +39,72 @@ const mount = ({
             type=${type || nothing}
             checked=${checked || nothing}
             isInMap=${isInMap || nothing}
+            @check=${handleCheck || nothing}
             @click=${handleClick || nothing}
         >
             ${content}
         </vl-pill>
     `);
+
+// Lang genoeg om het midden van de pill op de tekst te leggen: daar stuurt Cypress in Chromium de klik naar de host.
+const TEXT = 'Kenmerk';
+
+const CLICKS_ON_THE_PILL: Record<string, () => void> = {
+    'a click on the pill': () => cy.get('vl-pill').click(),
+    'click() from code': () => cy.get('vl-pill').then(($pill) => $pill[0].click()),
+};
+
+// cy.click() bootst events na op één element. Via het Chrome DevTools Protocol verloopt de klik als echte muisinvoer
+// en kiest de browser zelf het element onder de muis.
+const realClick = (getRect: (pill: HTMLElement) => DOMRect) => {
+    cy.get('vl-pill').shadow().find('label').should('be.visible');
+    cy.get('vl-pill').then(($pill) => {
+        const autWindow = $pill[0].ownerDocument.defaultView!;
+        const frame = autWindow.frameElement!.getBoundingClientRect();
+        const scale = frame.width / autWindow.innerWidth;
+        const rect = getRect($pill[0]);
+        const x = frame.left + (rect.left + rect.width / 2) * scale;
+        const y = frame.top + (rect.top + rect.height / 2) * scale;
+        (['mousePressed', 'mouseReleased'] as const).forEach((type) =>
+            cy.then(() =>
+                Cypress.automation('remote:debugger:protocol', {
+                    command: 'Input.dispatchMouseEvent',
+                    params: { type, x, y, button: 'left', clickCount: 1 },
+                }),
+            ),
+        );
+    });
+};
+
+const USER_INPUT: Record<string, () => void> = {
+    'a real mouse click on the text': () =>
+        realClick((pill) => {
+            const text = pill.ownerDocument.createRange();
+            text.selectNodeContents(pill);
+            return text.getBoundingClientRect();
+        }),
+    'a real mouse click on the check box': () =>
+        realClick((pill) => pill.shadowRoot!.querySelector('.vl-icon')!.getBoundingClientRect()),
+    'the space bar on the checkbox': () => {
+        cy.get('vl-pill').shadow().find('input').focus();
+        cy.press(Cypress.Keyboard.Keys.SPACE);
+    },
+    'a forced click on the label, the existing workaround': () =>
+        cy.get('vl-pill').shadow().find('label').click({ force: true }),
+};
+
+const OTHER_VARIANTS = {
+    default: {},
+    closable: { closable: true },
+    clickable: { clickable: true },
+    'closable and checkable': { closable: true, checkable: true },
+};
+
+const shouldHaveChecked = (handleCheck: sinon.SinonStub, checks: boolean[]) =>
+    cy.get('vl-pill').should(($pill) => {
+        expect(handleCheck.args.map(([event]) => event.detail.checked)).to.deep.equal(checks);
+        expect($pill).to.have.prop('checked', checks[checks.length - 1] ?? false);
+    });
 
 describe('cypress-component - block components - vl-pill', () => {
     it('should contain a text', () => {
@@ -81,13 +144,14 @@ describe('cypress-component - block components - vl-pill', () => {
             .find('input.vl-pill--checkable__checkbox')
             .should('not.have.attr', 'checked');
 
-        cy.getDataCy('pill').shadow().find('.vl-pill').click({ force: true });
+        cy.getDataCy('pill').click();
 
         cy.getDataCy('pill').shadow().find('input.vl-pill--checkable__checkbox').should('have.attr', 'checked');
     });
 
     it('should contain a checkable pill that is disabled and when clicking, does not enable the checkbox', () => {
-        mount({ checkable: true, disabled: true });
+        const handleCheck = cy.stub();
+        mount({ checkable: true, disabled: true, handleCheck });
         cy.getDataCy('pill')
             .shadow()
             .find('.vl-pill')
@@ -98,10 +162,73 @@ describe('cypress-component - block components - vl-pill', () => {
                 expect($input).to.not.have.attr('checked');
             });
 
-        cy.getDataCy('pill').shadow().find('.vl-pill').click({ force: true });
+        CLICKS_ON_THE_PILL['click() from code']();
 
         cy.getDataCy('pill').shadow().find('input.vl-pill--checkable__checkbox').should('not.have.attr', 'checked');
+        shouldHaveChecked(handleCheck, []);
     });
+
+    Object.entries({ ...CLICKS_ON_THE_PILL, ...USER_INPUT }).forEach(([name, click]) =>
+        it(`should check and uncheck a checkable pill exactly once per action with ${name}`, () => {
+            const handleCheck = cy.stub();
+            mount({ checkable: true, content: TEXT, handleCheck });
+
+            click();
+            shouldHaveChecked(handleCheck, [true]);
+
+            click();
+            shouldHaveChecked(handleCheck, [true, false]);
+        }),
+    );
+
+    Object.entries(OTHER_VARIANTS).forEach(([variant, attributes]) =>
+        it(`should not check a ${variant} pill with a click on the pill or click() from code`, () => {
+            const handleCheck = cy.stub();
+            mount({ ...attributes, content: TEXT, handleCheck });
+            cy.get('vl-pill').shadow().find('.vl-pill').should('exist');
+
+            Object.values(CLICKS_ON_THE_PILL).forEach((click) => click());
+
+            shouldHaveChecked(handleCheck, []);
+        }),
+    );
+
+    it('should check a checkable pill with click() right after the pill is added', () => {
+        const handleCheck = cy.stub();
+        cy.mount(html`<div id="pill-container"></div>`);
+
+        cy.get('#pill-container').then(($container) => {
+            const pill = $container[0].ownerDocument.createElement('vl-pill');
+            pill.setAttribute('checkable', '');
+            pill.textContent = TEXT;
+            pill.addEventListener('check', handleCheck);
+            $container[0].append(pill);
+
+            pill.click();
+        });
+
+        shouldHaveChecked(handleCheck, [true]);
+    });
+
+    Object.entries(CLICKS_ON_THE_PILL).forEach(([name, click]) =>
+        it(`should not check a checkable pill while a click listener calls preventDefault, with ${name}`, () => {
+            const handleCheck = cy.stub();
+            const veto = { active: true };
+            const handleClick = (event: MouseEvent) => {
+                if (veto.active) {
+                    event.preventDefault();
+                }
+            };
+            mount({ checkable: true, content: TEXT, handleCheck, handleClick });
+
+            click();
+            shouldHaveChecked(handleCheck, []);
+
+            cy.then(() => (veto.active = false));
+            click();
+            shouldHaveChecked(handleCheck, [true]);
+        }),
+    );
 
     it('should contain a checkable pill that is disabled and checked, as it is checked, should show a checkmark', () => {
         mount({ checkable: true, disabled: true, checked: true });
