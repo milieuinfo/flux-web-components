@@ -1,9 +1,11 @@
 import { ArgTypes } from '@storybook/web-components-vite';
-import { CATEGORIES, TYPES } from '@resources/utils-storybook';
+import { CATEGORIES, CONTROLS, TYPES } from '@resources/utils-storybook';
 import { action } from 'storybook/actions';
 
 export const cookieConsentArgs = {
     analytics: false,
+    analyticsLevel: '',
+    analyticsDefaultLevel: '',
     autoOpenDisabled: false,
     autoOptInFunctionalDisabled: false,
     owner: '',
@@ -11,16 +13,46 @@ export const cookieConsentArgs = {
     matomoId: '',
     matomoUrl: '',
     onClose: action('vl-close'),
+    onAnalyticsLevelChange: action('vl-analytics-level-change'),
 };
 
 export const cookieConsentArgTypes: ArgTypes<typeof cookieConsentArgs> = {
     analytics: {
         name: 'analytics',
-        description: 'Attribuut wordt gebruikt om het verwerken van gebruikersstatistieken te activeren.',
+        description: 'Deprecated: dit attribuut doet niets meer. Gebruik `analytics-level`.',
         table: {
             type: { summary: TYPES.BOOLEAN },
             category: CATEGORIES.ATTRIBUTES,
             defaultValue: { summary: String(cookieConsentArgs.analytics) },
+        },
+    },
+    analyticsLevel: {
+        name: 'analytics-level',
+        description:
+            'Het hoogste niveau van statistieken dat de toepassing aanbiedt: `minimal` (anonieme statistieken, zonder ' +
+            'cookies) of `detailed` (uitgebreide statistieken, met cookies). De bezoeker kiest in de modal een niveau tot ' +
+            'en met dit niveau. Zonder dit attribuut is er geen keuze en laadt Matomo niet. Wordt gelezen wanneer de ' +
+            'component aan de pagina toegevoegd wordt.',
+        options: ['', 'minimal', 'detailed'],
+        control: { type: CONTROLS.SELECT },
+        table: {
+            type: { summary: TYPES.STRING },
+            category: CATEGORIES.ATTRIBUTES,
+            defaultValue: { summary: cookieConsentArgs.analyticsLevel },
+        },
+    },
+    analyticsDefaultLevel: {
+        name: 'analytics-default-level',
+        description:
+            'Het niveau van statistieken dat vooraf aangevinkt is en geldt zolang de bezoeker geen keuze bewaarde: ' +
+            '`none`, `minimal` of `detailed`. Standaard gelijk aan `analytics-level`, en nooit hoger. Wordt gelezen ' +
+            'wanneer de component aan de pagina toegevoegd wordt.',
+        options: ['', 'none', 'minimal', 'detailed'],
+        control: { type: CONTROLS.SELECT },
+        table: {
+            type: { summary: TYPES.STRING },
+            category: CATEGORIES.ATTRIBUTES,
+            defaultValue: { summary: cookieConsentArgs.analyticsDefaultLevel },
         },
     },
     autoOpenDisabled: {
@@ -65,7 +97,8 @@ export const cookieConsentArgTypes: ArgTypes<typeof cookieConsentArgs> = {
     matomoId: {
         name: 'matomo-id',
         description:
-            'Bepaald matomo id. Dit moet in combinatie met `matomo-url` gebruikt worden. Wanneer deze 2 properties ingesteld zijn, wordt niet meer `window.location.host` gekeken om de matomo id & url te bepalen.',
+            'Het site-id in de Matomo-omgeving. Matomo laadt enkel samen met `matomo-url` en `analytics-level`, en ' +
+            'volgt het niveau van statistieken dat de bezoeker kiest.',
         table: {
             type: { summary: TYPES.NUMBER },
             category: CATEGORIES.ATTRIBUTES,
@@ -75,7 +108,8 @@ export const cookieConsentArgTypes: ArgTypes<typeof cookieConsentArgs> = {
     matomoUrl: {
         name: 'matomo-url',
         description:
-            'Bepaald matomo url. Dit moet in combinatie met `matomo-id` gebruikt worden. Wanneer deze 2 properties ingesteld zijn, wordt niet meer `window.location.host` gekeken om de matomo id & url te bepalen.',
+            'De URL van de Matomo-omgeving, met een `/` op het einde. Matomo laadt enkel samen met `matomo-id` en ' +
+            '`analytics-level`.',
         table: {
             type: { summary: TYPES.STRING },
             category: CATEGORIES.ATTRIBUTES,
@@ -85,6 +119,15 @@ export const cookieConsentArgTypes: ArgTypes<typeof cookieConsentArgs> = {
     onClose: {
         name: 'vl-close',
         description: 'Afgevuurd nadat het cookie-consent modal gesloten wordt.',
+        table: {
+            category: CATEGORIES.EVENTS,
+        },
+    },
+    onAnalyticsLevelChange: {
+        name: 'vl-analytics-level-change',
+        description:
+            'Afgevuurd wanneer het niveau van statistieken wijzigt, na "Bewaar keuze" of `reset()`. Het nieuwe niveau ' +
+            'staat in `event.detail.level`.',
         table: {
             category: CATEGORIES.EVENTS,
         },

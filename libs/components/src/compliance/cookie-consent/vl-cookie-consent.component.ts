@@ -2,8 +2,23 @@ import { BaseHTMLElement, registerWebComponents, webComponentConditional } from 
 import { vlGridStyles, vlLegacyStyles } from '@domg-wc/styles';
 import { VlButtonComponent } from '../../atom/button';
 import { VlModalComponent } from '../../block/modal';
-import { analytics } from './util/analytics.util';
+import { VlRadioComponent, VlRadioGroupComponent } from '../../form/radio-group';
+import {
+    AnalyticsLevel,
+    analyticsLevelsUpTo,
+    lowestAnalyticsLevel,
+    parseAnalyticsLevel,
+} from '../analytics/analytics-level';
+import { connectMatomo } from './connect-matomo';
 import './vl-cookie-consent-opt-in.component';
+
+const ANALYTICS_LEVEL_LABELS: Record<AnalyticsLevel, string> = {
+    none: 'Geen statistieken: we meten je bezoek niet.',
+    minimal: "Anonieme statistieken: we tellen welke pagina's bezocht worden, zonder cookies.",
+    detailed:
+        'Uitgebreide statistieken: we meten ook hoe je door de website navigeert en op welke links je klikt, met ' +
+        'cookies die je browser herkennen bij een volgend bezoek.',
+};
 
 @webComponentConditional('vl-modal', 'vl-cookie-consent')
 export class VlCookieConsent extends BaseHTMLElement {
@@ -25,9 +40,13 @@ export class VlCookieConsent extends BaseHTMLElement {
     >;
     private _cookieConsentDateCookieName: string;
     private _cookieConsentResetDate: Date;
+    private _analyticsLevelCookieName = 'analytics-level';
+    // het hoogste niveau dat de toepassing aanbiedt, en het niveau dat vooraf aangevinkt is
+    private _offeredAnalyticsLevel: AnalyticsLevel = 'none';
+    private _defaultAnalyticsLevel: AnalyticsLevel = 'none';
 
     static {
-        registerWebComponents([VlButtonComponent, VlModalComponent]);
+        registerWebComponents([VlButtonComponent, VlModalComponent, VlRadioGroupComponent, VlRadioComponent]);
     }
 
     constructor() {
@@ -38,7 +57,7 @@ export class VlCookieConsent extends BaseHTMLElement {
                 <span data-vl-owner>Departement Omgeving</span> maakt op de websites waarvoor zij verantwoordelijk is gebruik van "cookies" en vergelijkbare internettechnieken. Cookies zijn kleine "tekstbestanden" die worden gebruikt om onze websites en apps beter te laten werken en jouw surfervaring te verbeteren. Zij kunnen worden opgeslagen in de context van de webbrowser(s) die je gebruikt bij het bezoeken van onze website(s).
               </div>
               <div class="vl-column vl-column--12">
-                Er zijn verschillende soorten cookies, en deze hebben ook een verschillende doelstelling en geldigheidsduur. Een beperkt aantal cookies (essenti&#235;le cookies) zijn absoluut noodzakelijk, deze zijn altijd anoniem. Andere cookies dragen bij aan het gebruikscomfort, je hebt de keuze om deze al dan niet te aanvaarden.</div>
+                Er zijn verschillende soorten cookies, en deze hebben ook een verschillende doelstelling en geldigheidsduur. Een beperkt aantal cookies (essenti&#235;le cookies) zijn absoluut noodzakelijk, deze zijn altijd anoniem. Andere cookies dragen bij aan het gebruikscomfort of meten hoe de website gebruikt wordt, je hebt de keuze om deze al dan niet te aanvaarden.</div>
               <div class="vl-column vl-column--12">
                 Op <a id="link" href="https://www.omgevingvlaanderen.be/privacy" target="_blank">https://www.omgevingvlaanderen.be/privacy</a> vind je meer informatie over de manier waarop <span data-vl-owner>Departement Omgeving</span> omgaat met uw privacy:
                 <ul>
@@ -67,13 +86,20 @@ export class VlCookieConsent extends BaseHTMLElement {
         }
         this._processOptIns();
         this._element.appendChild(this._getButtonTemplate());
-        if (!this._isAutoOpenDisabled) {
-            (this as any)._open();
-        }
     }
 
     static get _observedAttributes() {
-        return ['owner', 'link', 'matomo-id', 'matomo-url', 'analytics'];
+        return ['owner', 'link', 'matomo-id', 'matomo-url'];
+    }
+
+    /**
+     * Het niveau van de statistieken dat nu geldt: de bewaarde keuze van de bezoeker, anders het niveau dat vooraf
+     * aangevinkt is. Nooit hoger dan `analytics-level`.
+     * @return {AnalyticsLevel}
+     */
+    get analyticsLevel(): AnalyticsLevel {
+        const chosenLevel = parseAnalyticsLevel(this._getCookie(this._analyticsLevelCookieName));
+        return lowestAnalyticsLevel(chosenLevel ?? this._defaultAnalyticsLevel, this._offeredAnalyticsLevel);
     }
 
     get _isAutoOpenDisabled() {
@@ -111,16 +137,14 @@ export class VlCookieConsent extends BaseHTMLElement {
     connectedCallback() {
         super.connectedCallback();
 
-        // we willen wachten tot cookie-consent element is gerenderd om te zien of matomo uitdrukkelijk is geconfigureerd,
-        // voor we het matomo script opbouwen
+        // de attributen voor statistieken en Matomo lezen we eenmalig, wanneer de component in de pagina staat
         if (!this.initialized) {
             this.initialized = true;
-            const matomoId = this.getAttribute('matomo-id');
-            const matomoUrl = this.getAttribute('matomo-url');
-            if (matomoId && matomoUrl) {
-                analytics.setMatomoConfig(parseInt(matomoId), matomoUrl);
+            this._initAnalytics();
+            this._connectMatomo();
+            if (!this._isAutoOpenDisabled) {
+                this._open(false);
             }
-            this.__addAnalyticsIfOptedIn();
         }
 
         this._modalElement?.on('close', this._dispatchCloseEvent);
@@ -147,15 +171,19 @@ export class VlCookieConsent extends BaseHTMLElement {
         this._setCookie(this._cookieConsentCookieName, true);
         this._setCookie(this._cookieConsentDateCookieName, new Date().getTime());
         this._submitOptIns();
+        this._submitAnalyticsLevel();
     }
 
     /**
-     * Verwijdert al de cookies en herstelt de opt-in waarden naar de initiële toestand.
+     * Verwijdert al de cookies en herstelt de opt-in waarden en het niveau van de statistieken naar de initiële toestand.
      * @return {void}
      */
     reset() {
+        const previousAnalyticsLevel = this.analyticsLevel;
         this._deleteCookie(this._cookieConsentCookieName);
         this._deleteCookie(this._cookieConsentDateCookieName);
+        this._deleteCookie(this._analyticsLevelCookieName);
+        this._analyticsRadioGroupElement?.setAttribute('value', this._defaultAnalyticsLevel);
         Object.values(this._optIns).forEach((optIn) => {
             this._deleteCookie((optIn as any).name);
             this._resetOptInValue(optIn);
@@ -163,6 +191,7 @@ export class VlCookieConsent extends BaseHTMLElement {
                 (optIn as any).callback.deactivated();
             }
         });
+        this._dispatchAnalyticsLevelChange(previousAnalyticsLevel);
     }
 
     /**
@@ -221,11 +250,23 @@ export class VlCookieConsent extends BaseHTMLElement {
         return this._modalElement?.isOpen();
     }
 
-    _getButtonTemplate() {
+    get _buttonElement() {
+        return this._element.querySelector('vl-button[slot="button"]');
+    }
+
+    get _analyticsRadioGroupElement() {
+        return this._element.querySelector('#analytics-level');
+    }
+
+    _getButtonText() {
         const filteredOptIns = Object.values(this._optIns).filter((optIn: any) => optIn.name !== 'functional');
-        const text = filteredOptIns.length > 0 ? 'Bewaar keuze' : 'Ik begrijp het';
+        const hasChoice = filteredOptIns.length > 0 || this._offeredAnalyticsLevel !== 'none';
+        return hasChoice ? 'Bewaar keuze' : 'Ik begrijp het';
+    }
+
+    _getButtonTemplate() {
         const template = this._template(`
-      <vl-button slot="button">${text}</vl-button>
+      <vl-button slot="button">${this._getButtonText()}</vl-button>
     `);
         template.querySelector<VlButtonComponent>('vl-button')?.addEventListener('click', () => {
             this.close();
@@ -256,7 +297,8 @@ export class VlCookieConsent extends BaseHTMLElement {
             forced ||
             !this._getCookieConsentCookie() ||
             !this._heeftCookieConsentDateCookie() ||
-            !this._isCookieConsentCookieGeldig()
+            !this._isCookieConsentCookieGeldig() ||
+            this._isAnalyticsChoiceMissing()
         ) {
             this._modalElement.open();
         }
@@ -344,8 +386,100 @@ export class VlCookieConsent extends BaseHTMLElement {
         });
     }
 
-    _addAnalytics() {
-        analytics.initializeTracking();
+    _initAnalytics() {
+        if (this.hasAttribute('analytics')) {
+            console.warn(
+                'Het attribuut `analytics` van `<vl-cookie-consent>` doet niets meer. Gebruik `analytics-level`.'
+            );
+        }
+
+        const offeredLevel = this._readAnalyticsLevelAttribute('analytics-level') ?? 'none';
+        const defaultLevel = this._readAnalyticsLevelAttribute('analytics-default-level') ?? offeredLevel;
+        this._offeredAnalyticsLevel = offeredLevel;
+        this._defaultAnalyticsLevel = lowestAnalyticsLevel(defaultLevel, offeredLevel);
+        if (this._defaultAnalyticsLevel !== defaultLevel) {
+            console.warn(
+                `Het attribuut \`analytics-default-level\` van \`<vl-cookie-consent>\` is hoger dan \`analytics-level\`: ` +
+                    `het niveau '${this._defaultAnalyticsLevel}' wordt vooraf aangevinkt.`
+            );
+        }
+
+        if (offeredLevel !== 'none') {
+            this._formGridElement.appendChild(this._getAnalyticsTemplate());
+            this._buttonElement!.textContent = this._getButtonText();
+        }
+    }
+
+    _readAnalyticsLevelAttribute(name: string): AnalyticsLevel | undefined {
+        const value = this.getAttribute(name);
+        if (value === null) {
+            return undefined;
+        }
+        const level = parseAnalyticsLevel(value);
+        if (!level) {
+            console.warn(
+                `Het attribuut \`${name}\` van \`<vl-cookie-consent>\` heeft een ongeldige waarde '${value}'. ` +
+                    `Gebruik 'none', 'minimal' of 'detailed'.`
+            );
+        }
+        return level;
+    }
+
+    _getAnalyticsTemplate() {
+        const radios = analyticsLevelsUpTo(this._offeredAnalyticsLevel)
+            .map((level) => `<vl-radio value="${level}">${ANALYTICS_LEVEL_LABELS[level]}</vl-radio>`)
+            .join('');
+        return this._template(`
+        <div class="vl-column vl-column--12">
+          <p>Om onze websites en apps te verbeteren, meten we met Matomo hoe ze gebruikt worden. Je kiest zelf hoeveel we meten.</p>
+          <vl-radio-group id="analytics-level" name="analytics-level" label="Statistieken" block value="${this.analyticsLevel}">
+            ${radios}
+          </vl-radio-group>
+        </div>
+      `);
+    }
+
+    _connectMatomo() {
+        const matomoId = this.getAttribute('matomo-id');
+        const matomoUrl = this.getAttribute('matomo-url');
+        if (!matomoId || !matomoUrl) {
+            return;
+        }
+        if (this._offeredAnalyticsLevel === 'none') {
+            console.warn(
+                'Matomo laadt niet: `<vl-cookie-consent>` heeft naast `matomo-id` en `matomo-url` ook ' +
+                    "`analytics-level` nodig, met als waarde 'minimal' of 'detailed'."
+            );
+            return;
+        }
+        connectMatomo(this, { siteId: parseInt(matomoId), url: matomoUrl });
+    }
+
+    _isAnalyticsChoiceMissing() {
+        return (
+            this._offeredAnalyticsLevel !== 'none' &&
+            parseAnalyticsLevel(this._getCookie(this._analyticsLevelCookieName)) === undefined
+        );
+    }
+
+    _submitAnalyticsLevel() {
+        if (this._offeredAnalyticsLevel === 'none') {
+            return;
+        }
+        const previousLevel = this.analyticsLevel;
+        const chosenLevel =
+            parseAnalyticsLevel(this._analyticsRadioGroupElement?.getAttribute('value')) ?? previousLevel;
+        this._setCookie(this._analyticsLevelCookieName, chosenLevel);
+        this._dispatchAnalyticsLevelChange(previousLevel);
+    }
+
+    _dispatchAnalyticsLevelChange(previousLevel: AnalyticsLevel) {
+        const level = this.analyticsLevel;
+        if (level !== previousLevel) {
+            this.dispatchEvent(
+                new CustomEvent('vl-analytics-level-change', { detail: { level }, bubbles: true, composed: true })
+            );
+        }
     }
 
     _getCookie(name: string) {
@@ -392,22 +526,6 @@ export class VlCookieConsent extends BaseHTMLElement {
             !isNaN(this._getCookieConsentDateCookie()) &&
             new Date(this._getCookieConsentDateCookie()) > this._cookieConsentResetDate
         );
-    }
-
-    _analyticsChangedCallback(oldValue: any, newValue: any) {
-        if (newValue != undefined && this.initialized) {
-            this.__addAnalyticsIfOptedIn();
-        }
-    }
-
-    __addAnalyticsIfOptedIn(): void {
-        if (!this._isFunctionalOptInDisabled) {
-            this._addAnalytics();
-        } else {
-            console.error(
-                'analytics kunnen alleen toegevoegd worden wanneer de functionele cookies opt-in geactiveerd werd!'
-            );
-        }
     }
 
     _ownerChangedCallback(oldValue: any, newValue: any) {
