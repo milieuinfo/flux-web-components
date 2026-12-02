@@ -17,7 +17,10 @@ describe('cypress-e2e - block components - vl-pill - all variants story', () => 
         cy.visit(pillAllVariantsUrl);
 
         ['default', 'success', 'warning', 'error', 'disabled'].map((type) => {
-            ['default', 'closable', 'checkable', 'clickable'].map((variant) => {
+            (type === 'disabled'
+                ? ['checkable', 'clickable']
+                : ['default', 'closable', 'checkable', 'clickable']
+            ).map((variant) => {
                 ['unchecked', 'checked'].map((checked) => {
                     const typeSelector = type === 'default' ? '' : `[type=${type}]`;
                     const variantSelector = variant !== 'default' ? `[${variant}]` : '';

@@ -6,6 +6,30 @@ registerWebComponents([VlPillComponent]);
 
 const PILL_TYPES = ['success', 'warning', 'error'] as const;
 
+// Cypress kan de accessible name niet opvragen; via het Chrome DevTools Protocol (enkel Chromium) krijg je de naam
+// zoals de browser die berekent, inclusief de slot-content over de shadow DOM-grens heen.
+const shouldHaveAccessibleName = (element: Element, expectedName: string) => {
+    const runnerWindow = window.top as Window & { vlPillAxTarget?: Element };
+    runnerWindow.vlPillAxTarget = element;
+
+    return cy
+        .then(() =>
+            Cypress.automation('remote:debugger:protocol', {
+                command: 'Runtime.evaluate',
+                params: { expression: 'window.vlPillAxTarget' },
+            })
+        )
+        .then(({ result }) => {
+            delete runnerWindow.vlPillAxTarget;
+            return Cypress.automation('remote:debugger:protocol', {
+                command: 'Accessibility.getPartialAXTree',
+                params: { objectId: result.objectId, fetchRelatives: false },
+            });
+        })
+        .its('nodes.0.name.value')
+        .should('equal', expectedName);
+};
+
 const mount = ({
     checkable,
     checked,
@@ -128,5 +152,43 @@ describe('cypress-component - block components - vl-pill', () => {
         const handleClick = cy.stub();
         mount({ clickable: true, handleClick, disabled: true });
         cy.getDataCy('pill').shadow().find('button').should('be.disabled');
+    });
+});
+
+describe('cypress-component - block components - vl-pill - close button', () => {
+    it('should name each close button after the label of its pill', () => {
+        cy.mount(html`
+            <vl-pill closable data-cy="pill-1">Optie 1</vl-pill>
+            <vl-pill closable data-cy="pill-2">Optie 2</vl-pill>
+        `);
+
+        cy.getDataCy('pill-1')
+            .shadow()
+            .find('.vl-pill__close')
+            .then(($button) => shouldHaveAccessibleName($button[0], 'Verwijder Optie 1'));
+        cy.getDataCy('pill-2')
+            .shadow()
+            .find('.vl-pill__close')
+            .then(($button) => shouldHaveAccessibleName($button[0], 'Verwijder Optie 2'));
+    });
+
+    it('should update the name of the close button when the label of the pill changes', () => {
+        mount({ closable: true, content: 'Optie 1' });
+
+        cy.getDataCy('pill').then(($pill) => {
+            $pill[0].textContent = '12.34 m';
+        });
+
+        cy.getDataCy('pill')
+            .shadow()
+            .find('.vl-pill__close')
+            .then(($button) => shouldHaveAccessibleName($button[0], 'Verwijder 12.34 m'));
+    });
+
+    it('should be accessible', () => {
+        mount({ closable: true, content: 'Optie 1' });
+        cy.injectAxe();
+
+        cy.checkA11y('vl-pill');
     });
 });

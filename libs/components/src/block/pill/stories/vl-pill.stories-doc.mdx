@@ -62,10 +62,29 @@ en iconografie voor maximale toegankelijkheid.
 
 Controleer aangepaste kleuren op contrast en pas de verschillende kleurenblindheid emulaties toe.
 
+### Disabled
+
+Gebruik `disabled` enkel bij een checkable of clickable pill. Dat zijn echte bedieningselementen: de schermlezer meldt
+de toestand, en de lichtere tekst van een uitgeschakeld element valt onder de uitzondering op het kleurencontrast.
+
+Bij een gewone of een closable pill is `disabled` enkel visueel: een schermlezer meldt die toestand niet, en de tekst
+haalt het minimale kleurencontrast van 4.5:1 niet. Heeft de toestand betekenis, bijvoorbeeld een filter die niet
+beschikbaar is, zeg het dan in de tekst, bv. "Optie 1 (niet beschikbaar)".
+
+### Verwijderknop
+
+De verwijderknop van een closable pill krijgt als naam "Verwijder" gevolgd door de tekst van de pill, bv. "Verwijder
+Optie 1". Hou de tekst van de pill daarom kort en uniek op de pagina.
+
 ### Kleurencontrast
 
 Open Chrome Developer Tools, inspecteer het element. Er wordt een tooltip getoond met een groen vinkje indien
 het kleurencontrast voldoende is.
+
+Controleer het contrast in elke toestand: de tekst (`--vl-pill--text-color`) op de achtergrond
+(`--vl-pill--background-color`), én bij hover de tekst (`--vl-pill--text-color-action`) op de hover-achtergrond
+(`--vl-pill--background-color-action`). Tekst heeft minstens 4.5:1 nodig, het kruisje van de verwijderknop en de rand
+van het selectievakje van een checkable pill minstens 3:1.
 
 ### Kleurenblindheid emulatie
 
