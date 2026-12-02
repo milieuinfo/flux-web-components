@@ -153,7 +153,7 @@ export const sideNavigationLayoutArgTypes: ArgTypes<SideNavigationLayoutArgs> = 
         name: 'navigation',
         description:
             'Optioneel. Custom navigatie-component. Dit slot verwacht de ' +
-            '[vl-side-navigation-next](/docs/components-next-side-navigation-side-navigation--documentatie). Indien ' +
+            '[vl-side-navigation-next](./?path=/docs/components-block-next-side-navigation--documentatie). Indien ' +
             'niet gezet, wordt automatisch een `vl-side-navigation-next` gegenereerd op basis van de headings in de' +
             ' content slot.',
         table: {

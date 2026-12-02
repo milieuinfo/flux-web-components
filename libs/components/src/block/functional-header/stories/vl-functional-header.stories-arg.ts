@@ -121,8 +121,8 @@ export const functionalHeaderArgTypes: ArgTypes<typeof functionalHeaderArgs> = {
     skipToContentId: {
         name: 'skip-to-content-id',
         description:
-            'Aanbevolen voor [toegankelijkheidsrichtlijn 2.4 Blokken omzeilen](/?path=/docs/richtlijnen-toegankelijkheid-aanpak-2-bedienbaar-2-4-navigeerbaar--documentatie#blokken-omzeilen).' +
-            ' Vul hier de ID in van de eerste heading van de content.',
+            'Aanbevolen voor [toegankelijkheidsrichtlijn 2.4 Blokken omzeilen](./?path=/docs/richtlijnen-toegankelijkheid-aanpak-2-bedienbaar-2-4-navigeerbaar--documentatie#blokken-omzeilen).' +
+            ' Vul hier de ID in van de eerste heading van de content.<br>Dit attribuut is niet reactief.',
         table: {
             type: { summary: TYPES.STRING },
             category: CATEGORIES.ATTRIBUTES,

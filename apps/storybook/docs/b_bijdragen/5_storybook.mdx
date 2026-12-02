@@ -1,5 +1,5 @@
 import { Meta, Source } from '@storybook/addon-docs/blocks';
-import storybookVoorbeeld from '../../resources/bijdragen/storybook-voorbeeld.ts?raw';
+import storybookVoorbeeld from '../../../../libs/components/src/block/proza-message/stories/vl-proza-message.stories.ts?raw';
 
 <Meta title="Bijdragen/Storybook"/>
 
@@ -44,8 +44,13 @@ Hierin wordt de basis configuratie van een Story bepaald, deze volgt het door St
 [Component Story Format (CSF)](https://storybook.js.org/docs/10/api/csf?renderer=web-components). Dit heeft typisch
 volgende structuur:
 
-- __title__: de titel van de Storybook entry, bv. `Components/accordion`
-Het deel voor de `/` (hier `Components`) bepaalt de hoofd-positie in het zij-menu
+- __id__: de vaste id van de Storybook entry, bv. `components-block-accordion`. Een markdown-link naar de docs
+          pagina is `/docs/[id]--documentatie`. In de description van een argType is dat
+          `./?path=/docs/[id]--documentatie`, want Storybook zet links in de argTypes-tabel niet om. Nieuwe
+          componenten gebruiken deze id ook als `id` van `FluxComponentMetaData` en als sleutel in de metadata JSON.
+- __title__: de titel van de Storybook entry, bv. `Components - Block/accordion`. Het deel voor de `/`
+             (hier `Components - Block`) bepaalt de hoofd-positie in het zij-menu
+- __tags__: `['autodocs']` zodat Storybook een docs pagina maakt
 - __args__ (optioneel): de argumenten gespecifieerd in het `[component].stories-arg.ts` bestand - dit wordt niet
                         gespecifieerd indien de args in de stories gezet worden (zie [stories](#stories))
 - __argTypes__: de argument-types gespecifieerd in het `[component].stories-arg.ts` bestand
@@ -58,17 +63,17 @@ Het deel voor de `/` (hier `Components`) bepaalt de hoofd-positie in het zij-men
 import { Meta } from '@storybook/web-components-vite';
 import { accordionArgs, accordionArgTypes } from './vl-accordion.stories-arg';
 import accordionDoc from './vl-accordion.stories-doc.mdx';
-import { storyArgTypes, storyArgs } from '@resources/utils-storybook';
 
 export default {
+    id: 'components-block-accordion',
     title: 'Components - Block/accordion',
-    args: storyArgs(accordionArgs),
-    argTypes: storyArgTypes(accordionArgTypes),
+    tags: ['autodocs'],
+    args: accordionArgs,
+    argTypes: accordionArgTypes,
     parameters: {
         docs: {
             page: accordionDoc,
         },
-        layout: 'centered',
     },
 } as Meta<typeof accordionArgs>;
 ```
@@ -124,12 +129,13 @@ Voor het schrijven van de Stories zelf hanteren we volgende richtlijnen:
 export const ProgressIndicatorDefault = Template.bind({}); // template om te gebruiken voor deze story
 ProgressIndicatorDefault.storyName = 'vl-progress-indicator - default';
 ProgressIndicatorDefault.args = {
+    activeStep: 1,
     steps: ['Stap 1/3: Aanvraag', 'Stap 2/3: Gegevens', 'Stap 3/3: Bevestigen'],
 };
 ```
 
 <details>
-    <summary>een story voorbeeld met verschillende templates </summary>
+    <summary>een story voorbeeld met meerdere stories</summary>
     <Source code={storybookVoorbeeld} language="ts" dark={true} format={true} />
 </details>
 
@@ -143,6 +149,9 @@ Het bestand heeft een naam conform: `[component].stories-arg.ts` en volgt volgen
 - args met een default waarde in de component krijgen de **default waarde van het type** (lege string `''`, `false`, `0`,
   ..) - hierdoor kan de default waarde afgetest worden; args zonder default waarde in de component krijgen een lege
   waarde
+- de default van de component wijkt soms af van die van het type, bv. `active-step` met default `1`. Geef die
+  default dan in elke story mee als arg, bv. `activeStep: 1`. Anders verwijdert een reset van de controls het
+  attribuut en krijgt de component `null` binnen in plaats van zijn default
 - **slots suffixen** we met het woord `slot` - bv. `titleSlot` of `defaultSlot`
 - voor events gebruiken we de [actions](https://storybook.js.org/docs/10/essentials/actions?renderer=web-components) van Storybook
   zodat het event getoond wordt in de actions sectie
@@ -150,7 +159,7 @@ Het bestand heeft een naam conform: `[component].stories-arg.ts` en volgt volgen
 > opgelet: maak geen gebruik van de Args-interface uit @storybook/web-components-vite omdat daardoor de types verloren gaan
 
 ```ts
-export const progressBarArgs = {
+export const progressIndicatorArgs = {
     activeStep: 0,
     focusOnChange: false,
     numeric: false,
@@ -169,7 +178,7 @@ De arg-types worden bij in het `[component].stories-arg.ts` bestand gezet en vol
 - maak gebruik van de **ArgTypes-interface** uit @storybook/web-components-vite
 - voor `categories` en `types` zijn er `CATEGORIES` en `TYPES` constanten voorzien
 - de defaultValue van de `argType` toont de default waarde in de component: is die gelijk aan de waarde in `args`,
-  verwijs dan naar `args`, conform `defaultValue: { summary: String(progressBarArgs.numeric) }`; wijkt ze af,
+  verwijs dan naar `args`, conform `defaultValue: { summary: String(progressIndicatorArgs.numeric) }`; wijkt ze af,
   noteer ze dan letterlijk, conform `defaultValue: { summary: String(1) }`
 
 Het ArgType volgt een vaste structuur:
@@ -208,7 +217,7 @@ activeStep: {
     <Source language="ts" dark={true} format={true}
             code={
             `
-            export const progressBarArgTypes: ArgTypes<typeof progressIndicatorArgs> = {
+            export const progressIndicatorArgTypes: ArgTypes<typeof progressIndicatorArgs> = {
                 activeStep: {
                     name: 'active-step',
                     description: 'Markeert een stap als de actieve.',
