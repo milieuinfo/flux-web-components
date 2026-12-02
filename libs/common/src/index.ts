@@ -8,6 +8,7 @@ export {
     dispatchNavigateToAnchor,
     enableAnchorNavigation,
     findHeadingInShadowRoot,
+    focusAnchorTarget,
     handleAnchorClick,
     navigateToAnchor,
 } from './util/anchor-navigation';

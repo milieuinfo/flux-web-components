@@ -50,6 +50,26 @@ pagina, zoals de globale header of een sticky functional header. Die elementen w
 hiervoor niets in te stellen. Zet je zelf een `scroll-margin-top` op een heading, dan blijft die behouden zolang de
 heading daarmee onder die elementen uitkomt.
 
+Daarna gaat de focus naar de heading (WCAG 2.4.3), zoals bij een gewone link naar een anker: met het toetsenbord en
+met een schermlezer ga je verder in de gekozen sectie. Een heading die niet focusbaar is, krijgt `tabindex="-1"`; bij
+een `vl-title` krijgt de heading in de `vl-title` de focus. In de overlay op mobiel of met `compact` blijft de focus
+op de link, want de overlay blijft open.
+
+## Toegankelijkheid van de uitklapknoppen
+
+Een knop om de onderliggende items uit of in te klappen heeft de titel van zijn sectie in de naam, bv. "Inleiding
+uitklappen" (WCAG 2.4.6). Die naam blijft gelijk als de items open zijn: of ze open of dicht zijn, meldt
+`aria-expanded`. In een custom table of contents haalt de component die titel uit de tekst van de link in hetzelfde
+`li`: geef de link dus een betekenisvolle tekst. Je hoeft zelf geen `label` of `aria-label` op de knop (met de class
+`toggle-button`) te zetten; de component zet het `label` van een `vl-button` en de `aria-label` van een gewone
+`button`. Geef je zelf een `label` of `aria-label`, bv. voor een pagina in een andere taal, dan blijft die staan.
+
+De uitklapknoppen zien er overal hetzelfde uit (WCAG 3.2.4): in de automatische inhoudstafel, in een sectie en in een
+custom table of contents met `<vl-button ghost icon="arrow-right-fat" class="toggle-button">` heeft het icoon dezelfde
+kleur en grootte, en het draait een kwartslag als de items open zijn. Bij hover, focus en active ziet elke uitklapknop
+eruit als een `vl-button` ghost. Dat geldt ook voor een gewone `<button class="toggle-button">` met een
+`<vl-icon icon="arrow-right-fat">` in een custom table of contents.
+
 ## Eigenschappen
 
 Het attribuut **`closed`** zorgt ervoor dat de inhoudstafel standaard verborgen is. Dit heeft enkel effect wanneer **`compact`** is gezet of bij mobiele weergave (viewport &lt; 768px); op desktop zonder compact wordt de navigatie altijd getoond.
