@@ -1,7 +1,7 @@
 import { MatomoShadowDomLinkTracking } from './matomo-shadow-dom-link-tracking.util';
 import { matomoWindow } from './matomo-window.util';
 
-describe('jest - components - cookie-consent - matomo shadow dom link tracking util', () => {
+describe('jest - components - analytics - matomo shadow dom link tracking util', () => {
     const LINK = 'https://www.example.com/document';
     let tracking: MatomoShadowDomLinkTracking;
     let matomoHandler: jest.Mock;
