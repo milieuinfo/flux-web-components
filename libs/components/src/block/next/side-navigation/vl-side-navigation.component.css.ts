@@ -20,6 +20,30 @@ const activeStateIndicator = css`
 `;
 
 /**
+ * Toestanden van een gewone uitklapknop, gelijk aan die van een vl-button ghost (zie vl-button-style.css.ts).
+ */
+const plainToggleButtonStateStyles = css`
+    color: var(--vl-color--action);
+    background-color: transparent;
+    border: 0.1rem solid transparent;
+
+    &:focus {
+        ${vlFocusOutlineMixin()}
+        color: var(--vl-color--action-tertiary-hover);
+        border-color: var(--vl-color--action-tertiary-border);
+        text-decoration: none;
+    }
+
+    &:hover,
+    &:active {
+        color: var(--vl-color--action-tertiary-hover);
+        border-color: var(--vl-color--action-tertiary-border-hover);
+        border-width: 0.2rem;
+        text-decoration: none;
+    }
+`;
+
+/**
  * CSS mixin for custom TOC toggle button styles.
  * Use this mixin to style vl-button elements used as toggle buttons in custom TOCs.
  */
@@ -38,13 +62,13 @@ export const customTocToggleButtonMixin = css`
         align-items: center;
         justify-content: center;
         border-radius: 0.3rem;
-
-        .vl-icon {
-            transition: transform 0.1s ease-in-out;
-        }
     }
 
-    &.showing-children::part(button) .vl-icon {
+    &::part(icon) {
+        transition: transform 0.1s ease-in-out;
+    }
+
+    &.showing-children::part(icon) {
         transform: rotate(90deg);
     }
 `;
@@ -209,8 +233,10 @@ export const vlSideNavigationLightDomStyles = css`
         font-weight: 500;
     }
 
-    /* Native button styling voor gegenereerde auto-sectie toggle (matcht shadow-nav). */
-    vl-side-navigation-next vl-side-navigation-section-next button.toggle-button {
+    /* Native button styling voor gegenereerde auto-sectie toggle en een gewone button in een custom TOC (matcht
+       shadow-nav). */
+    vl-side-navigation-next vl-side-navigation-section-next button.toggle-button,
+    vl-side-navigation-next .nav-item-wrapper button.toggle-button {
         flex-shrink: 0;
         width: 2.4rem;
         height: 2.4rem;
@@ -220,22 +246,10 @@ export const vlSideNavigationLightDomStyles = css`
         justify-content: center;
         margin: 0;
         border-radius: 0.3rem;
-        background: none;
-        border: none;
         cursor: pointer;
-        color: var(--vl-color--action-400);
         font-family: inherit;
-
-        &:hover {
-            background-color: transparent;
-            color: var(--vl-color--text);
-            text-decoration: none;
-        }
-
-        &:focus {
-            ${vlFocusOutlineMixin()}
-            background-color: transparent;
-        }
+        font-size: inherit;
+        ${plainToggleButtonStateStyles}
 
         vl-icon {
             transition: transform 0.1s ease-in-out;
@@ -243,6 +257,11 @@ export const vlSideNavigationLightDomStyles = css`
             &.showing-children {
                 transform: rotate(90deg);
             }
+        }
+
+        /* In een custom TOC zet toggleCustomTocChildren de klasse op de button. */
+        &.showing-children vl-icon {
+            transform: rotate(90deg);
         }
     }
 `;
@@ -444,18 +463,7 @@ export const vlSideNavigationStyles = css`
                     justify-content: center;
                     margin: 0;
                     border-radius: 0.3rem;
-                    color: var(--vl-color--action-400);
-
-                    &:hover {
-                        background-color: transparent;
-                        color: var(--vl-color--text);
-                        text-decoration: none;
-                    }
-
-                    &:focus {
-                        ${vlFocusOutlineMixin()}
-                        background-color: transparent;
-                    }
+                    ${plainToggleButtonStateStyles}
 
                     vl-icon {
                         transition: transform 0.1s ease-in-out;

@@ -509,6 +509,12 @@ export class VlSideNavigationComponent extends BaseLitElement {
     }
 
     /**
+     * Een link in de inhoudstafel zet de focus op de heading (WCAG 2.4.3), behalve in de overlay (mobiel of
+     * compact): die is een modale dialoog die open blijft, dus daar blijft de focus op de link.
+     */
+    private shouldFocusTocTarget = (): boolean => !(this.compact || this.isMobileView);
+
+    /**
      * Scroll behavior for TOC link navigation. Uses 'auto' when user prefers reduced motion (WCAG 2.3.3).
      */
     private get effectiveScrollBehavior(): ScrollBehavior {
@@ -785,7 +791,8 @@ export class VlSideNavigationComponent extends BaseLitElement {
             this.effectiveScrollBehavior,
             scrollRoot,
             this.maxDepth,
-            this.customTocAbortController.signal
+            this.customTocAbortController.signal,
+            this.shouldFocusTocTarget
         );
         this.setupIntersectionObserver();
     }
@@ -851,7 +858,8 @@ export class VlSideNavigationComponent extends BaseLitElement {
             this.effectiveScrollBehavior,
             scrollRoot,
             this.maxDepth,
-            this.customTocAbortController.signal
+            this.customTocAbortController.signal,
+            this.shouldFocusTocTarget
         );
 
         for (const el of slottedElements) {
@@ -886,6 +894,7 @@ export class VlSideNavigationComponent extends BaseLitElement {
                 scrollRoot: resolved.rootElement,
                 scrollBehavior: this.effectiveScrollBehavior,
                 maxDepth: resolved.maxDepth,
+                shouldFocusTarget: this.shouldFocusTocTarget,
             },
             state: {
                 activeHeadingIds: this.activeHeadingIds,
@@ -1045,6 +1054,7 @@ export class VlSideNavigationComponent extends BaseLitElement {
                 scrollRoot: rootElement,
                 scrollBehavior: this.effectiveScrollBehavior,
                 maxDepth: this.maxDepth,
+                shouldFocusTarget: this.shouldFocusTocTarget,
             },
             state: {
                 activeHeadingIds: this.activeHeadingIds,

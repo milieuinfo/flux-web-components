@@ -1,5 +1,8 @@
-import { scrollIntoViewBelowSticky } from '@domg-wc/common';
+import { focusAnchorTarget, scrollIntoViewBelowSticky } from '@domg-wc/common';
 import { extractHeadingIdsFromLinks, findHeadingElementById } from './vl-side-navigation-scanner.utils';
+
+// De naam die de component zelf aan een toggle-knop gaf; een andere naam komt van de afnemer.
+const generatedToggleButtonNames = new WeakMap<Element, string>();
 
 /**
  * Resolves heading elements to observe when using a custom table of contents.
@@ -37,36 +40,59 @@ export function toggleCustomTocChildren(event: Event): void {
     if (!nestedUl) return;
 
     const isHidden = nestedUl.hasAttribute('hidden');
+    setToggleButtonName(button);
 
     if (isHidden) {
         nestedUl.removeAttribute('hidden');
         button.setAttribute('aria-expanded', 'true');
-        button.setAttribute('aria-label', 'Inklappen');
         // Rotate icon if using vl-button with icon
         button.classList.add('showing-children');
     } else {
         nestedUl.setAttribute('hidden', '');
         button.setAttribute('aria-expanded', 'false');
-        button.setAttribute('aria-label', 'Uitklappen');
         button.classList.remove('showing-children');
     }
 }
 
 /**
+ * Geeft een toggle-knop de titel van zijn sectie in de naam, bv. "Inleiding uitklappen" (WCAG 2.4.6). De naam blijft
+ * gelijk als de sectie open is: de toestand staat in `aria-expanded`. De titel is de tekst van de link in hetzelfde
+ * `li`, buiten de geneste lijst. Een `vl-button` krijgt de naam via `label`, want enkel dat komt op zijn interne knop;
+ * een gewone `button` via `aria-label`. Een naam van de afnemer blijft staan; een gegenereerde naam volgt de linktekst.
+ */
+function setToggleButtonName(button: Element): void {
+    const nameAttribute = button.tagName.toLowerCase() === 'vl-button' ? 'label' : 'aria-label';
+    const currentName = button.getAttribute(nameAttribute);
+    if (currentName !== null && currentName !== generatedToggleButtonNames.get(button)) return;
+
+    const li = button.closest('li');
+    const nestedUl = li?.querySelector(':scope > ul');
+    const sectionLink = Array.from(li?.querySelectorAll('a[href^="#"], vl-link[href^="#"]') ?? []).find(
+        (link) => !nestedUl?.contains(link)
+    );
+    const title = sectionLink?.textContent?.replace(/\s+/g, ' ').trim();
+    const name = title ? `${title} uitklappen` : 'Uitklappen';
+    button.setAttribute(nameAttribute, name);
+    generatedToggleButtonNames.set(button, name);
+}
+
+/**
  * Handles click events on anchor links in the custom TOC.
- * Prevents the default browser anchor navigation (which moves focus to the target)
- * and instead manually scrolls to the target while keeping focus on the link.
- * This preserves keyboard navigation context for accessibility.
+ * Prevents the default browser anchor navigation (which cannot reach a heading in another shadow root)
+ * and instead scrolls to the target below any sticky page chrome, then moves the focus to the heading
+ * (WCAG 2.4.3) unless `shouldFocusTarget` says otherwise (in the overlay the focus stays on the link).
  *
  * @param event - The click event from the anchor link
  * @param scrollBehavior - The scroll behavior to use ('smooth' or 'auto')
  * @param scrollRoot - Root to resolve the heading element from (pierces shadow DOM / slotted content)
+ * @param shouldFocusTarget - Whether to move the focus to the heading after scrolling
  */
 function handleCustomTocLinkClick(
     event: Event,
     scrollBehavior: ScrollBehavior = 'smooth',
     scrollRoot: Document | ShadowRoot | Element = document,
-    maxDepth?: number
+    maxDepth?: number,
+    shouldFocusTarget: () => boolean = () => true
 ): void {
     const link = event.currentTarget as HTMLElement;
     const href = link.getAttribute('href');
@@ -79,7 +105,7 @@ function handleCustomTocLinkClick(
     const targetElement = findHeadingElementById(targetId, scrollRoot, maxDepth);
     if (!targetElement) return;
 
-    // Prevent default anchor navigation which moves focus to target
+    // Prevent the default anchor navigation; the target may sit in another shadow root
     event.preventDefault();
 
     // Update the URL hash without triggering navigation
@@ -88,27 +114,30 @@ function handleCustomTocLinkClick(
     // Scroll to the target element, below any sticky page chrome
     scrollIntoViewBelowSticky(targetElement, { behavior: scrollBehavior });
 
-    // Focus remains on the link (no explicit action needed since we prevented default)
+    // Move the focus to the heading, like a native in-page link (not in the overlay)
+    if (shouldFocusTarget()) {
+        focusAnchorTarget(targetElement);
+    }
 }
 
 /**
- * Sets up click handlers on anchor links in the custom TOC to preserve focus
- * when navigating to anchors. This is important for keyboard accessibility -
- * without this, pressing Enter on a link would move focus to the target heading,
- * potentially causing the link's parent section to collapse and lose keyboard context.
+ * Sets up click handlers on anchor links in the custom TOC, so a link scrolls to its heading
+ * across shadow DOM, below any sticky page chrome, and moves the focus to that heading.
  *
  * @param slottedElements - Elements assigned to the TOC slot (e.g. <ul>, fragment children)
  * @param scrollBehavior - The scroll behavior to use ('smooth' or 'auto')
  * @param scrollRoot - Root to resolve heading elements from (pierces shadow DOM / slotted content)
  * @param maxDepth - Optional shadow DOM traversal depth limit for the document fallback
  * @param signal - Optional AbortSignal so the component can remove all listeners in disconnectedCallback
+ * @param shouldFocusTarget - Whether a link moves the focus to its heading (asked on each click; default: yes)
  */
 export function setupCustomTocLinkHandlers(
     slottedElements: Element[],
     scrollBehavior: ScrollBehavior = 'smooth',
     scrollRoot: Document | ShadowRoot | Element = document,
     maxDepth?: number,
-    signal?: AbortSignal
+    signal?: AbortSignal,
+    shouldFocusTarget?: () => boolean
 ): void {
     const listenerOptions: AddEventListenerOptions | undefined = signal ? { signal } : undefined;
     slottedElements.forEach((element) => {
@@ -120,7 +149,7 @@ export function setupCustomTocLinkHandlers(
                 if (shadowAnchor) {
                     shadowAnchor.addEventListener(
                         'click',
-                        (e) => handleCustomTocLinkClick(e, scrollBehavior, scrollRoot, maxDepth),
+                        (e) => handleCustomTocLinkClick(e, scrollBehavior, scrollRoot, maxDepth, shouldFocusTarget),
                         listenerOptions
                     );
                 }
@@ -128,7 +157,7 @@ export function setupCustomTocLinkHandlers(
                 // For regular anchor elements
                 link.addEventListener(
                     'click',
-                    (e) => handleCustomTocLinkClick(e, scrollBehavior, scrollRoot, maxDepth),
+                    (e) => handleCustomTocLinkClick(e, scrollBehavior, scrollRoot, maxDepth, shouldFocusTarget),
                     listenerOptions
                 );
             }
@@ -156,7 +185,7 @@ export function initializeCustomTocHiddenState(slottedElements: Element[]): void
         const toggleButtons = element.querySelectorAll('.toggle-button');
         toggleButtons.forEach((button) => {
             button.setAttribute('aria-expanded', 'false');
-            button.setAttribute('aria-label', 'Uitklappen');
+            setToggleButtonName(button);
             button.classList.remove('showing-children');
         });
     });
@@ -285,7 +314,7 @@ export function applyExpandCollapseToCustomToc(slottedElements: Element[], activ
             const toggleButton = li?.querySelector(':scope > .nav-item-wrapper > .toggle-button');
             if (toggleButton) {
                 toggleButton.setAttribute('aria-expanded', String(shouldShow));
-                toggleButton.setAttribute('aria-label', shouldShow ? 'Inklappen' : 'Uitklappen');
+                setToggleButtonName(toggleButton);
                 if (shouldShow) {
                     toggleButton.classList.add('showing-children');
                 } else {

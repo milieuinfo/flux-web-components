@@ -48,6 +48,7 @@ const label = labelLayer && labelLayer.type === 'TEXT' ? escapeHtml(labelLayer.t
 
 const link = `<vl-link href="#">${label}</vl-link>`;
 // De toggle-knop krijgt in code nog een `@click=${toggleCustomTocChildren}` (import uit @domg-wc/components/block/next).
+// Een `label` hoeft niet: de component zet het zelf, als de linktekst + "uitklappen".
 const toggle = hasChildren
     ? '\n        <vl-button ghost icon="arrow-right-fat" class="toggle-button"></vl-button>'
     : '';
