@@ -146,14 +146,15 @@ export class VlPillComponent extends BaseLitElement {
 
         return html`
             <div class="${classMap(closableClasses)}" aria-disabled=${ifDefined(this.disabled ? 'true' : undefined)}>
-                <slot></slot>
+                <span id="label" class="vl-pill__label"><slot></slot></span>
                 <button
                     class="vl-pill__close vl-icon vl-icon--cross"
                     type="button"
+                    aria-labelledby="close-text label"
                     ?disabled=${this.disabled}
                     @click=${() => this.dispatchEvent(new CustomEvent('close'))}
                 >
-                    <span class="vl-visually-hidden">Optie verwijderen</span>
+                    <span id="close-text" class="vl-visually-hidden">Verwijder</span>
                 </button>
             </div>
         `;
