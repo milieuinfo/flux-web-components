@@ -74,6 +74,12 @@ export const vlPillFluxStyles: CSSResult = css`
         &.vl-pill--closable {
             padding-right: 0;
 
+            .vl-pill__label {
+                display: flex;
+                align-items: center;
+                min-width: 0;
+            }
+
             .vl-pill__close {
                 display: inline-flex;
                 align-items: center;

@@ -59,7 +59,8 @@ export const pillArgTypes: ArgTypes<typeof pillArgs> = {
     },
     disabled: {
         name: 'disabled',
-        description: 'The attribute that determines whether the pill is disabled or not.',
+        description:
+            'The attribute that determines whether the pill is disabled or not. Only use it on a checkable, clickable or closable pill: on a default pill it is only visual and the text does not meet the minimum contrast.',
         table: {
             type: { summary: 'boolean' },
             category: 'Attributes',
