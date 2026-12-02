@@ -39,6 +39,7 @@ export const buildWTConfigComponentsCompliance: WTConfigArray = [
     ),
     buildWTConfig('vl-header-cookie', null, null, '/docs/components-compliance-cookie-statement--documentatie'),
     buildWTConfig('vl-jsessionid-cookie', null, null, '/docs/components-compliance-cookie-statement--documentatie'),
+    buildWTConfig('vl-matomo-cookie', null, null, '/docs/components-compliance-cookie-statement--documentatie'),
     buildWTConfig('vl-sticky-session-cookie', null, null, '/docs/components-compliance-cookie-statement--documentatie'),
     buildWTConfig(
         'vl-footer',

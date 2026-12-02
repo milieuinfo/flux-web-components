@@ -47,8 +47,8 @@ describe('jest - generate-web-types - web-types-completeness', () => {
         expect(componentsBlockWTWithoutWC).toStrictEqual([]);
     });
     it('components-compliance - valideer de volledigheid van de web-types', () => {
-        expect(componentsComplianceWCNameCount).toEqual(15);
-        expect(componentsComplianceWTNameCount).toEqual(15);
+        expect(componentsComplianceWCNameCount).toEqual(16);
+        expect(componentsComplianceWTNameCount).toEqual(16);
         expect(componentsComplianceWCWithoutWT).toStrictEqual([]);
         expect(componentsComplianceWTWithoutWC).toStrictEqual([]);
     });
