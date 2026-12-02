@@ -64,8 +64,8 @@ export const wizardArgTypes: ArgTypes<typeof wizardArgs> = {
         description:
             'Afgevuurd wanneer er op een stap geklikt wordt. In het event wordt het nummer en de naam vermeld.',
         table: {
+            type: { summary: '{ step: string, number: number }' },
             category: CATEGORIES.EVENTS,
-            defaultValue: { summary: String(wizardArgs.onClickStep()) },
         },
     },
 };

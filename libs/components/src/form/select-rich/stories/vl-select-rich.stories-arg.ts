@@ -76,7 +76,7 @@ export const selectRichArgTypes: ArgTypes<SelectRichArgs> = {
         description:
             'Bepaalt zelf de inhoud van een optie in de dropdown.<br>Niet reactief en niet aanpasbaar in' +
             ' Storybook.' +
-            '<br>Zie de [documentatie](/docs/components-form-select-rich--documentatie#itemtemplate)' +
+            '<br>Zie de [documentatie](./?path=/docs/components-form-select-rich--documentatie#itemtemplate)' +
             ' voor meer info.',
         control: false,
         table: {

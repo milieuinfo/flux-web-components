@@ -554,7 +554,7 @@
         "evolution": {
             "vStatus": "v2-replace",
             "legacyText": "vl-side-navigation",
-            "nextText": "[vl-side-navigation-next](/docs/components-block-next-side-navigation-next--documentatie)",
+            "nextText": "[vl-side-navigation-next](/docs/components-block-next-side-navigation--documentatie)",
             "planningInfo": "[Van v2 naar v3 - beschikbaar](/docs/planning-van-v2-naar-v3-beschikbaar--documentatie#side-navigation)"
         }
     },
