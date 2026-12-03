@@ -274,6 +274,7 @@ Als je een optie programmatorisch wil selecteren moet je voor deze optie de 'sel
 ### Disabled optie
 
 Als je een optie programmatorisch wil uitzetten moet je voor deze optie de 'disabled' boolean op true zetten.
+Een geselecteerde disabled optie kan de gebruiker niet verwijderen: ze heeft geen verwijderknop, en Backspace of Delete laat ze staan.
 
 <Canvas of={VlSelectRichStories.SelectRichDisabledOption} />
 
@@ -281,7 +282,7 @@ Als je een optie programmatorisch wil uitzetten moet je voor deze optie de 'disa
     <summary>options</summary>
     <Source code={`
     [
-        { label: 'Hasselt', value: 'hasselt', disabled: true },
+        { label: 'Hasselt', value: 'hasselt', disabled: true, selected: true },
         { label: 'Turnhout', value: 'turnhout' },
         { label: 'Knokke-Heist', value: 'knokke-heist' },
         { label: 'Waregem', value: 'waregem' },

@@ -285,7 +285,7 @@ SelectRichDisabledOption.args = {
     name: 'geboorteplaats',
     placeholder: 'Kies je geboorteplaats',
     options: [
-        { label: 'Hasselt', value: 'hasselt', disabled: true },
+        { label: 'Hasselt', value: 'hasselt', disabled: true, selected: true },
         { label: 'Turnhout', value: 'turnhout' },
         { label: 'Knokke-Heist', value: 'knokke-heist' },
         { label: 'Waregem', value: 'waregem' },
