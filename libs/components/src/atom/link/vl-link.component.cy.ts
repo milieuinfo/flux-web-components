@@ -547,7 +547,43 @@ describe('cypress-component - atom components - vl-link - button as link', () =>
         cy.mount(html`<vl-link button-as-link>Vlaanderen</vl-link>`);
         cy.createStubForEvent('vl-link', 'vl-click');
 
-        cy.get('vl-link').shadow().find('button').click('bottomLeft');
+        cy.get('vl-link').shadow().find('button').click();
+        cy.get('@vl-click').should('have.been.calledOnce');
+    });
+
+    it('should dispatch vl-click event once when the inner button is activated', () => {
+        cy.mount(html`<vl-link button-as-link>Vlaanderen</vl-link>`);
+        cy.createStubForEvent('vl-link', 'vl-click');
+
+        cy.get('vl-link')
+            .shadow()
+            .find('button')
+            .then(($button) => $button[0].click());
+        cy.get('@vl-click').should('have.been.calledOnce');
+    });
+
+    it('should dispatch vl-click event when the host is clicked programmatically', () => {
+        cy.mount(html`<vl-link button-as-link>Vlaanderen</vl-link>`);
+        cy.createStubForEvent('vl-link', 'vl-click');
+
+        cy.get('vl-link').then(($link) => $link[0].click());
+        cy.get('@vl-click').should('have.been.calledOnce');
+    });
+
+    it('should dispatch vl-click event when activated with the enter key', () => {
+        cy.mount(html`<vl-link button-as-link>Vlaanderen</vl-link>`);
+        cy.createStubForEvent('vl-link', 'vl-click');
+
+        cy.get('vl-link').shadow().find('button').focus().type('{enter}');
+        cy.get('@vl-click').should('have.been.calledOnce');
+    });
+
+    it('should dispatch vl-click event when activated with the space key', () => {
+        cy.mount(html`<vl-link button-as-link>Vlaanderen</vl-link>`);
+        cy.createStubForEvent('vl-link', 'vl-click');
+
+        cy.get('vl-link').shadow().find('button').focus();
+        cy.press(Cypress.Keyboard.Keys.SPACE);
         cy.get('@vl-click').should('have.been.calledOnce');
     });
 

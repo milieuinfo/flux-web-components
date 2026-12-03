@@ -27,7 +27,14 @@ export class VlPillComponent extends BaseLitElement {
         this.clickable = false;
         this.checked = false;
         this.checkboxRef = createRef();
+        this.addEventListener('click', this.blockDisabledClick, { capture: true });
     }
+
+    private blockDisabledClick = (event: Event) => {
+        if (this.clickable && this.disabled) {
+            event.stopImmediatePropagation();
+        }
+    };
 
     static get styles() {
         return [vlResetStyles, vlIconStyles, vlPillFluxStyles, vlAccessibilityStyles];
@@ -186,7 +193,6 @@ export class VlPillComponent extends BaseLitElement {
                 class="${classMap(clickableClasses)}"
                 type="button"
                 ?disabled=${this.disabled}
-                @click=${() => this.dispatchEvent(new CustomEvent('click', { bubbles: true, composed: true }))}
             >
                 <slot></slot>
             </button>

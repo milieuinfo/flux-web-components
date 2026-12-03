@@ -35,6 +35,11 @@ export class VlLinkComponent extends BaseLitElement {
 
     static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
 
+    constructor() {
+        super();
+        this.addEventListener('click', this.handleHostClick);
+    }
+
     static get styles(): CSSResult[] {
         return [vlLinkFluxStyles, vlLinkStyles(), vlLinkIconStyles, buttonAsLinkStyles, vlIconStyles];
     }
@@ -118,7 +123,6 @@ export class VlLinkComponent extends BaseLitElement {
                                     | 'dialog')
                               : undefined
                       )}
-                      @click=${this.handleClick}
                   >
                       ${this.renderContent()}
                   </button>
@@ -150,6 +154,12 @@ export class VlLinkComponent extends BaseLitElement {
 
         innerElement.ariaControlsElements = controlledElements.length ? controlledElements : null;
     }
+
+    private handleHostClick = (): void => {
+        if (this.buttonAsLink) {
+            this.handleClick();
+        }
+    };
 
     private handleClick(): void {
         this.dispatchEvent(new CustomEvent('vl-click', { bubbles: true, composed: true }));

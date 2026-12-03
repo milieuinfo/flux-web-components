@@ -90,7 +90,7 @@ export const pillArgTypes: ArgTypes<typeof pillArgs> = {
     click: {
         name: 'click',
         description:
-            'The custom event that is triggered on click of a pill button. Requires the clickable attribute to be set.',
+            'Native click event. On a clickable pill it fires once per activation (mouse, Enter or Space) and not when the pill is disabled.',
         table: { category: 'Events' },
     },
 };

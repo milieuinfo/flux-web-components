@@ -129,4 +129,58 @@ describe('cypress-component - block components - vl-pill', () => {
         mount({ clickable: true, handleClick, disabled: true });
         cy.getDataCy('pill').shadow().find('button').should('be.disabled');
     });
+
+    it('should call the click listener of a clickable pill once when the inner button is activated', () => {
+        const handleClick = cy.stub();
+        mount({ clickable: true, handleClick });
+        cy.getDataCy('pill')
+            .shadow()
+            .find('button')
+            .then(($button) => $button[0].click())
+            .then(() => expect(handleClick).to.be.calledOnce);
+    });
+
+    it('should call the click listener of a clickable pill once when the pill is clicked', () => {
+        const handleClick = cy.stub();
+        mount({ clickable: true, handleClick });
+        cy.getDataCy('pill')
+            .click()
+            .then(() => expect(handleClick).to.be.calledOnce);
+    });
+
+    it('should call the click listener of a clickable pill once when activated with the enter key', () => {
+        const handleClick = cy.stub();
+        mount({ clickable: true, handleClick });
+        cy.getDataCy('pill').shadow().find('button').focus().type('{enter}');
+        cy.getDataCy('pill').then(() => expect(handleClick).to.be.calledOnce);
+    });
+
+    it('should call the click listener of a clickable pill once when activated with the space key', () => {
+        const handleClick = cy.stub();
+        mount({ clickable: true, handleClick });
+        cy.getDataCy('pill').shadow().find('button').focus();
+        cy.press(Cypress.Keyboard.Keys.SPACE);
+        cy.getDataCy('pill').then(() => expect(handleClick).to.be.calledOnce);
+    });
+
+    it('should not call the click listener of a disabled clickable pill', () => {
+        const handleClick = cy.stub();
+        mount({ clickable: true, handleClick, disabled: true });
+        cy.getDataCy('pill').then(($pill) => $pill[0].click());
+        cy.getDataCy('pill')
+            .click({ force: true })
+            .then(() => expect(handleClick).not.to.be.called);
+    });
+
+    it('should call the click listener again once a clickable pill is no longer disabled', () => {
+        const handleClick = cy.stub();
+        mount({ clickable: true, handleClick, disabled: true });
+        cy.getDataCy('pill')
+            .then(($pill) => $pill[0].click())
+            .then(() => expect(handleClick).not.to.be.called);
+        cy.getDataCy('pill').invoke('removeAttr', 'disabled');
+        cy.getDataCy('pill')
+            .then(($pill) => $pill[0].click())
+            .then(() => expect(handleClick).to.be.calledOnce);
+    });
 });

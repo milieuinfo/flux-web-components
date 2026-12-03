@@ -177,7 +177,8 @@ export const linkArgTypes: ArgTypes<LinkArgs> = {
     },
     onVlClick: {
         name: 'vl-click',
-        description: 'Event dat afgevuurd wordt bij het klikken op de link.',
+        description:
+            'Event dat afgevuurd wordt bij het klikken op de link. Met `button-as-link` ook bij een klik op `vl-link` zelf, bijvoorbeeld `click()` vanuit code.',
         table: {
             category: CATEGORIES.EVENTS,
         },
