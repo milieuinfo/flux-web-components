@@ -110,8 +110,11 @@ Via het `type`-attribuut kan je het type van de onderliggende `<button>` instell
 
 ## Events
 
-`vl-link` dispatcht bij elke klik een custom `vl-click` event (`bubbles: true, composed: true`), zodat het event de
-Shadow DOM boundary overschrijdt en door parent-elementen kan worden opgevangen.
+`vl-link` dispatcht bij elke klik van de gebruiker een custom `vl-click` event (`bubbles: true, composed: true`), zodat
+het event de Shadow DOM boundary overschrijdt en door parent-elementen kan worden opgevangen.
+
+Met `button-as-link` komt `vl-click` ook bij `click()` vanuit code op `vl-link`. Zonder `button-as-link` gebeurt dat
+niet: dan komt `vl-click` enkel bij een klik op de interne link.
 
 ```html
 <vl-link href="#">Lees meer over dit onderwerp</vl-link>
@@ -126,8 +129,8 @@ Het native `click` event blijft ook werken — beide zijn geldig. Kies één van
 hetzelfde element om dubbele callbacks te vermijden.
 
 > **Relatie met `vl-button`:** `vl-button` dispatcht `vl-click` alleen als de knop niet disabled of in laadstatus is.
- `vl-link` heeft (nog) geen disabled-state, dus `vl-click` wordt altijd gedispatcht. De conventie is consistent: alle
- interactieve flux-atoms dispatchen `vl-<actie>`.
+ `vl-link` heeft (nog) geen disabled-state, dus `vl-click` wordt bij elke klik van de gebruiker gedispatcht. De
+ conventie is consistent: alle interactieve flux-atoms dispatchen `vl-<actie>`.
 
 ## Toegankelijkheid
 
