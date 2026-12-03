@@ -2,7 +2,7 @@ import { registerWebComponents, webComponent } from '@domg-wc/common';
 import { VlTextComponent } from '@domg-wc/components/atom';
 import { vlGroupStyles, vlResetStyles, vlStackedStyles } from '@domg-wc/styles';
 import { FormValue } from '@open-wc/form-control';
-import Choices, { Options } from 'choices.js';
+import Choices, { EventChoice, Options } from 'choices.js';
 import { CSSResult, html, nothing, PropertyDeclarations, render, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import { vlIconStyles } from '../../atom/icon-style/vl-icon-style.css';
@@ -107,7 +107,7 @@ export class VlSelectRichComponent extends FormControl {
             this.initialOptions = structuredClone(this.options);
         }
 
-        this.addEventListener('keydown', this.onKeyDownIgnoreModifierKeys, { capture: true });
+        this.addEventListener('keydown', this.onKeyDownCapture, { capture: true });
     }
 
     async firstUpdated(changedProperties: Map<string, unknown>) {
@@ -228,7 +228,7 @@ export class VlSelectRichComponent extends FormControl {
         this.choices?.input?.element?.removeEventListener('input', this.onSearchInput);
         this.choices?.destroy();
 
-        this.removeEventListener('keydown', this.onKeyDownIgnoreModifierKeys, { capture: true });
+        this.removeEventListener('keydown', this.onKeyDownCapture, { capture: true });
     }
 
     render(): TemplateResult {
@@ -452,14 +452,14 @@ export class VlSelectRichComponent extends FormControl {
     // is ze display: none en valt ze uit de accessibility tree; dan moet het item zelf de option zijn.
     private setOptionRole(item: HTMLElement): void {
         const removeButton = item.querySelector<HTMLElement>('.vl-pill__close');
-        if (!removeButton) {
+        if (!removeButton || this.disabled || item.classList.contains('vl-select__placeholder')) {
+            item.setAttribute('role', 'option');
+            removeButton?.removeAttribute('role');
             return;
         }
 
-        const isRemoveButtonHidden = this.disabled || item.classList.contains('vl-select__placeholder');
-        const [option, other] = isRemoveButtonHidden ? [item, removeButton] : [removeButton, item];
-        option.setAttribute('role', 'option');
-        other.removeAttribute('role');
+        removeButton.setAttribute('role', 'option');
+        item.removeAttribute('role');
     }
 
     private getChoicesElement(): HTMLElement | null {
@@ -545,6 +545,19 @@ export class VlSelectRichComponent extends FormControl {
                             return notDeletableElement;
                         }
 
+                        const removeButton = data.disabled
+                            ? ''
+                            : `<button type="button"
+                                     class="vl-pill__close ${
+                                         !this.multiple ? 'vl-icon vl-icon--close' : ''
+                                     }" data-button aria-label="verwijder ${label}">
+                                        ${
+                                            this.multiple
+                                                ? `<span class="vl-pill__close__icon vl-icon vl-icon--close" aria-hidden="true"></span>`
+                                                : ''
+                                        }
+                                    </button>`;
+
                         const element = template(
                             `<div class="
                                     vl-select__item
@@ -558,16 +571,7 @@ export class VlSelectRichComponent extends FormControl {
                                     ${data.disabled ? 'aria-disabled="true"' : 'data-deletable'}
                                 >
                                     <span>${label}</span>
-                                    <button type="button"
-                                     class="vl-pill__close ${
-                                         !this.multiple ? 'vl-icon vl-icon--close' : ''
-                                     }" data-button aria-label="verwijder ${label}">
-                                        ${
-                                            this.multiple
-                                                ? `<span class="vl-pill__close__icon vl-icon vl-icon--close" aria-hidden="true"></span>`
-                                                : ''
-                                        }
-                                    </button>
+                                    ${removeButton}
                                 </div>`
                         ) as HTMLDivElement;
 
@@ -630,13 +634,42 @@ export class VlSelectRichComponent extends FormControl {
         this.dispatchEvent(new CustomEvent('vl-select-search', { bubbles: true, composed: true, detail: { value } }));
     };
 
-    private onKeyDownIgnoreModifierKeys = (e: KeyboardEvent) => {
+    private onKeyDownCapture = (e: KeyboardEvent) => {
         // Don't open the dropdown or trigger actions when modifier keys are pressed,
         // to allow for keyboard shortcuts in combination with Ctrl, Alt or Meta (Command or Windows)
         if (e.ctrlKey || e.altKey || e.metaKey) {
             e.stopImmediatePropagation(); // prevents Choices from seeing it
+            return;
         }
+
+        this.keepDisabledItemsOnDeleteKey(e);
     };
+
+    private keepDisabledItemsOnDeleteKey(e: KeyboardEvent): void {
+        const choices = this.choices;
+        if (
+            !choices?.config.removeItems ||
+            (e.key !== 'Backspace' && e.key !== 'Delete') ||
+            !choices.input.isFocussed ||
+            (e.composedPath()[0] as HTMLInputElement).value
+        ) {
+            return;
+        }
+
+        const items = choices.getValue() as EventChoice | EventChoice[];
+        if (!Array.isArray(items)) {
+            return;
+        }
+
+        const highlightedItems = items.filter((item) => item.highlighted);
+        highlightedItems.filter((item) => item.disabled).forEach((item) => choices.unhighlightItem(item));
+
+        const itemsToRemove = highlightedItems.length ? highlightedItems : items.slice(-1);
+        if (itemsToRemove.length && itemsToRemove.every((item) => item.disabled)) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+        }
+    }
 
     /**
      * Installeert een wrapper functie die dynamisch tussen native en custom search schakelt.

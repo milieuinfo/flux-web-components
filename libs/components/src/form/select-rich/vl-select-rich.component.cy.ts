@@ -2581,8 +2581,12 @@ describe('cypress-component - form components - vl-select-rich - disabled with s
             cy.mount(html`<vl-select-rich label="geboorteplaats" disabled .options=${options}></vl-select-rich>`);
             cy.injectAxe();
 
-            shouldHaveOptionRoleOnItems(['Hasselt']);
-            getSelectedItems().should('have.attr', 'aria-disabled', 'true');
+            getSelectedItems().should(($items) => {
+                expect(getLabels($items)).to.deep.equal(['Hasselt']);
+                expect($items).to.have.attr('role', 'option');
+                expect($items).to.have.attr('aria-disabled', 'true');
+                expect($items.find('.vl-pill__close')).to.have.length(0);
+            });
             cy.checkA11y('vl-select-rich');
         });
 
@@ -2726,6 +2730,318 @@ describe('cypress-component - form components - vl-select-rich - disabled with s
             shouldHaveSelected(['padel', 'dans']);
             shouldHaveOptionRoleOnItems(['Padel', 'Dans']);
             cy.checkA11y('vl-select-rich');
+        });
+    });
+});
+
+describe('cypress-component - form components - vl-select-rich - selected disabled option', () => {
+    const getSelectedItems = () => cy.get('vl-select-rich').shadow().find('.vl-select__inner [data-item]');
+
+    const getSelectedItem = (value: string) => getSelectedItems().filter(`[data-value="${value}"]`);
+
+    const getInput = () => cy.get('vl-select-rich').shadow().find('input.vl-input-field');
+
+    const getCombobox = () => cy.get('vl-select-rich').shadow().find('.js-vl-select');
+
+    const pressed = (key: string, keyCode: number) => ({ key, keyCode, bubbles: true, composed: true, force: true });
+
+    const openSearch = () => {
+        cy.get('vl-select-rich').shadow().find('.vl-select__inner').click();
+        getInput().should('be.focused');
+    };
+
+    const shouldHaveSelected = (value: string | string[] | null) => {
+        cy.get('vl-select-rich').should(($select) => {
+            expect(($select[0] as VlSelectRichComponent).getSelected()).to.deep.equal(value);
+        });
+    };
+
+    const shouldBeDisabledOptionWithoutRemoveButton = (value: string) => {
+        getSelectedItem(value).should(($item) => {
+            expect($item).to.have.attr('role', 'option');
+            expect($item).to.have.attr('aria-disabled', 'true');
+            expect($item).not.to.have.attr('data-deletable');
+            expect($item.find('.vl-pill__close')).to.have.length(0);
+        });
+    };
+
+    const shouldBeOptionWithRemoveButton = (value: string) => {
+        getSelectedItem(value).should(($item) => {
+            expect($item).not.to.have.attr('role');
+            expect($item).to.have.attr('data-deletable');
+            expect($item.find('.vl-pill__close')).to.have.attr('role', 'option');
+        });
+    };
+
+    beforeEach(() => {
+        cy.viewport(1200, 800);
+    });
+
+    describe('single', () => {
+        const cities: SelectRichOption[] = [
+            { label: 'Hasselt', value: 'hasselt', selected: true, disabled: true },
+            { label: 'Turnhout', value: 'turnhout', disabled: true },
+        ];
+
+        it('should not render a remove button for a selected disabled option', () => {
+            cy.mount(html`<vl-select-rich label="geboorteplaats" .options=${cities}></vl-select-rich>`);
+            cy.injectAxe();
+
+            shouldBeDisabledOptionWithoutRemoveButton('hasselt');
+            shouldHaveSelected('hasselt');
+            cy.checkA11y('vl-select-rich');
+        });
+
+        it('should keep the remove button of a selected enabled option', () => {
+            const options: SelectRichOption[] = [
+                { label: 'Hasselt', value: 'hasselt', selected: true },
+                { label: 'Turnhout', value: 'turnhout', disabled: true },
+            ];
+
+            cy.mount(html`<vl-select-rich label="geboorteplaats" .options=${options}></vl-select-rich>`);
+
+            shouldBeOptionWithRemoveButton('hasselt');
+            getSelectedItem('hasselt').find('.vl-pill__close').click();
+            shouldHaveSelected(null);
+        });
+
+        it('should keep the selected option on backspace in an empty search field', () => {
+            cy.mount(html`<vl-select-rich label="geboorteplaats" search .options=${cities}></vl-select-rich>`);
+
+            openSearch();
+            getInput().type('{backspace}');
+            shouldHaveSelected('hasselt');
+        });
+
+        it('should keep the selected option on backspace after multiple is added later', () => {
+            cy.mount(html`<vl-select-rich label="geboorteplaats" search .options=${cities}></vl-select-rich>`);
+            getSelectedItem('hasselt').should('exist');
+            cy.get('vl-select-rich').invoke('attr', 'multiple', '');
+
+            openSearch();
+            getInput().type('{backspace}');
+            getSelectedItem('hasselt').should('exist');
+        });
+    });
+
+    describe('multiple', () => {
+        const hobbies: SelectRichOption[] = [
+            { label: 'Padel', value: 'padel', selected: true },
+            { label: 'Dans', value: 'dans', selected: true, disabled: true },
+            { label: 'Drummen', value: 'drummen', selected: true },
+            { label: 'Zwemmen', value: 'zwemmen' },
+        ];
+
+        it('should not render a remove button for a selected disabled option', () => {
+            cy.mount(html`<vl-select-rich label="hobby's" multiple .options=${hobbies}></vl-select-rich>`);
+            cy.injectAxe();
+
+            shouldBeOptionWithRemoveButton('padel');
+            shouldBeDisabledOptionWithoutRemoveButton('dans');
+            shouldBeOptionWithRemoveButton('drummen');
+            cy.checkA11y('vl-select-rich');
+
+            getSelectedItem('padel').find('.vl-pill__close').click();
+            shouldHaveSelected(['dans', 'drummen']);
+        });
+
+        it('should keep a disabled option on backspace and delete', () => {
+            const options: SelectRichOption[] = [
+                { label: 'Dans', value: 'dans', selected: true, disabled: true },
+                { label: 'Padel', value: 'padel', selected: true },
+                { label: 'Drummen', value: 'drummen' },
+            ];
+
+            cy.mount(html`<vl-select-rich label="hobby's" multiple .options=${options}></vl-select-rich>`);
+
+            getInput().focus();
+            getInput().type('{backspace}');
+            shouldHaveSelected(['dans']);
+
+            getInput().type('{backspace}');
+            shouldHaveSelected(['dans']);
+
+            getInput().type('{del}');
+            shouldHaveSelected(['dans']);
+            shouldBeDisabledOptionWithoutRemoveButton('dans');
+        });
+
+        it('should keep all options on backspace and delete when the last option is disabled', () => {
+            const options: SelectRichOption[] = [
+                { label: 'Padel', value: 'padel', selected: true },
+                { label: 'Drummen', value: 'drummen', selected: true },
+                { label: 'Dans', value: 'dans', selected: true, disabled: true },
+            ];
+
+            cy.mount(html`<vl-select-rich label="hobby's" multiple .options=${options}></vl-select-rich>`);
+
+            getInput().focus();
+            getInput().type('{backspace}');
+            shouldHaveSelected(['padel', 'drummen', 'dans']);
+
+            getInput().type('{del}');
+            shouldHaveSelected(['padel', 'drummen', 'dans']);
+        });
+
+        it('should keep a disabled option on backspace after not-deletable is set later', () => {
+            const options: SelectRichOption[] = [
+                { label: 'Padel', value: 'padel', selected: true },
+                { label: 'Dans', value: 'dans', selected: true, disabled: true },
+            ];
+
+            cy.mount(html`<vl-select-rich label="hobby's" multiple .options=${options}></vl-select-rich>`);
+            shouldBeOptionWithRemoveButton('padel');
+            cy.get('vl-select-rich').invoke('attr', 'not-deletable', '');
+
+            getInput().focus();
+            getInput().type('{backspace}');
+            shouldHaveSelected(['padel', 'dans']);
+        });
+
+        it('should only remove the enabled options of the highlighted options', () => {
+            cy.mount(html`<vl-select-rich label="hobby's" multiple .options=${hobbies}></vl-select-rich>`);
+
+            openSearch();
+            getCombobox().should('have.class', 'is-open');
+            getSelectedItem('dans').click();
+            getSelectedItem('dans').should('have.class', 'is-highlighted');
+            getInput().type('{backspace}');
+            shouldHaveSelected(['padel', 'dans', 'drummen']);
+            getSelectedItem('dans').should('not.have.class', 'is-highlighted');
+
+            getCombobox().should('have.class', 'is-open');
+            getSelectedItem('padel').click();
+            getSelectedItem('dans').click({ shiftKey: true });
+            getSelectedItem('drummen').click({ shiftKey: true });
+            getSelectedItems().filter('.is-highlighted').should('have.length', 3);
+            getInput().type('{del}');
+            shouldHaveSelected(['dans']);
+            shouldBeDisabledOptionWithoutRemoveButton('dans');
+        });
+
+        it('should keep a disabled option on backspace and delete outside the input while choices considers the input focused', () => {
+            const options: SelectRichOption[] = [
+                { label: 'Padel', value: 'padel', selected: true },
+                { label: 'Dans', value: 'dans', selected: true, disabled: true },
+            ];
+
+            cy.mount(html`<vl-select-rich label="hobby's" multiple .options=${options}></vl-select-rich>`);
+
+            getInput().focus();
+            getCombobox().trigger('keydown', pressed('Backspace', 8));
+            shouldHaveSelected(['padel', 'dans']);
+
+            getCombobox().trigger('keydown', pressed('Delete', 46));
+            shouldHaveSelected(['padel', 'dans']);
+
+            getSelectedItem('padel').find('.vl-pill__close').trigger('keydown', pressed('Backspace', 8));
+            shouldHaveSelected(['padel', 'dans']);
+        });
+
+        it('should keep a disabled option on backspace after multiple is removed later', () => {
+            const options: SelectRichOption[] = [
+                { label: 'Padel', value: 'padel', selected: true },
+                { label: 'Dans', value: 'dans', selected: true, disabled: true },
+            ];
+
+            cy.mount(html`<vl-select-rich label="hobby's" multiple .options=${options}></vl-select-rich>`);
+            getSelectedItem('dans').should('exist');
+            cy.get('vl-select-rich').invoke('removeAttr', 'multiple');
+
+            getInput().focus();
+            getInput().type('{backspace}');
+            getSelectedItem('padel').should('exist');
+            getSelectedItem('dans').should('exist');
+        });
+
+        it('should erase search text with backspace when the last option is disabled', () => {
+            const options: SelectRichOption[] = [
+                { label: 'Padel', value: 'padel', selected: true },
+                { label: 'Dans', value: 'dans', selected: true, disabled: true },
+            ];
+
+            cy.mount(html`<vl-select-rich label="hobby's" multiple .options=${options}></vl-select-rich>`);
+
+            getInput().focus();
+            getInput().type('Zw{backspace}');
+            getInput().should('have.value', 'Z');
+            shouldHaveSelected(['padel', 'dans']);
+        });
+
+        it('should keep a disabled option on backspace after the select was disabled and enabled', () => {
+            const options: SelectRichOption[] = [
+                { label: 'Padel', value: 'padel', selected: true },
+                { label: 'Dans', value: 'dans', selected: true, disabled: true },
+            ];
+
+            cy.mount(html`<vl-select-rich label="hobby's" multiple .options=${options}></vl-select-rich>`);
+
+            getInput().focus();
+            cy.get('vl-select-rich').invoke('attr', 'disabled', '');
+            getInput().should('be.disabled');
+            cy.get('vl-select-rich').invoke('removeAttr', 'disabled');
+            getInput().should('be.enabled');
+            shouldBeOptionWithRemoveButton('padel');
+            shouldBeDisabledOptionWithoutRemoveButton('dans');
+
+            getInput().focus();
+            getInput().type('{backspace}');
+            shouldHaveSelected(['padel', 'dans']);
+        });
+
+        it('should keep an option that becomes disabled when the options are replaced', () => {
+            const options: SelectRichOption[] = [
+                { label: 'Padel', value: 'padel', selected: true },
+                { label: 'Dans', value: 'dans', selected: true },
+            ];
+
+            cy.mount(html`<vl-select-rich label="hobby's" multiple .options=${options}></vl-select-rich>`);
+            shouldBeOptionWithRemoveButton('dans');
+
+            cy.runTestFor<VlSelectRichComponent>('vl-select-rich', (component) => {
+                component.options = options.map((option) => ({ ...option, disabled: option.value === 'dans' }));
+            });
+            shouldBeDisabledOptionWithoutRemoveButton('dans');
+
+            getInput().focus();
+            getInput().type('{backspace}');
+            shouldHaveSelected(['padel', 'dans']);
+        });
+
+        it('should keep a disabled option on backspace after a reconnect', () => {
+            const options: SelectRichOption[] = [
+                { label: 'Padel', value: 'padel', selected: true },
+                { label: 'Dans', value: 'dans', selected: true, disabled: true },
+            ];
+
+            cy.mount(html`<vl-select-rich label="hobby's" multiple .options=${options}></vl-select-rich>`);
+            shouldBeDisabledOptionWithoutRemoveButton('dans');
+
+            cy.get('vl-select-rich').then(($select) => {
+                const parent = $select[0].parentElement!;
+                $select[0].remove();
+                parent.append($select[0]);
+            });
+            shouldBeDisabledOptionWithoutRemoveButton('dans');
+
+            getInput().focus();
+            getInput().type('{backspace}');
+            shouldHaveSelected(['padel', 'dans']);
+        });
+
+        it('should keep removing enabled options with backspace', () => {
+            const options: SelectRichOption[] = [
+                { label: 'Padel', value: 'padel', selected: true },
+                { label: 'Dans', value: 'dans', selected: true },
+            ];
+
+            cy.mount(html`<vl-select-rich label="hobby's" multiple .options=${options}></vl-select-rich>`);
+
+            getInput().focus();
+            getInput().type('{backspace}');
+            shouldHaveSelected(['padel']);
+            getInput().type('{backspace}');
+            shouldHaveSelected([]);
         });
     });
 });
