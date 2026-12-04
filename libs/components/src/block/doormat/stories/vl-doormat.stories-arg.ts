@@ -26,7 +26,9 @@ export const doormatArgTypes: ArgTypes<DoormatArgs> = {
     linkLabel: {
         name: 'link-label',
         description:
-            'Aria-label voor de link. Aanbevolen voor toegankelijkheid. Let op: `aria-label` vervangt de volledige linktekst, bv. "Bouwen, wonen en energie - opent in nieuw venster" bij external links.',
+            'Aria-label voor de link. Standaard heeft de link de titel als naam. ' +
+            'Let op: `aria-label` vervangt de volledige linktekst, ' +
+            'bv. "Bouwen, wonen en energie - opent in nieuw venster" bij external links.',
         table: {
             type: { summary: TYPES.STRING },
             category: CATEGORIES.ATTRIBUTES,
@@ -35,7 +37,9 @@ export const doormatArgTypes: ArgTypes<DoormatArgs> = {
     },
     external: {
         name: 'external',
-        description: 'Opent de link in een nieuw tabblad.',
+        description:
+            'Opent de link in een nieuw tabblad.<br/>Voegt voor schermlezers automatisch de visueel verborgen tekst ' +
+            '"(opent in een nieuw venster)" toe, tenzij het `link-label`-attribuut gezet is.',
         table: {
             type: { summary: TYPES.BOOLEAN },
             category: CATEGORIES.ATTRIBUTES,
@@ -120,7 +124,7 @@ export const doormatArgTypes: ArgTypes<DoormatArgs> = {
     },
     textSlot: {
         name: 'text',
-        description: 'De tekst van de doormat.',
+        description: 'De tekst van de doormat. Zet er geen links of knoppen in: de hele doormat is klikbaar.',
         table: {
             type: { summary: TYPES.HTML },
             category: CATEGORIES.SLOTS,
