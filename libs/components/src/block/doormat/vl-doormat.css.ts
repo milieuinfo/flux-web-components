@@ -1,3 +1,4 @@
+import { vlFocusOutlineMixin } from '@domg-wc/styles';
 import { css, CSSResult, unsafeCSS } from 'lit';
 import { vlHeading5 } from '../../atom/heading-style/vl-heading-style.css';
 
@@ -15,7 +16,8 @@ const styles: CSSResult = css`
         position: relative;
         padding: var(--vl-spacing--small) var(--vl-spacing--normal);
         background-color: var(--vl-color--background);
-        text-decoration: none;
+        font-family: var(--vl-font);
+        word-break: break-word;
         border: ${unsafeCSS(borderWidth)} solid var(--vl-color--border);
         align-items: flex-start;
 
@@ -31,8 +33,8 @@ const styles: CSSResult = css`
         }
 
         &:hover,
-        &:focus {
-            .vl-doormat__title {
+        &:focus-within {
+            .vl-doormat__link {
                 text-decoration: underline;
             }
 
@@ -43,6 +45,29 @@ const styles: CSSResult = css`
 
         .vl-doormat__title {
             ${vlHeading5}
+        }
+
+        .vl-doormat__link {
+            display: inline;
+            text-decoration: none;
+
+            &:focus {
+                outline: none;
+            }
+
+            /* Het klikvlak beslaat de hele kaart, met de rand erbij. Bewust zonder z-index: een shadow root is geen
+               stacking context, dus een z-index zou het klikvlak boven bv. een sticky header van de pagina leggen. */
+            &::after {
+                content: '';
+                position: absolute;
+                inset: -${unsafeCSS(borderWidth)};
+            }
+
+            /* De focusrand staat op het klikvlak en niet op .vl-doormat:focus-within: WebKit herberekent de stijl
+               van de kaart zelf niet altijd wanneer de link de focus krijgt. */
+            &:focus::after {
+                ${vlFocusOutlineMixin()}
+            }
         }
 
         .vl-doormat__text {
@@ -79,6 +104,8 @@ const styles: CSSResult = css`
                 background-color: var(--vl-color--doormat-background);
                 width: calc(${unsafeCSS(borderLeftWidth)} + ${unsafeCSS(borderWidth)});
                 z-index: 2;
+                /* De strook ligt boven het klikvlak; een klik erop moet de link bereiken. */
+                pointer-events: none;
             }
         }
 
