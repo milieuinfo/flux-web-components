@@ -51,6 +51,8 @@ export class VlDoormatComponent extends BaseLitElement {
         };
         const target = this.external ? '_blank' : nothing;
         const rel = this.external ? 'noopener noreferrer nofollow' : nothing;
+        // aria-labelledby vervangt de inhoud van de link als naam: de melding van het nieuwe venster moet er dus bij
+        const labelledBy = this.external ? 'text new-window-hint' : 'text';
 
         return html`
             <div class=${classMap(classes)}>
@@ -63,10 +65,10 @@ export class VlDoormatComponent extends BaseLitElement {
                             target=${target}
                             rel=${rel}
                             aria-label=${this.linkLabel || nothing}
-                            aria-labelledby=${this.hasTitle || this.linkLabel ? nothing : 'text'}
+                            aria-labelledby=${this.hasTitle || this.linkLabel ? nothing : labelledBy}
                         >
                             <slot name="title" @slotchange=${this.onTitleSlotChange}></slot>
-                            ${this.external ? this.renderExternalIcon() : nothing}
+                            ${this.external ? this.renderExternalIcon() : nothing}${this.renderNewWindowHint()}
                         </a>
                     </h2>
                     <div class="vl-doormat__text" id="text">
@@ -90,6 +92,13 @@ export class VlDoormatComponent extends BaseLitElement {
 
     private renderExternalIcon(): TemplateResult {
         return html`<span class="vl-icon vl-icon--external vl-icon--after vl-doormat__external-icon" aria-hidden="true"></span>`;
+    }
+
+    private renderNewWindowHint(): TemplateResult | typeof nothing {
+        // een gezet link-label vervangt de volledige naam van de link: de afnemer bepaalt dan zelf de bewoording
+        return this.external && !this.linkLabel
+            ? html`<span class="vl-link__new-window-hint" id="new-window-hint"> (opent in een nieuw venster)</span>`
+            : nothing;
     }
 
     renderImage(): TemplateResult {

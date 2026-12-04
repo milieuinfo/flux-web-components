@@ -37,7 +37,9 @@ export const doormatArgTypes: ArgTypes<DoormatArgs> = {
     },
     external: {
         name: 'external',
-        description: 'Opent de link in een nieuw tabblad.',
+        description:
+            'Opent de link in een nieuw tabblad.<br/>Voegt voor schermlezers automatisch de visueel verborgen tekst ' +
+            '"(opent in een nieuw venster)" toe, tenzij het `link-label`-attribuut gezet is.',
         table: {
             type: { summary: TYPES.BOOLEAN },
             category: CATEGORIES.ATTRIBUTES,
