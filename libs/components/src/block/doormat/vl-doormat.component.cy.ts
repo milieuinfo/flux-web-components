@@ -167,6 +167,20 @@ describe('cypress-component - block components - vl-doormat', () => {
         cy.get('vl-doormat').shadow().find('.vl-doormat__external-icon.vl-icon--external').should('exist');
     });
 
+    it('should announce the new window in the link text of an external doormat', () => {
+        cy.mount(html`
+            <vl-doormat href="https://www.vlaanderen.be/bouwen-wonen-en-energie" external>
+                <span slot="title">Bouwen, wonen en energie</span>
+                <span slot="text">Tekst over bouwen.</span>
+            </vl-doormat>
+        `);
+
+        cy.get('vl-doormat')
+            .shadow()
+            .find('a .vl-link__new-window-hint')
+            .should('have.text', ' (opent in een nieuw venster)');
+    });
+
     it('should set link-label', () => {
         cy.mount(html`
             <vl-doormat
@@ -188,6 +202,7 @@ describe('cypress-component - block components - vl-doormat', () => {
             .shadow()
             .find('a')
             .should('have.attr', 'aria-label', 'Bouwen, wonen en energie - opent in nieuw venster');
+        cy.get('vl-doormat').shadow().find('.vl-link__new-window-hint').should('not.exist');
     });
 
     it('should set alt', () => {
