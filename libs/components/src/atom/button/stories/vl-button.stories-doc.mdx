@@ -40,7 +40,9 @@ Gebruik een secondary button om een 1 of meerdere buttons af te beelden in combi
 ### Tertiary
 
 Gebruik een tertiary button om een 1 of meerdere buttons af te beelden in combinatie met een primary button.<br/>
-Een tertiary button is subtieler dan een secondary button.
+Een tertiary button is subtieler dan een secondary button.<br/>
+Bij hover blijft een tertiary button even groot: de dikkere rand is een inset `box-shadow`, die je via `::part(button)` of
+`::part(link)` met een eigen `box-shadow` overschrijft.
 
 <Canvas of={VlButtonStories.ButtonTertiary}/>
 

@@ -233,6 +233,116 @@ describe('cypress-component - atom components - vl-button-style - disabled ghost
     });
 });
 
+const pressSpace = (type: 'keyDown' | 'keyUp') =>
+    Cypress.automation('remote:debugger:protocol', {
+        command: 'Input.dispatchKeyEvent',
+        params: { type, key: ' ', code: 'Space', windowsVirtualKeyCode: 32 },
+    });
+
+describe('cypress-component - atom components - vl-button-style - hover', () => {
+    const icon = html`<span class="vl-icon vl-icon--add"></span>`;
+    const mountButton = (classes: string, content: unknown = 'Een knop met tekst over twee regels') =>
+        cy.mount(html`
+            <style>
+                ${unsafeCSS(vlButtonStyles('button', '.cy-button'))}
+            </style>
+            <div style="width: 15rem">
+                <button class="cy-button ${classes}">${content}</button>
+            </div>
+        `);
+
+    // De afmetingen van de knop, en de plaats van de inhoud en van de laadbolletjes erin.
+    const boxModel = (button: HTMLElement) => {
+        const { width, height } = button.getBoundingClientRect();
+        const { borderWidth, padding } = getComputedStyle(button);
+        return { width, height, borderWidth, padding, dots: getComputedStyle(button, '::after').right };
+    };
+
+    beforeEach(() => {
+        cy.then(() => GlobalStyles.getInstance().register());
+    });
+
+    afterEach(() => {
+        cy.then(() => realMouseMove(0, 0));
+    });
+
+    (
+        [
+            ['tertiary', 1000],
+            ['tertiary', 500],
+            ['tertiary large', 1000],
+            ['tertiary wide', 1000],
+            ['tertiary loading', 1000],
+            ['tertiary narrow loading', 1000],
+            ['tertiary icon-only loading', 1000],
+        ] as const
+    ).forEach(([classes, viewportWidth]) => {
+        it(`should keep its size and content position on hover - case: ${classes}, ${viewportWidth}px`, () => {
+            cy.viewport(viewportWidth, 600);
+            mountButton(classes, classes.includes('icon-only') ? icon : undefined);
+            cy.document().then((doc) => doc.fonts.ready);
+
+            let atRest: ReturnType<typeof boxModel>;
+            cy.get('.cy-button').then(($button) => {
+                atRest = boxModel($button[0]);
+                return realHover($button);
+            });
+
+            cy.get('.cy-button').should(($button) => {
+                expect($button[0].matches(':hover')).to.equal(true);
+                expect(boxModel($button[0])).to.deep.equal(atRest);
+            });
+        });
+    });
+
+    [
+        'tertiary',
+        'tertiary error',
+        'tertiary disabled',
+        'ghost disabled',
+        'ghost error disabled',
+        'tertiary loading',
+        'ghost loading disabled',
+    ].forEach((classes) => {
+        it(`should draw the second pixel of the hover border in the border color - case: ${classes}`, () => {
+            mountButton(classes);
+
+            cy.get('.cy-button').then(($button) => realHover($button));
+
+            cy.get('.cy-button').should(($button) => {
+                expect($button[0].matches(':hover')).to.equal(true);
+                const { borderColor, boxShadow } = getComputedStyle($button[0]);
+                expect(boxShadow).to.equal(`${borderColor} 0px 0px 0px 1px inset`);
+            });
+        });
+    });
+
+    it('should not thicken the 2px hover border of a loading error button', () => {
+        mountButton('error loading');
+
+        cy.get('.cy-button').then(($button) => realHover($button));
+
+        cy.get('.cy-button')
+            .should(($button) => expect($button[0].matches(':hover')).to.be.true)
+            .shouldHaveComputedStyle({ style: 'border-width', value: '2px' })
+            .shouldHaveComputedStyle({ style: 'box-shadow', value: 'none' });
+    });
+
+    ['tertiary', 'ghost'].forEach((variant) => {
+        it(`should not thicken the border of an input group icon button on Space - variant: ${variant}`, () => {
+            mountButton(`${variant} input-group-left`, icon);
+
+            cy.get('.cy-button').focus();
+            cy.then(() => pressSpace('keyDown'));
+
+            cy.get('.cy-button')
+                .should(($button) => expect($button[0].matches(':active:not(:hover)')).to.be.true)
+                .shouldHaveComputedStyle({ style: 'box-shadow', value: 'none' });
+            cy.then(() => pressSpace('keyUp'));
+        });
+    });
+});
+
 describe('cypress-component - atom components - vl-button-style - sizes', () => {
     beforeEach(() => {
         cy.then(() => GlobalStyles.getInstance().register());

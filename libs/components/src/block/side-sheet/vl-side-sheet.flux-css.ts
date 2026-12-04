@@ -77,6 +77,8 @@ export const vlSideSheetFluxStyles: CSSResult = css`
         border-radius: 0.3rem 0px 0px 0.3rem;
         min-width: 3.5rem;
         padding: 0;
+        /* De box-shadow is de dikkere hover-rand van een tertiary vl-button: deze knop houdt zijn vaste rand. */
+        box-shadow: none;
     }
 
     :host([toggle-text]) .vl-side-sheet__toggle::part(button) {
