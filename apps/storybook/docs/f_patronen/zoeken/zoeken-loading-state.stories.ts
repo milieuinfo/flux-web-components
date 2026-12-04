@@ -15,7 +15,7 @@ const RESULT_DELAY_MS = 1500;
 
 // Simuleert een trage backend (bv. een MAGDA-call): de vl-button blokkeert klikken zolang `loading`
 // aanstaat en de aria-live-regio kondigt het resultaat aan zodra het binnen is. De guard voorkomt dat
-// een herhaalde submit (bv. Enter in het zoekveld) een tweede zoekopdracht start.
+// een herhaalde submit een tweede zoekopdracht start.
 const handleSearch = (event: Event) => {
     event.preventDefault();
     const form = event.currentTarget as HTMLFormElement;
