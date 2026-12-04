@@ -34,9 +34,9 @@ We gebruiken Node en [pnpm](#package-manager-pnpm) om dependencies te beheren en
 We gebruiken [Volta](https://get.volta.sh) om de juiste Node versie te installeren:
 
 ```
-volta install node@22.20.0
+volta install node@24.20.0
 node -v
-v22.20.0
+v24.20.0
 ```
 
 Indien de versie niet klopt moet je de `PATH` variabele aanpassen en de Volta bin vooraan zetten. In `~/.zprofile` kan
@@ -82,7 +82,7 @@ die corepack overschaduwt. Laat Volta dan zelf pnpm beheren (`VOLTA_FEATURE_PNPM
 [migratierecept](/docs/recepten-van-npm-naar-pnpm--documentatie) beschrijft de stappen bij stap 1.
 
 **npm wordt geweigerd.** Het veld `devEngines` in `package.json` verklaart pnpm als package manager van dit project,
-met `onFail: "error"`. npm 10.9 en hoger (de npm van Node 22) leest dat veld bij de start van elk commando en stopt
+met `onFail: "error"`. npm 10.9 en hoger (de npm van Node 22 en 24) leest dat veld bij de start van elk commando en stopt
 meteen met `EBADDEVENGINES`, nog vóór het iets resolvet of schrijft. Dat geldt voor `npm install`, maar ook voor
 `npm run`, `npm ci` en de rest: gebruik `pnpm run`, `pnpm exec`, enzovoort. Zet ook je IDE op pnpm als package
 manager, anders krijg je diezelfde foutmelding bij IDE-acties. Een oudere npm kent het veld niet en wordt pas

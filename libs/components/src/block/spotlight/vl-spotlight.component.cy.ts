@@ -18,7 +18,7 @@ const getLinkAtCenterOf = (spotlight: HTMLElement, element: Element): Element | 
 
 // A trusted click via CDP, so the browser hit-tests the point like a real mouse would.
 const realClick = (element: Element, button: 'left' | 'middle' = 'left') => {
-    const frame = window.parent.document.querySelector('iframe') as HTMLIFrameElement;
+    const frame = window.frameElement as HTMLIFrameElement;
     const frameRect = frame.getBoundingClientRect();
     const scale = frameRect.width / frame.offsetWidth;
     const rect = element.getBoundingClientRect();

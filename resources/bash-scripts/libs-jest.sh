@@ -26,7 +26,7 @@ cd ../..
 cd ./libs/common
 echo "run jest tests common"
 set +e
-jest 2> buffer-stderr.txt 1> buffer-stdout.txt
+jest --maxWorkers=4 2> buffer-stderr.txt 1> buffer-stdout.txt
 if [[ $? -eq 0 ]]
   then
     echo "run jest tests common - success"
@@ -43,7 +43,7 @@ cd ../..
 cd ./libs/components
 echo "run jest tests components"
 set +e
-jest 2> buffer-stderr.txt 1> buffer-stdout.txt
+jest --maxWorkers=4 2> buffer-stderr.txt 1> buffer-stdout.txt
 if [[ $? -eq 0 ]]
   then
     echo "run jest tests components - success"
@@ -78,7 +78,7 @@ cd ../..
 cd ./libs/map
 echo "run jest tests map"
 set +e
-jest 2> buffer-stderr.txt 1> buffer-stdout.txt
+jest --maxWorkers=4 2> buffer-stderr.txt 1> buffer-stdout.txt
 if [[ $? -eq 0 ]]
   then
     echo "run jest tests map - success"
@@ -95,7 +95,7 @@ cd ../..
 cd ./libs/structures
 echo "run jest tests structures"
 set +e
-jest 2> buffer-stderr.txt 1> buffer-stdout.txt
+jest --maxWorkers=4 2> buffer-stderr.txt 1> buffer-stdout.txt
 if [[ $? -eq 0 ]]
   then
     echo "run jest tests structures - success"
