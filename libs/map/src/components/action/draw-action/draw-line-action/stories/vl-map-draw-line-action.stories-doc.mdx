@@ -36,3 +36,15 @@ import { VlMapDrawLineAction } from '@domg-wc/map';
 ### Snapping
 
 <Canvas of={VlMapDrawLineActionStories.MapDrawLineActionSnapping} />
+
+### Measure
+
+Met het attribuut `measure` toont de actie tijdens het tekenen een tooltip met de lengte van het lijnstuk dat getekend
+wordt. Met een waarde kies je welke metingen de tooltip toont: `segment` (het lijnstuk dat getekend wordt), `total` (de
+hele lijn) of beide, gescheiden door een spatie.
+
+```html
+<vl-map-draw-line-action measure="segment total"></vl-map-draw-line-action>
+```
+
+<Canvas of={VlMapDrawLineActionStories.MapDrawLineActionMeasure} />

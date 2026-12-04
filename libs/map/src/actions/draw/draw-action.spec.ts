@@ -323,6 +323,38 @@ describe('jest - map - draw-action', () => {
         expect(drawAction.tooltip.getElement().textContent).toBe('5.00 m');
     });
 
+    const measureTooltipText = (types) => {
+        const drawAction = createDrawActionWithMap('LineString', { measure: { types } });
+        const geometry = new LineString([
+            [0, 0],
+            [0, 0],
+        ]);
+        drawAction.drawInteraction.dispatchEvent(<any>{
+            type: 'drawstart',
+            feature: new Feature({ geometry }),
+        });
+        geometry.setCoordinates([
+            [0, 0],
+            [3, 4],
+            [3, 11],
+        ]);
+        return drawAction.tooltip.getElement().textContent;
+    };
+
+    it('Met measure type total toont de tooltip de totale lengte van de lijn', () => {
+        expect(measureTooltipText(['total'])).toBe('12.00 m');
+    });
+
+    it('Met meerdere measure types toont de tooltip een regel met label per meting, in de gevraagde volgorde', () => {
+        expect(measureTooltipText(['segment', 'total'])).toBe('Lijnstuk: 7.00 m\nTotaal: 12.00 m');
+        expect(measureTooltipText(['total', 'segment', 'total'])).toBe('Totaal: 12.00 m\nLijnstuk: 7.00 m');
+    });
+
+    it('Zonder geldig measure type toont de tooltip de lengte van het laatste lijnstuk', () => {
+        expect(measureTooltipText([])).toBe('7.00 m');
+        expect(measureTooltipText(['area', 'toString'])).toBe('7.00 m');
+    });
+
     it('Bij het afbreken van het tekenen worden de tooltip en de listener verwijderd', () => {
         const drawAction = createDrawActionWithMap('LineString', { measure: true });
         const showMeasureTooltip = jest.spyOn(drawAction, '_showMeasureTooltip');

@@ -1255,7 +1255,7 @@ export const vlMapActionsFluxStyles: CSSResult = css`
         border-radius: 5px;
         font-size: 0.8em;
         bottom: 20px;
-        white-space: nowrap;
+        white-space: pre;
         pointer-events: none;
     }
 

@@ -6,7 +6,12 @@ import { VlMapDrawAction } from '../vl-map-draw-action';
 @webComponent('vl-map-draw-line-action')
 export class VlMapDrawLineAction extends VlMapDrawAction {
     _createAction(layer?): VlDrawAction {
-        return new VlDrawLineAction(layer, this._callback, this.__drawOptions);
+        const measure = this.getAttribute('measure');
+        // Niet in __drawOptions: vl-map-measure-action gebruikt die ook en zou een tweede tooltip tonen.
+        return new VlDrawLineAction(layer, this._callback, {
+            ...this.__drawOptions,
+            measure: measure !== null && { types: measure.split(/\s+/).filter(Boolean) },
+        });
     }
 }
 
