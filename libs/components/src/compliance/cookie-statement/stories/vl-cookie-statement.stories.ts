@@ -48,6 +48,7 @@ const Template = story(
                 validity="Permanente cookie met een geldigheid van 3 weken"
             >
             </vl-cookie>
+            <vl-matomo-cookie></vl-matomo-cookie>
             ${unsafeHTML(headerSlot)}
         </vl-cookie-statement>
     `
