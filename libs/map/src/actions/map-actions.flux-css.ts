@@ -1259,6 +1259,15 @@ export const vlMapActionsFluxStyles: CSSResult = css`
         pointer-events: none;
     }
 
+    .measure-tooltip--left {
+        right: 0;
+    }
+
+    .measure-tooltip--below {
+        top: 20px;
+        bottom: auto;
+    }
+
     .ol-dragbox {
         border-color: rgb(2, 85, 204);
     }

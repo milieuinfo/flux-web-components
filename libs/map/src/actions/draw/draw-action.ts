@@ -89,7 +89,8 @@ export class VlDrawAction extends VlBaseMapAction {
 
                 this.map.addOverlay(this.tooltip);
 
-                this.measurePointermoveHandler = this.map.on('pointermove', () => {
+                // Not the pointermove of the map: the map gets it before the draw interaction updates the sketch.
+                this.measurePointermoveHandler = feature.getGeometry().on('change', () => {
                     this._showMeasureTooltip(feature, tooltipElement);
                 });
             }
@@ -111,6 +112,8 @@ export class VlDrawAction extends VlBaseMapAction {
             });
             this._cleanUp();
         });
+
+        drawInteraction.on('drawabort', () => this._cleanUp());
 
         super(interactions);
 
@@ -152,12 +155,23 @@ export class VlDrawAction extends VlBaseMapAction {
     _showMeasureTooltip(feature, tooltipElement) {
         if (this.tooltip) {
             const length = this._getLengthOfLastSegment(feature.getGeometry());
-            if (length !== 0) {
+            // After a click or tap Draw appends the next point at once: keep the length of the segment just placed.
+            if (Number(length) !== 0) {
                 tooltipElement.textContent = `${length} m`;
                 this.tooltip.setElement(tooltipElement);
                 this.tooltip.setPosition(feature.getGeometry().getLastCoordinate());
+                this._keepMeasureTooltipInMap(tooltipElement);
             }
         }
+    }
+
+    // De tooltip staat rechts boven de cursor: aan de rechter- of bovenrand van de kaart klapt hij naar links of naar onder.
+    _keepMeasureTooltipInMap(tooltipElement) {
+        tooltipElement.classList.remove('measure-tooltip--left', 'measure-tooltip--below');
+        const tooltipRect = tooltipElement.getBoundingClientRect();
+        const mapRect = this.map.getViewport().getBoundingClientRect();
+        tooltipElement.classList.toggle('measure-tooltip--left', tooltipRect.right > mapRect.right);
+        tooltipElement.classList.toggle('measure-tooltip--below', tooltipRect.top < mapRect.top);
     }
 
     _getLengthOfLastSegment(geometry) {
