@@ -52,7 +52,10 @@ export const PillAllVariants = () =>
             (type) =>
                 html`<div>
                     <vl-title type="h2">${type}</vl-title>
-                    ${['default', 'closable', 'checkable', 'clickable'].map(
+                    ${(type === 'disabled'
+                        ? ['checkable', 'clickable']
+                        : ['default', 'closable', 'checkable', 'clickable']
+                    ).map(
                         (variant) =>
                             html`<div style="display: grid; grid-template-columns: 100px 80px auto;">
                                 ${variant}
@@ -138,7 +141,7 @@ export const PillCustomColors = () =>
                 --vl-pill--border-color: var(--vl-color--domg-hoofdkleur);
                 --vl-pill--border-color-action: var(--vl-color--domg-hoofdkleur-light);
                 --vl-pill--background-color: var(--vl-color--domg-hoofdkleur);
-                --vl-pill--background-color-action: var(--vl-color--domg-hoofdkleur-light);
+                --vl-pill--background-color-action: var(--vl-color--domg-hoofdkleur);
             }
             .my-pill-omg-steunkleur {
                 --vl-pill--text-color: #fff;
@@ -146,7 +149,7 @@ export const PillCustomColors = () =>
                 --vl-pill--border-color: var(--vl-color--domg-steunkleur);
                 --vl-pill--border-color-action: var(--vl-color--domg-steunkleur-light);
                 --vl-pill--background-color: var(--vl-color--domg-steunkleur);
-                --vl-pill--background-color-action: var(--vl-color--domg-steunkleur-light);
+                --vl-pill--background-color-action: var(--vl-color--domg-steunkleur);
             }
         </style>
         <div class="vl-stacked vl-stacked-medium">
