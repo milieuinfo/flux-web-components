@@ -33,7 +33,7 @@ export const formLabelArgTypes: ArgTypes<FormLabelArgs> = {
     },
     annotation: {
         name: 'annotation',
-        description: 'De annotatie tekst die naast het label getoond wordt (bv. een voorbeeld of extra uitleg).',
+        description: "Een korte toevoeging die naast de labeltekst getoond wordt, bv. '(optioneel)'.",
         table: {
             category: CATEGORIES.ATTRIBUTES,
             type: { summary: TYPES.STRING },

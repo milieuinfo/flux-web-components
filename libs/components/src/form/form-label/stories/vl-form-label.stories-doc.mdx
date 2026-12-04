@@ -47,10 +47,16 @@ of een uitleg buiten de toegankelijke naam blijft.
 
 ## Annotatie
 
-Gebruik het `annotation` attribuut om extra uitleg of een voorbeeld inline naast de label tekst weer te geven.
+Gebruik het `annotation` attribuut voor een korte toevoeging inline naast de labeltekst, zoals `(optioneel)`.
 De annotatie wordt kleiner en in een subtielere kleur weergegeven.
 
 <Canvas of={VlFormLabelStories.FormLabelWithAnnotation} />
+
+Een voorbeeld of extra uitleg hoort niet in de annotatie. Geef een voorbeeldwaarde mee als `placeholder` van
+het veld, of zet een voorbeeld of uitleg in een `vl-form-message variant="annotation"` onder het veld en koppel die met
+het `describedby` attribuut van het veld, zodat een screenreader de tekst voorleest wanneer het veld de focus krijgt.
+Zie [Beschrijving koppelen met describedby](/docs/components-form-form-message--documentatie#beschrijving-koppelen-met-describedby)
+in de documentatie van `vl-form-message`.
 
 
 ## Witruimte naast annotatie corrigeren
