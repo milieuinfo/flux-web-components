@@ -60,6 +60,7 @@ export class VlDatepickerComponent extends FormControl {
     private inputHasFocus = false;
     private isOpen: boolean | undefined;
     private flatpickrInstance: Instance | null = null;
+    private lastSelectedDates?: Date[];
     private maskOptions: MaskOptions | null = null; // Wordt enkel gebruikt in de mask validator
     private cleaveInstance: CleaveInstance | null = null;
     private inputValue: string | undefined = ''; // Houdt de waarde van het getoonde inputveld bij
@@ -247,7 +248,10 @@ export class VlDatepickerComponent extends FormControl {
     disconnectedCallback() {
         super.disconnectedCallback();
 
+        // getDates() blijft de selectie teruggeven nadat de kalender opgeruimd is.
+        this.lastSelectedDates = this.flatpickrInstance?.selectedDates.slice() ?? this.lastSelectedDates;
         this.flatpickrInstance?.destroy();
+        this.flatpickrInstance = null;
     }
 
     render(): TemplateResult {
@@ -324,7 +328,7 @@ export class VlDatepickerComponent extends FormControl {
     }
 
     getDates(): Date[] | undefined {
-        return this.flatpickrInstance?.selectedDates;
+        return this.flatpickrInstance?.selectedDates ?? this.lastSelectedDates;
     }
 
     private setInitialValue() {
@@ -342,7 +346,7 @@ export class VlDatepickerComponent extends FormControl {
             return;
         }
 
-        const initialDate = this.flatpickrInstance?.parseDate(this.initialValue, 'Z');
+        const initialDate = flatpickr.parseDate(this.initialValue, 'Z');
         if (initialDate instanceof Date && !isNaN(initialDate as unknown as number) && this.type !== 'range') {
             this.flatpickrInstance?.setDate(initialDate, true);
             this.inputValue = flatpickr.formatDate(initialDate, this.format);

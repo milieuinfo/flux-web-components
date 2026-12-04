@@ -294,6 +294,68 @@ describe('cypress-component - form components - vl-datepicker - properties & sta
         cy.get('vl-datepicker').shadow().find('input').should('have.class', 'vl-input-field--success');
         cy.checkA11y('vl-datepicker');
     });
+
+    it('should not throw when disabled is set after removal from the DOM', () => {
+        cy.mount(html`<vl-datepicker label="geboortedatum"></vl-datepicker>`);
+
+        // Pas verwijderen als flatpickr bestaat: zonder native anchor positioning wacht firstUpdated op de polyfill.
+        cy.get('vl-datepicker').shadow().find('.flatpickr-calendar').should('exist');
+        cy.get('vl-datepicker').then(($datepicker) => {
+            const datepicker = $datepicker[0] as VlDatepickerComponent;
+            datepicker.remove();
+            datepicker.setAttribute('disabled', '');
+            return datepicker.updateComplete;
+        });
+    });
+
+    it('should keep returning the selected dates after removal from the DOM', () => {
+        cy.mount(html`<vl-datepicker label="geboortedatum" value="2024-04-15"></vl-datepicker>`);
+
+        cy.get('vl-datepicker').should(($datepicker) => {
+            expect(($datepicker[0] as VlDatepickerComponent).getDates()).to.have.length(1);
+        });
+        cy.get('vl-datepicker').then(($datepicker) => {
+            const datepicker = $datepicker[0] as VlDatepickerComponent;
+            const dates = [...(datepicker.getDates() ?? [])];
+            datepicker.remove();
+            expect(datepicker.getDates()).to.deep.equal(dates);
+        });
+    });
+
+    [
+        { action: 'cleared', value: '' },
+        { action: 'changed', value: '2024-05-01' },
+    ].forEach(({ action, value }) => {
+        it(`should not throw when value is ${action} after removal from the DOM`, () => {
+            cy.mount(html`<vl-datepicker label="geboortedatum" value="2024-04-15"></vl-datepicker>`);
+
+            cy.get('vl-datepicker').shadow().find('.flatpickr-calendar').should('exist');
+            cy.get('vl-datepicker').then(($datepicker) => {
+                const datepicker = $datepicker[0] as VlDatepickerComponent;
+                datepicker.remove();
+                datepicker.setAttribute('value', value);
+                // Een nieuwe waarde past het getoonde veld aan in een tweede update: wacht ook daarop.
+                return datepicker.updateComplete
+                    .then(() => datepicker.updateComplete)
+                    .then(() => expect($datepicker).to.have.value(value));
+            });
+        });
+    });
+
+    it('should show the initial value after a form reset on a re-attached datepicker', () => {
+        cy.mount(html`<form><vl-datepicker label="geboortedatum" value="2024-04-15"></vl-datepicker></form>`);
+
+        cy.get('vl-datepicker').shadow().find('.flatpickr-calendar').should('exist');
+        cy.get('form').then(($form) => {
+            const form = $form[0] as HTMLFormElement;
+            const datepicker = form.querySelector('vl-datepicker') as VlDatepickerComponent;
+            datepicker.remove();
+            form.append(datepicker);
+            form.reset();
+            return datepicker.updateComplete;
+        });
+        cy.get('vl-datepicker').shadow().find('input.vl-input-field').should('have.value', '15.04.2024');
+    });
 });
 
 describe('cypress-component - form components - vl-datepicker - date types & formats', () => {
