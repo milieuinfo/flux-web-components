@@ -10,7 +10,8 @@ component, of als **tekst van een element**, zoals een knop of link. Dit is hand
 gebruiken op plaatsen waar enkel strings geaccepteerd worden, zoals het `title` attribuut van `vl-alert`.
 
 De directive haalt het bericht asynchroon op via `VlProzaMessage.getMessage()`, strip HTML-tags (retourneert plain
-text), en toont een fallback waarde tijdens het laden.
+text), en toont een fallback waarde tijdens het laden. De fallback staat er alleen tot het bericht binnen is, ook
+opnieuw zolang een nieuw bericht laadt na een wijziging van de code of de opties.
 
 
 ## Import
@@ -105,7 +106,7 @@ vlProza('alert.titel', { domain: 'ander-domein' })
             <td><code>options.fallback</code></td>
             <td><code>string</code></td>
             <td>nee</td>
-            <td>Tekst die getoond wordt tijdens het laden. Default: <code>code</code>.</td>
+            <td>Tekst die getoond wordt tot het bericht binnen is, ook opnieuw zolang een nieuw bericht laadt na een wijziging van de code of de opties. Default: <code>code</code>.</td>
         </tr>
         <tr>
             <td><code>options.baseUrl</code></td>

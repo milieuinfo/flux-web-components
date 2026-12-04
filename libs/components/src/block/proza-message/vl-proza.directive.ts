@@ -14,6 +14,8 @@ class VlProzaDirective extends AsyncDirective {
     private previousDomain?: string;
     private previousParameters?: Record<string, string>;
     private previousBaseUrl?: string;
+    private message?: string;
+    private latestRequest = 0;
 
     constructor(partInfo: PartInfo) {
         super(partInfo);
@@ -38,13 +40,14 @@ class VlProzaDirective extends AsyncDirective {
             this.parametersEqual(options?.parameters, this.previousParameters) &&
             options?.baseUrl === this.previousBaseUrl
         ) {
-            return fallback;
+            return this.message ?? fallback;
         }
 
         this.previousCode = code;
         this.previousDomain = domain;
         this.previousParameters = options?.parameters;
         this.previousBaseUrl = options?.baseUrl;
+        this.message = undefined;
 
         this.fetchMessage(domain, code, options);
 
@@ -52,6 +55,7 @@ class VlProzaDirective extends AsyncDirective {
     }
 
     private async fetchMessage(domain: string, code: string, options?: VlProzaOptions): Promise<void> {
+        const request = ++this.latestRequest;
         try {
             const message = await VlProzaMessage.getMessage(
                 domain,
@@ -59,7 +63,10 @@ class VlProzaDirective extends AsyncDirective {
                 options?.parameters ?? null,
                 options?.baseUrl
             );
-            this.setValue(stripHtml(message));
+            // Een antwoord voor vorige argumenten kan na dat voor de huidige binnenkomen.
+            if (request !== this.latestRequest) return;
+            this.message = stripHtml(message);
+            this.setValue(this.message);
         } catch (error) {
             console.error(`[vlProza] Fout bij ophalen van bericht voor {domein: ${domain}, code: ${code}}`, error);
         }
