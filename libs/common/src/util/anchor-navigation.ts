@@ -34,6 +34,21 @@ export const findHeadingInShadowRoot = (target: HTMLElement): HTMLElement | null
 };
 
 /**
+ * Verplaatst de focus naar het doel van een same-page anchor, zonder te scrollen (WCAG 2.4.3). Is het doel een
+ * omhulsel rond één heading in zijn shadow root (bv. `vl-title`), dan krijgt die heading de focus, zodat ook een
+ * screenreader meeschuift. Een doel dat niet focusbaar is, krijgt `tabindex="-1"`.
+ *
+ * @param target - het doel van de anchor
+ */
+export const focusAnchorTarget = (target: HTMLElement): void => {
+    const focusTarget = findHeadingInShadowRoot(target) ?? target;
+    if (focusTarget.tabIndex < 0) {
+        focusTarget.tabIndex = -1;
+    }
+    focusTarget.focus({ preventScroll: true });
+};
+
+/**
  * Navigeert naar een same-page anchor en zoekt het doel pagina-breed door alle (open) shadow roots
  * én de light DOM. Bij een treffer wordt er gescrold - onder eventuele sticky of fixed page chrome,
  * zie {@link scrollIntoViewBelowSticky} - de focus mee verplaatst (WCAG 2.4.3) en optioneel de
@@ -60,11 +75,7 @@ export const navigateToAnchor = (hash: string, { updateHash = false }: { updateH
     scrollIntoViewBelowSticky(target);
 
     // Verplaats focus naar het doel zodat toetsenbord-/screenreader-context meeschuift (WCAG 2.4.3).
-    const focusTarget = findHeadingInShadowRoot(target) ?? target;
-    if (focusTarget.tabIndex < 0) {
-        focusTarget.tabIndex = -1;
-    }
-    focusTarget.focus({ preventScroll: true });
+    focusAnchorTarget(target);
 
     if (updateHash && location.hash !== `#${id}`) {
         history.pushState(null, '', `#${id}`);

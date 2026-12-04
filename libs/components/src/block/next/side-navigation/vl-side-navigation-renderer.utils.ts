@@ -1,4 +1,4 @@
-import { scrollIntoViewBelowSticky } from '@domg-wc/common';
+import { focusAnchorTarget, scrollIntoViewBelowSticky } from '@domg-wc/common';
 import { html, nothing, TemplateResult } from 'lit';
 import { findHeadingElementById } from './vl-side-navigation-scanner.utils';
 import { HeadingItem, HeadingResult, HeadingTreeNode } from './vl-side-navigation.model';
@@ -16,6 +16,11 @@ export interface ScrollConfig {
      * from document (fallback search). Limits shadow DOM traversal depth for performance.
      */
     maxDepth?: number;
+    /**
+     * Of een link na het scrollen de focus naar de heading verplaatst (WCAG 2.4.3). Een functie, omdat de overlay
+     * (mobiel of compact) kan wisselen zonder nieuwe render. Standaard: ja.
+     */
+    shouldFocusTarget?: () => boolean;
 }
 
 /**
@@ -144,7 +149,7 @@ const renderHeadingNode = (node: HeadingTreeNode, config: RenderConfig): Templat
 
     const displayText = node.item.text || node.item.id;
 
-    // event handler for link clicks - always scrolls to heading
+    // event handler for link clicks - scrolls to the heading and moves the focus to it (not in the overlay)
     // use the heading element we already have from the TOC scan so scroll works across shadow DOM
     const handleLinkClick = (event: Event) => {
         event.preventDefault();
@@ -153,6 +158,9 @@ const renderHeadingNode = (node: HeadingTreeNode, config: RenderConfig): Templat
             node.item.element ?? findHeadingElementById(node.item.id, scrollRoot ?? document, config.scroll.maxDepth);
         if (target) {
             scrollIntoViewBelowSticky(target, { behavior: scrollBehavior ?? 'smooth' });
+            if (config.scroll.shouldFocusTarget?.() ?? true) {
+                focusAnchorTarget(target);
+            }
         }
     };
 
@@ -181,7 +189,7 @@ const renderHeadingNode = (node: HeadingTreeNode, config: RenderConfig): Templat
               class="toggle-button"
               aria-expanded=${shouldShowChildren ? 'true' : 'false'}
               aria-controls=${childrenListId || nothing}
-              aria-label=${shouldShowChildren ? 'Inklappen' : 'Uitklappen'}
+              aria-label=${`${displayText} uitklappen`}
               @click=${handleToggleClick}
           >
               <vl-icon

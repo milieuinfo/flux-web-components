@@ -1,11 +1,13 @@
 import { registerWebComponents } from '@domg-wc/common';
 import { html, nothing } from 'lit';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { VlButtonComponent } from '../../../atom/button';
 import { VlIconComponent } from '../../../atom/icon';
 import { VlLinkComponent } from '../../../atom/link';
 import { VlTitleComponent } from '../../../atom/title';
 import { VlSideNavigationComponent } from './vl-side-navigation.component';
 import { VlSideNavigationSectionComponent } from './vl-side-navigation-section.component';
+import { toggleCustomTocChildren } from './vl-side-navigation-custom-toc.utils';
 
 registerWebComponents([
     VlSideNavigationComponent,
@@ -332,6 +334,190 @@ const mountSideNavigationWithCustomTocMultiActive = () => {
     `);
 };
 
+const mountSideNavigationWithCustomTocToggles = ({ label, ariaLabel }: { label?: string; ariaLabel?: string } = {}) => {
+    return cy.mount(html`
+        <div class="vl-grid">
+            <vl-side-navigation-next class="${NAVIGATION_COLUMN_CLASSES}">
+                <ul>
+                    <li>
+                        <div class="nav-item-wrapper">
+                            <vl-link href="#custom-intro">1. Inleiding</vl-link>
+                            <vl-button
+                                ghost
+                                icon="arrow-right-fat"
+                                class="toggle-button"
+                                label=${ifDefined(label)}
+                                @click=${toggleCustomTocChildren}
+                            ></vl-button>
+                        </div>
+                        <ul>
+                            <li><vl-link href="#custom-vereisten">1.1 Vereisten</vl-link></li>
+                        </ul>
+                    </li>
+                    <li>
+                        <div class="nav-item-wrapper">
+                            <a href="#custom-aanvraag">2. Aanvraag indienen</a>
+                            <button
+                                type="button"
+                                class="toggle-button"
+                                aria-label=${ifDefined(ariaLabel)}
+                                @click=${toggleCustomTocChildren}
+                            >
+                                <vl-icon icon="arrow-right-fat"></vl-icon>
+                            </button>
+                        </div>
+                        <ul>
+                            <li><a href="#custom-online">2.1 Online</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </vl-side-navigation-next>
+            <div class="${CONTENT_COLUMN_CLASSES}">
+                <section style="min-height: 400px; margin-top: 100px;">
+                    <vl-title type="h2" id="custom-intro">1. Inleiding</vl-title>
+                </section>
+                <section style="min-height: 400px;">
+                    <vl-title type="h3" id="custom-vereisten">1.1 Vereisten</vl-title>
+                </section>
+                <section style="min-height: 400px;">
+                    <vl-title type="h2" id="custom-aanvraag">2. Aanvraag indienen</vl-title>
+                </section>
+                <section style="min-height: 400px;">
+                    <vl-title type="h3" id="custom-online">2.1 Online</vl-title>
+                </section>
+            </div>
+        </div>
+    `);
+};
+
+// De focus staat op de heading in de shadow root van de vl-title met dit id (WCAG 2.4.3).
+const shouldFocusTitleHeading = (id: string) => {
+    cy.document().should((doc) => {
+        const active = doc.activeElement as HTMLElement;
+        expect(active?.id, 'focused element').to.equal(id);
+        expect(active.shadowRoot?.activeElement?.tagName, 'focused element in the vl-title').to.match(/^H[1-6]$/);
+    });
+};
+
+// Het icoon van een uitklapknop ziet er in elke variant hetzelfde uit (WCAG 3.2.4): de kleur en grootte van de
+// design tokens, en een kwartdraai met transitie als de sectie open is. Bij een vl-button draait het icon-part, bij
+// een gewone button de vl-icon erin.
+const shouldHaveConsistentToggleIcon = (toggle: Cypress.Chainable<JQuery<HTMLElement>>, expanded: boolean) => {
+    toggle.should(($toggle) => {
+        const doc = $toggle[0].ownerDocument;
+        const win = doc.defaultView as Window;
+        const reference = doc.createElement('span');
+        reference.style.color = 'var(--vl-color--action)';
+        reference.style.fontSize = 'var(--vl-font-size--small)';
+        doc.body.appendChild(reference);
+        const { color, fontSize } = win.getComputedStyle(reference);
+        reference.remove();
+
+        const icon =
+            $toggle[0].tagName === 'VL-BUTTON'
+                ? $toggle[0].shadowRoot?.querySelector('[part="icon"]')
+                : $toggle[0].querySelector('vl-icon');
+        expect(icon, 'toggle icon').to.exist;
+        const style = win.getComputedStyle(icon as Element);
+        expect(style.color, 'icon color').to.equal(color);
+        expect(style.fontSize, 'icon size').to.equal(fontSize);
+        expect(style.transitionProperty, 'icon transition').to.equal('transform');
+        const matrix = new DOMMatrix(style.transform === 'none' ? undefined : style.transform);
+        const angle = Math.round((Math.atan2(matrix.b, matrix.a) * 180) / Math.PI);
+        expect(angle, 'icon rotation').to.equal(expanded ? 90 : 0);
+    });
+};
+
+// cy.trigger('mouseover') zet :hover niet en cy.press zet :active niet; via het Chrome DevTools Protocol bewegen de
+// echte muisaanwijzer en het echte toetsenbord (zoals in vl-button-style.css.cy.ts).
+const realMouseMove = (x: number, y: number) =>
+    Cypress.automation('remote:debugger:protocol', {
+        command: 'Input.dispatchMouseEvent',
+        params: { type: 'mouseMoved', x, y },
+    });
+
+const realSpaceKey = (type: 'rawKeyDown' | 'keyUp') =>
+    Cypress.automation('remote:debugger:protocol', {
+        command: 'Input.dispatchKeyEvent',
+        params: { type, key: ' ', code: 'Space', windowsVirtualKeyCode: 32, nativeVirtualKeyCode: 32 },
+    });
+
+const innerToggleButton = (toggle: HTMLElement) =>
+    (toggle.tagName === 'VL-BUTTON' ? toggle.shadowRoot?.querySelector('button') : toggle) as HTMLElement;
+
+const realHover = (toggle: HTMLElement) => {
+    const element = innerToggleButton(toggle);
+    const autWindow = element.ownerDocument.defaultView as Window;
+    const frameRect = (autWindow.frameElement as Element).getBoundingClientRect();
+    const scale = frameRect.width / autWindow.innerWidth;
+    const rect = element.getBoundingClientRect();
+    return realMouseMove(
+        frameRect.left + (rect.left + rect.width / 2) * scale,
+        frameRect.top + (rect.top + rect.height / 2) * scale
+    );
+};
+
+const toggleStateStyle = (toggle: HTMLElement) => {
+    const button = innerToggleButton(toggle);
+    const icon =
+        toggle.tagName === 'VL-BUTTON'
+            ? toggle.shadowRoot?.querySelector('[part="icon"]')
+            : toggle.querySelector('vl-icon');
+    const win = button.ownerDocument.defaultView as Window;
+    const style = win.getComputedStyle(button);
+    return {
+        color: style.color,
+        iconColor: win.getComputedStyle(icon as Element).color,
+        background: style.backgroundColor,
+        border: `${style.borderTopWidth} ${style.borderTopStyle} ${style.borderTopColor}`,
+        outline: `${style.outlineWidth} ${style.outlineStyle} ${style.outlineColor} ${style.outlineOffset}`,
+    };
+};
+
+// Een uitklapknop ziet er in rust, bij hover, focus en active uit als een vl-button ghost (WCAG 3.2.4).
+const shouldHaveGhostToggleStates = (
+    toggle: () => Cypress.Chainable<JQuery<HTMLElement>>,
+    ghost: () => Cypress.Chainable<JQuery<HTMLElement>>
+) => {
+    let expected: ReturnType<typeof toggleStateStyle>;
+    const capture = (state: string) =>
+        ghost().should(($ghost) => {
+            expect(innerToggleButton($ghost[0]).matches(state), `ghost ${state}`).to.be.true;
+            expected = toggleStateStyle($ghost[0]);
+        });
+    const compare = (state: string) =>
+        toggle().should(($toggle) => {
+            expect(innerToggleButton($toggle[0]).matches(state), `toggle ${state}`).to.be.true;
+            expect(toggleStateStyle($toggle[0]), `toggle ${state}`).to.deep.equal(expected);
+        });
+
+    cy.then(() => realMouseMove(0, 0));
+    ghost().then(($ghost) => innerToggleButton($ghost[0]).blur());
+    toggle().then(($toggle) => innerToggleButton($toggle[0]).blur());
+    capture(':not(:hover, :focus, :active)');
+    compare(':not(:hover, :focus, :active)');
+
+    ghost().then(($ghost) => realHover($ghost[0]));
+    capture(':hover');
+    toggle().then(($toggle) => realHover($toggle[0]));
+    compare(':hover');
+
+    cy.then(() => realMouseMove(0, 0));
+    ghost().then(($ghost) => innerToggleButton($ghost[0]).focus());
+    capture(':focus:not(:hover)');
+    toggle().then(($toggle) => innerToggleButton($toggle[0]).focus());
+    compare(':focus:not(:hover)');
+
+    ghost().then(($ghost) => innerToggleButton($ghost[0]).focus());
+    cy.then(() => realSpaceKey('rawKeyDown'));
+    capture(':active:not(:hover)');
+    cy.then(() => realSpaceKey('keyUp'));
+    toggle().then(($toggle) => innerToggleButton($toggle[0]).focus());
+    cy.then(() => realSpaceKey('rawKeyDown'));
+    compare(':active:not(:hover)');
+    cy.then(() => realSpaceKey('keyUp'));
+};
+
 describe('cypress-component - block components - vl-side-navigation-next', () => {
     beforeEach(() => {
         cy.viewport(1440, 900);
@@ -537,6 +723,54 @@ describe('cypress-component - block components - vl-side-navigation-next', () =>
             });
     });
 
+    it('should name the toggle buttons after the title of their section, with a name that does not change', () => {
+        mountSideNavigation();
+
+        const firstToggle = () => cy.get('vl-side-navigation-next').shadow().find('nav button.toggle-button').first();
+        firstToggle()
+            .should('have.attr', 'aria-expanded', 'true')
+            .and('have.attr', 'aria-label', 'Content 1 uitklappen');
+
+        firstToggle().click();
+        firstToggle()
+            .should('have.attr', 'aria-expanded', 'false')
+            .and('have.attr', 'aria-label', 'Content 1 uitklappen');
+    });
+
+    it('should show the same toggle icon as the other variants, rotated when expanded', () => {
+        mountSideNavigation();
+
+        const firstToggle = () => cy.get('vl-side-navigation-next').shadow().find('nav button.toggle-button').first();
+        firstToggle().should('have.attr', 'aria-expanded', 'true');
+        shouldHaveConsistentToggleIcon(firstToggle(), true);
+
+        firstToggle().focus();
+        cy.press(Cypress.Keyboard.Keys.SPACE);
+        firstToggle().should('have.attr', 'aria-expanded', 'false');
+        shouldHaveConsistentToggleIcon(firstToggle(), false);
+    });
+
+    it('should show the hover, focus and active state of a ghost vl-button on the toggle buttons', () => {
+        cy.mount(html`
+            <div class="vl-grid">
+                <vl-side-navigation-next
+                    class="${NAVIGATION_COLUMN_CLASSES}"
+                    heading-root-selector="#story-content-container"
+                >
+                </vl-side-navigation-next>
+                <div class="${CONTENT_COLUMN_CLASSES}">
+                    <vl-button id="ghost-reference" ghost icon="arrow-right-fat" label="Referentie"></vl-button>
+                    ${sampleContent}
+                </div>
+            </div>
+        `);
+
+        shouldHaveGhostToggleStates(
+            () => cy.get('vl-side-navigation-next').shadow().find('nav button.toggle-button').first(),
+            () => cy.get('#ghost-reference')
+        );
+    });
+
     it('should move focus to table-of-contents when opening overlay', () => {
         cy.viewport(375, 667);
         mountSideNavigation();
@@ -666,6 +900,41 @@ describe('cypress-component - block components - vl-side-navigation-next', () =>
             const rect = $el[0].getBoundingClientRect();
             expect(rect.top).to.be.lessThan(900);
         });
+    });
+
+    it('should move the focus to the heading when activating a link', () => {
+        mountSideNavigation();
+
+        cy.get('vl-side-navigation-next').shadow().find('nav a[href="#content-3-heading"]').focus();
+        cy.press(Cypress.Keyboard.Keys.ENTER);
+        shouldFocusTitleHeading('content-3-heading');
+
+        // Ook bij een klik met de muis, zoals bij een gewone anchor.
+        cy.get('vl-side-navigation-next').shadow().find('nav a[href="#content-2-heading"]').click();
+        shouldFocusTitleHeading('content-2-heading');
+    });
+
+    it('should keep the focus on the link when activating a link in the compact overlay', () => {
+        cy.mount(html`
+            <div class="vl-grid">
+                <vl-side-navigation-next
+                    class="${NAVIGATION_COLUMN_CLASSES}"
+                    compact
+                    heading-root-selector="#story-content-container"
+                >
+                </vl-side-navigation-next>
+                <div class="${CONTENT_COLUMN_CLASSES}">${sampleContent}</div>
+            </div>
+        `);
+
+        cy.get('vl-side-navigation-next').shadow().find('nav a[href="#content-3-heading"]').focus();
+        cy.press(Cypress.Keyboard.Keys.ENTER);
+
+        cy.get('#content-3-heading').should(($el) => {
+            expect($el[0].getBoundingClientRect().top).to.be.lessThan(900);
+        });
+        cy.get('vl-side-navigation-next').shadow().find('table-of-contents').should('not.have.attr', 'hidden');
+        cy.get('vl-side-navigation-next').shadow().find('nav a[href="#content-3-heading"]').should('have.focus');
     });
 
     it('should force compact view when compact attribute is set', () => {
@@ -865,7 +1134,7 @@ describe('cypress-component - block components - vl-side-navigation-next - with 
         cy.document().then((doc) => {
             const active = doc.activeElement;
             expect(active, 'activeElement should exist').to.exist;
-            // Regression: expand/collapse must not hide the section containing the focused link (so focus is not lost to body).
+            // Enter moves the focus to the heading of the section (the vl-title), not to body.
             if (active !== doc.body) {
                 expect(active).not.to.equal(doc.body);
                 return;
@@ -947,6 +1216,131 @@ describe('cypress-component - block components - vl-side-navigation-next - with 
             expect(rect.top).to.be.lessThan(900);
         });
     });
+
+    it('should move the focus to the heading when activating a custom TOC link', () => {
+        mountSideNavigationWithCustomToc();
+
+        cy.get('vl-side-navigation-next').find('vl-link[href="#custom-termijnen"]').shadow().find('a').focus();
+        cy.press(Cypress.Keyboard.Keys.ENTER);
+
+        cy.location('hash').should('equal', '#custom-termijnen');
+        shouldFocusTitleHeading('custom-termijnen');
+    });
+
+    it('should make a plain heading focusable and move the focus to it when activating a custom TOC link', () => {
+        cy.mount(html`
+            <div class="vl-grid">
+                <vl-side-navigation-next class="${NAVIGATION_COLUMN_CLASSES}">
+                    <ul>
+                        <li><a href="#plain-inleiding">Inleiding</a></li>
+                        <li><a href="#plain-termijnen">Termijnen</a></li>
+                    </ul>
+                </vl-side-navigation-next>
+                <div class="${CONTENT_COLUMN_CLASSES}">
+                    <section style="min-height: 400px; margin-top: 100px;">
+                        <h2 id="plain-inleiding">Inleiding</h2>
+                    </section>
+                    <section style="min-height: 400px;">
+                        <h2 id="plain-termijnen">Termijnen</h2>
+                    </section>
+                </div>
+            </div>
+        `);
+
+        cy.get('vl-side-navigation-next').find('a[href="#plain-termijnen"]').click();
+
+        cy.get('#plain-termijnen').should('have.attr', 'tabindex', '-1').and('have.focus');
+    });
+
+    it('should name the custom TOC toggle buttons after the title of their section, with a name that does not change', () => {
+        mountSideNavigationWithCustomTocToggles();
+
+        // vl-button: de naam moet op de interne knop staan, dus via het label-attribuut.
+        cy.get('vl-side-navigation-next vl-button.toggle-button').should('have.attr', 'aria-expanded', 'true');
+        cy.get('vl-side-navigation-next vl-button.toggle-button')
+            .shadow()
+            .find('button')
+            .should('have.attr', 'aria-label', '1. Inleiding uitklappen');
+
+        // Native button: via aria-label.
+        const nativeToggle = 'vl-side-navigation-next a[href="#custom-aanvraag"] + button.toggle-button';
+        cy.get(nativeToggle)
+            .should('have.attr', 'aria-expanded', 'false')
+            .and('have.attr', 'aria-label', '2. Aanvraag indienen uitklappen');
+
+        // Met het toetsenbord: een klik van Cypress scrolt de pagina, en dan klapt de scroll-spy de sectie weer in.
+        cy.get(nativeToggle).focus();
+        cy.press(Cypress.Keyboard.Keys.SPACE);
+        cy.get(nativeToggle)
+            .should('have.attr', 'aria-expanded', 'true')
+            .and('have.attr', 'aria-label', '2. Aanvraag indienen uitklappen');
+
+        cy.get('vl-side-navigation-next vl-button.toggle-button').shadow().find('button').focus();
+        cy.press(Cypress.Keyboard.Keys.SPACE);
+        cy.get('vl-side-navigation-next vl-button.toggle-button')
+            .shadow()
+            .find('button')
+            .should('have.attr', 'aria-expanded', 'false')
+            .and('have.attr', 'aria-label', '1. Inleiding uitklappen');
+    });
+
+    it('should keep a label or aria-label the consumer gave to a custom TOC toggle button', () => {
+        mountSideNavigationWithCustomTocToggles({ label: 'Show items of 1', ariaLabel: 'Show items of 2' });
+
+        const vlButtonToggle = () => cy.get('vl-side-navigation-next vl-button.toggle-button');
+        const nativeToggle = 'vl-side-navigation-next a[href="#custom-aanvraag"] + button.toggle-button';
+        vlButtonToggle().should('have.attr', 'aria-expanded', 'true');
+        vlButtonToggle().shadow().find('button').should('have.attr', 'aria-label', 'Show items of 1');
+        cy.get(nativeToggle).should('have.attr', 'aria-label', 'Show items of 2');
+
+        vlButtonToggle().shadow().find('button').focus();
+        cy.press(Cypress.Keyboard.Keys.SPACE);
+        vlButtonToggle().should('have.attr', 'aria-expanded', 'false');
+        vlButtonToggle().shadow().find('button').should('have.attr', 'aria-label', 'Show items of 1');
+
+        cy.get(nativeToggle).focus();
+        cy.press(Cypress.Keyboard.Keys.SPACE);
+        cy.get(nativeToggle)
+            .should('have.attr', 'aria-expanded', 'true')
+            .and('have.attr', 'aria-label', 'Show items of 2');
+    });
+
+    it('should show the same toggle icon for a vl-button custom TOC toggle, rotated when expanded', () => {
+        mountSideNavigationWithCustomTocToggles();
+
+        const vlButtonToggle = () => cy.get('vl-side-navigation-next vl-button.toggle-button');
+        vlButtonToggle().should('have.attr', 'aria-expanded', 'true');
+        shouldHaveConsistentToggleIcon(vlButtonToggle(), true);
+
+        vlButtonToggle().shadow().find('button').focus();
+        cy.press(Cypress.Keyboard.Keys.SPACE);
+        vlButtonToggle().should('have.attr', 'aria-expanded', 'false');
+        shouldHaveConsistentToggleIcon(vlButtonToggle(), false);
+    });
+
+    it('should show a plain button custom TOC toggle like a vl-button toggle, rotated when expanded', () => {
+        mountSideNavigationWithCustomTocToggles();
+
+        const plainToggle = () => cy.get('vl-side-navigation-next button.toggle-button');
+        cy.get('#custom-aanvraag').scrollIntoView({ duration: 0 });
+        plainToggle().should('have.attr', 'aria-expanded', 'true');
+        shouldHaveConsistentToggleIcon(plainToggle(), true);
+
+        plainToggle().focus();
+        cy.press(Cypress.Keyboard.Keys.SPACE);
+        plainToggle().should('have.attr', 'aria-expanded', 'false');
+        shouldHaveConsistentToggleIcon(plainToggle(), false);
+
+        cy.window().then((win) => win.scrollTo(0, 0));
+        shouldHaveGhostToggleStates(plainToggle, () => cy.get('vl-side-navigation-next vl-button.toggle-button'));
+    });
+
+    it('should be accessible with custom TOC toggle buttons', () => {
+        mountSideNavigationWithCustomTocToggles();
+        cy.get('vl-side-navigation-next vl-button.toggle-button').should('have.attr', 'aria-expanded');
+        cy.injectAxe();
+        cy.checkA11y('vl-side-navigation-next');
+    });
 });
 
 describe('cypress-component - block components - vl-side-navigation-next - compact', () => {
@@ -1007,6 +1401,21 @@ describe('cypress-component - block components - vl-side-navigation-next - compa
 
         cy.get('vl-side-navigation-next')
             .find('vl-link[href="#custom-aanvraag"]')
+            .shadow()
+            .find('a')
+            .should('have.focus');
+    });
+
+    it('should keep the focus on the custom TOC link when activating it in the overlay', () => {
+        mountSideNavigationWithCustomToc();
+
+        cy.get('vl-side-navigation-next').find('vl-link[href="#custom-termijnen"]').shadow().find('a').focus();
+        cy.press(Cypress.Keyboard.Keys.ENTER);
+
+        cy.location('hash').should('equal', '#custom-termijnen');
+        cy.get('vl-side-navigation-next').shadow().find('table-of-contents').should('not.have.attr', 'hidden');
+        cy.get('vl-side-navigation-next')
+            .find('vl-link[href="#custom-termijnen"]')
             .shadow()
             .find('a')
             .should('have.focus');
@@ -1306,7 +1715,7 @@ describe('cypress-component - block components - vl-side-navigation-next - exclu
 
         cy.get('vl-side-navigation-next').shadow().find('nav a').should('have.length', 3);
 
-        cy.get('vl-side-navigation-next').shadow().find('nav a[href="#visible-heading-1"]').click();
+        cy.get('vl-side-navigation-next').shadow().find('nav a[href="#visible-heading-1"]').focus();
         cy.get('vl-side-navigation-next').shadow().find('nav a[href="#visible-heading-1"]').should('have.focus');
 
         cy.press(Cypress.Keyboard.Keys.TAB);
@@ -1791,6 +2200,16 @@ describe('cypress-component - block components - vl-side-navigation-next - secti
         });
     });
 
+    it('zet de focus op de heading na een klik op een link in een auto- of custom-sectie', () => {
+        mountThreeSections();
+
+        cy.get('vl-side-navigation-section-next[type="auto"] a[href="#sec-c"]').click();
+        shouldFocusTitleHeading('sec-c');
+
+        cy.get('vl-side-navigation-section-next:not([type="auto"]) a[href="#sec-b"]').click();
+        shouldFocusTitleHeading('sec-b');
+    });
+
     const nestedAutoContent = html`
         <div id="nested-sections-content">
             <section style="min-height: 600px; margin-top: 100px;">
@@ -1851,6 +2270,80 @@ describe('cypress-component - block components - vl-side-navigation-next - secti
             'location'
         );
         cy.get(childUl).should('not.have.attr', 'hidden');
+    });
+
+    it('geeft de toggle-knop van een auto-sectie de titel van zijn sectie als vaste naam', () => {
+        cy.mount(html`
+            <div class="vl-grid">
+                <vl-side-navigation-next
+                    class="${NAVIGATION_COLUMN_CLASSES}"
+                    heading-root-selector="#nested-sections-content"
+                >
+                    <vl-side-navigation-section-next type="auto" section-title="Op deze pagina">
+                    </vl-side-navigation-section-next>
+                </vl-side-navigation-next>
+                <div class="${CONTENT_COLUMN_CLASSES}">${nestedAutoContent}</div>
+            </div>
+        `);
+
+        const toggle = 'vl-side-navigation-section-next[type="auto"] button.toggle-button';
+        cy.get('#np-a').scrollIntoView({ duration: 0 });
+        cy.get(toggle)
+            .should('have.attr', 'aria-expanded', 'true')
+            .and('have.attr', 'aria-label', 'Parent A uitklappen');
+
+        cy.get(toggle).click();
+        cy.get(toggle)
+            .should('have.attr', 'aria-expanded', 'false')
+            .and('have.attr', 'aria-label', 'Parent A uitklappen');
+    });
+
+    it('should show the same toggle in an auto section and a custom section, rotated when expanded', () => {
+        cy.mount(html`
+            <div class="vl-grid">
+                <vl-side-navigation-next
+                    class="${NAVIGATION_COLUMN_CLASSES}"
+                    heading-root-selector="#nested-sections-content"
+                >
+                    <vl-side-navigation-section-next type="auto" section-title="Op deze pagina">
+                    </vl-side-navigation-section-next>
+                    <vl-side-navigation-section-next section-title="Bijlagen">
+                        <ul>
+                            <li>
+                                <div class="nav-item-wrapper">
+                                    <vl-link href="#np-c">Bijlage</vl-link>
+                                    <vl-button
+                                        ghost
+                                        icon="arrow-right-fat"
+                                        class="toggle-button"
+                                        @click=${toggleCustomTocChildren}
+                                    ></vl-button>
+                                </div>
+                                <ul>
+                                    <li><vl-link href="#np-b">Onderdeel</vl-link></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </vl-side-navigation-section-next>
+                </vl-side-navigation-next>
+                <div class="${CONTENT_COLUMN_CLASSES}">${nestedAutoContent}</div>
+            </div>
+        `);
+
+        const autoToggle = () => cy.get('vl-side-navigation-section-next[type="auto"] button.toggle-button').first();
+        const customToggle = () => cy.get('vl-side-navigation-section-next:not([type="auto"]) vl-button.toggle-button');
+        cy.get('#np-a').scrollIntoView({ duration: 0 });
+        autoToggle().should('have.attr', 'aria-expanded', 'true');
+        shouldHaveConsistentToggleIcon(autoToggle(), true);
+        customToggle().should('have.attr', 'aria-expanded', 'false');
+        shouldHaveConsistentToggleIcon(customToggle(), false);
+
+        customToggle().shadow().find('button').focus();
+        cy.press(Cypress.Keyboard.Keys.SPACE);
+        customToggle().should('have.attr', 'aria-expanded', 'true');
+        shouldHaveConsistentToggleIcon(customToggle(), true);
+
+        shouldHaveGhostToggleStates(autoToggle, customToggle);
     });
 
     it('toont en roteert het toggle-icoon van de auto-sectie (vl-icon, geen document-level icon-styles)', () => {
