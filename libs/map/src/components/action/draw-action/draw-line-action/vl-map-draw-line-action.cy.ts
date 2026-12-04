@@ -53,6 +53,14 @@ const mapDrawLineActionSnapping = html`
     </vl-map>
 `;
 
+const mapDrawLineActionMeasure = html`
+    <vl-map id="map-with-draw-line-measure-action">
+        <vl-map-features-layer>
+            <vl-map-draw-line-action default-active measure></vl-map-draw-line-action>
+        </vl-map-features-layer>
+    </vl-map>
+`;
+
 describe('cypress-component - map - vl-map-draw-line-action', () => {
     it('a line draw action is a map action', () => {
         expect(VlMapDrawLineAction.isVlMapAction()).to.be.true;
@@ -68,6 +76,70 @@ describe('cypress-component - map - vl-map-draw-line-action', () => {
                     expect(vlMapDrawLineAction.action.options.snapping).to.be.true;
                 });
             }
+        );
+    });
+
+    it('measure is passed to the action if the measure attribute is there', () => {
+        cy.mount(mapDrawLineActionMeasure);
+        cy.runTestFor2<VlMap, VlMapDrawLineAction>(
+            'vl-map',
+            'vl-map-draw-line-action',
+            (vlMap, vlMapDrawLineAction) => {
+                cy.wrap(vlMap.ready).then(() => {
+                    expect(vlMapDrawLineAction.action.options.measure).to.deep.equal({ types: [] });
+                });
+            },
+        );
+    });
+
+    it('should pass the measure types to the action', () => {
+        cy.mount(html`
+            <vl-map>
+                <vl-map-features-layer>
+                    <vl-map-draw-line-action default-active measure="segment total"></vl-map-draw-line-action>
+                </vl-map-features-layer>
+            </vl-map>
+        `);
+        cy.runTestFor2<VlMap, VlMapDrawLineAction>(
+            'vl-map',
+            'vl-map-draw-line-action',
+            (vlMap, vlMapDrawLineAction) => {
+                cy.wrap(vlMap.ready).then(() => {
+                    expect(vlMapDrawLineAction.action.options.measure.types).to.deep.equal(['segment', 'total']);
+                });
+            },
+        );
+    });
+
+    it('should keep the measure tooltip inside the map at the top and right edge', () => {
+        cy.mount(mapDrawLineActionMeasure);
+        cy.runTestFor2<VlMap, VlMapDrawLineAction>(
+            'vl-map',
+            'vl-map-draw-line-action',
+            (vlMap, vlMapDrawLineAction) => {
+                cy.wrap(vlMap.ready).then(() => {
+                    const [width, height] = vlMap.map.getSize();
+                    const pointer = { pointerId: 1, pointerType: 'mouse', button: 0, eventConstructor: 'PointerEvent' };
+                    // De kaart activeert een actie pas na een vertraging: eerder klikken tekent niets.
+                    cy.wrap(vlMapDrawLineAction.action.drawInteraction).invoke('getActive').should('be.true');
+                    cy.get('vl-map').shadow().find('.ol-viewport').as('viewport');
+                    cy.get('@viewport').trigger('pointerdown', width / 2, height / 2, pointer);
+                    cy.get('@viewport').trigger('pointerup', width / 2, height / 2, pointer);
+                    // Draw negeert de eerste beweging na een klik.
+                    cy.get('@viewport').trigger('pointermove', width - 50, 50, pointer);
+                    cy.get('@viewport').trigger('pointermove', width - 5, 5, pointer);
+                    cy.get('vl-map')
+                        .shadow()
+                        .find('.measure-tooltip')
+                        .should(($tooltip) => {
+                            const tooltip = $tooltip[0].getBoundingClientRect();
+                            const map = vlMap.map.getViewport().getBoundingClientRect();
+                            expect(tooltip.width).to.be.greaterThan(0);
+                            expect(tooltip.top).to.be.at.least(map.top);
+                            expect(tooltip.right).to.be.at.most(map.right);
+                        });
+                });
+            },
         );
     });
 

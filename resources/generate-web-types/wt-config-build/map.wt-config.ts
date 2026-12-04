@@ -2,6 +2,7 @@ import { defaultArgTypes } from '@resources/utils-storybook';
 import { mapClickActionPindropArgTypes } from '../../../libs/map/src/components/action/click-action/stories/vl-map-click-action-pindrop.stories-arg';
 import { mapClickActionArgTypes } from '../../../libs/map/src/components/action/click-action/stories/vl-map-click-action.stories-arg';
 import { mapDrawActionStyleArgTypes } from '../../../libs/map/src/components/action/draw-action/draw-action-style/stories/vl-map-draw-action-style.stories-arg';
+import { mapDrawLineActionArgTypes } from '../../../libs/map/src/components/action/draw-action/draw-line-action/stories/vl-map-draw-line-action.stories-arg';
 import { mapDrawActionArgTypes } from '../../../libs/map/src/components/action/draw-action/stories/vl-map-draw-action.stories-arg';
 import { mapModifyActionArgTypes } from '../../../libs/map/src/components/action/layer-action/modify-action/stories/vl-map-modify-action.stories-arg';
 import { mapMultiselectActionsArgTypes } from '../../../libs/map/src/components/action/layer-action/select-action/multiselect-actions/stories/vl-map-multiselect-actions.stories-arg';
@@ -45,7 +46,7 @@ export const buildWTConfigMap: WTConfigArray = [
     ),
     buildWTConfig(
         'vl-map-draw-line-action',
-        mapDrawActionArgTypes,
+        mapDrawLineActionArgTypes,
         '../../libs/map/src/components/action/draw-action/draw-line-action/stories/vl-map-draw-line-action.stories-doc.mdx',
         '/docs/map-action-draw-action-draw-action-style--documentatie'
     ),

@@ -8,6 +8,9 @@ import { VlBaseMapAction } from '../mapaction';
 import { VlSnapInteraction } from '../snap/snap-interaction';
 import { Type } from 'ol/geom/Geometry';
 
+// De metingen die de meet-tooltip kan tonen, met hun label.
+const MEASURE_LABELS = { segment: 'Lijnstuk', total: 'Totaal' };
+
 export class VlDrawAction extends VlBaseMapAction {
     tooltip: Overlay;
     protected measurePointermoveHandler: EventsKey;
@@ -154,10 +157,21 @@ export class VlDrawAction extends VlBaseMapAction {
 
     _showMeasureTooltip(feature, tooltipElement) {
         if (this.tooltip) {
-            const length = this._getLengthOfLastSegment(feature.getGeometry());
-            // After a click or tap Draw appends the next point at once: keep the length of the segment just placed.
-            if (Number(length) !== 0) {
-                tooltipElement.textContent = `${length} m`;
+            const geometry = feature.getGeometry();
+            const lengths = {
+                segment: this._getLengthOfLastSegment(geometry),
+                total: this._getTotalLength(geometry),
+            };
+            // Na een klik of tik voegt Draw meteen het volgende punt toe: de lengte van het net geplaatste lijnstuk blijft staan.
+            if (Number(lengths.segment) !== 0) {
+                const requested = (this.options.measure.types || []).filter(
+                    (type, index, types) => Object.keys(lengths).includes(type) && types.indexOf(type) === index,
+                );
+                const types = requested.length ? requested : ['segment'];
+                // Eén meting toont enkel de waarde, meerdere krijgen elk een regel met label.
+                tooltipElement.textContent = types
+                    .map((type) => (types.length > 1 ? `${MEASURE_LABELS[type]}: ` : '') + `${lengths[type]} m`)
+                    .join('\n');
                 this.tooltip.setElement(tooltipElement);
                 this.tooltip.setPosition(feature.getGeometry().getLastCoordinate());
                 this._keepMeasureTooltipInMap(tooltipElement);
@@ -180,6 +194,16 @@ export class VlDrawAction extends VlBaseMapAction {
         }
         if (geometry && geometry instanceof Polygon) {
             return new LineString(this._getCoordinatesOfLastSegment(geometry.getLinearRing(0))).getLength().toFixed(2);
+        }
+        return 0;
+    }
+
+    _getTotalLength(geometry) {
+        if (geometry && geometry instanceof LineString) {
+            return geometry.getLength().toFixed(2);
+        }
+        if (geometry && geometry instanceof Polygon) {
+            return new LineString(geometry.getLinearRing(0).getCoordinates()).getLength().toFixed(2);
         }
         return 0;
     }
