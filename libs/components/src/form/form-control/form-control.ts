@@ -9,6 +9,29 @@ import 'reflect-metadata';
 const DESCRIPTION_ID = 'vl-form-control-description';
 const VALIDATION_MESSAGE_ID = 'vl-form-control-validation-message';
 
+type VlButtonElement = Element & { type?: string; disabled?: boolean; loading?: boolean };
+
+const isNativeSubmitButton = (element: Element): element is HTMLButtonElement | HTMLInputElement =>
+    (element instanceof HTMLButtonElement || element instanceof HTMLInputElement) && element.type === 'submit';
+
+// vl-button staat niet in form.elements en wordt herkend aan de tagnaam, want een runtime-import registreert hem.
+// type en loading reflecteren niet naar een attribuut, dus lees ze als property.
+const hasOnlyBlockedSubmitButtons = (form: HTMLFormElement): boolean => {
+    const root = form.getRootNode() as ParentNode;
+    // form.elements laat <input type="image"> weg (HTML-standaard), ook al is het een submitknop.
+    const imageButtons = [...root.querySelectorAll<HTMLInputElement>('input[type="image"]')].filter(
+        (input) => input.form === form,
+    );
+    const nativeButtons = [...[...form.elements].filter(isNativeSubmitButton), ...imageButtons];
+    const nativeButtonsBlocked = nativeButtons.map((button) => button.matches(':disabled'));
+    const vlButtonsBlocked = [...form.querySelectorAll<VlButtonElement>('vl-button')]
+        .filter((button) => button.type === 'submit')
+        .map((button) => !!(button.disabled || button.loading));
+    const blocked = [...nativeButtonsBlocked, ...vlButtonsBlocked];
+
+    return blocked.length > 0 && blocked.every(Boolean);
+};
+
 export abstract class FormControl extends FormControlMixin(BaseLitElement) {
     // Attributes
     id = formControlDefaults.id;
@@ -215,7 +238,7 @@ export abstract class FormControl extends FormControlMixin(BaseLitElement) {
 
     protected onKeydown(event: KeyboardEvent) {
         if (event.key === 'Enter') {
-            if (this.form && this.submitFormOnEnter) {
+            if (this.form && this.submitFormOnEnter && !hasOnlyBlockedSubmitButtons(this.form)) {
                 submit(this.form);
             }
         }

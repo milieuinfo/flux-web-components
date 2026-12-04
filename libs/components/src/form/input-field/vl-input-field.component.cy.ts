@@ -1,9 +1,10 @@
-import { html, nothing } from 'lit';
+import { html, nothing, TemplateResult } from 'lit';
 import { registerWebComponents } from '@domg-wc/common';
 import { VlInputFieldComponent } from './vl-input-field.component';
 import { VlFormMessageComponent } from '../form-message/vl-form-message.component';
+import { VlButtonComponent } from '../../atom/button';
 
-registerWebComponents([VlInputFieldComponent, VlFormMessageComponent]);
+registerWebComponents([VlInputFieldComponent, VlFormMessageComponent, VlButtonComponent]);
 
 describe('cypress-component - form components - vl-input-field', () => {
     it('should mount', () => {
@@ -230,6 +231,61 @@ describe('cypress-component - form components - vl-input-field', () => {
         cy.get('vl-input-field').then(($el) => {
             $el[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'NumpadEnter', bubbles: true }));
         });
+        cy.get('@onSubmit').should('have.been.calledOnce');
+    });
+
+    const mountFormWithSubmitButtons = (submitButtons: TemplateResult) => {
+        const onSubmit = cy.stub().as('onSubmit');
+        cy.mount(html`
+            <form
+                @submit=${(e: Event) => {
+                    e.preventDefault();
+                    onSubmit();
+                }}
+            >
+                <vl-input-field id="enter-field" name="enter-field"></vl-input-field>
+                ${submitButtons}
+            </form>
+        `);
+    };
+
+    const pressEnterInInputField = () => {
+        cy.get('vl-input-field').then(($el) => {
+            $el[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true }));
+        });
+    };
+
+    [
+        { name: 'vl-button', state: 'disabled', button: html`<vl-button type="submit" disabled>Verstuur</vl-button>` },
+        { name: 'vl-button', state: 'loading', button: html`<vl-button type="submit" loading>Verstuur</vl-button>` },
+        { name: 'native button', state: 'disabled', button: html`<button type="submit" disabled>Verstuur</button>` },
+    ].forEach(({ name, state, button }) => {
+        it(`should submit the form on Enter only once the only submit button (${name}) is no longer ${state}`, () => {
+            mountFormWithSubmitButtons(button);
+            pressEnterInInputField();
+            cy.get('@onSubmit').should('not.have.been.called');
+
+            cy.get('[type="submit"]').invoke('removeAttr', state);
+            pressEnterInInputField();
+            cy.get('@onSubmit').should('have.been.calledOnce');
+        });
+    });
+
+    it('should submit the form on Enter when another submit button is still usable', () => {
+        mountFormWithSubmitButtons(html`
+            <vl-button type="submit" disabled>Vorige</vl-button>
+            <vl-button type="submit">Volgende</vl-button>
+        `);
+        pressEnterInInputField();
+        cy.get('@onSubmit').should('have.been.calledOnce');
+    });
+
+    it('should submit the form on Enter when an image button is still usable', () => {
+        mountFormWithSubmitButtons(html`
+            <button type="submit" disabled>Vorige</button>
+            <input type="image" alt="Volgende" />
+        `);
+        pressEnterInInputField();
         cy.get('@onSubmit').should('have.been.calledOnce');
     });
 });
