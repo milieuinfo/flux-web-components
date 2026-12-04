@@ -53,6 +53,14 @@ const mapDrawLineActionSnapping = html`
     </vl-map>
 `;
 
+const mapDrawLineActionMeasure = html`
+    <vl-map id="map-with-draw-line-measure-action">
+        <vl-map-features-layer>
+            <vl-map-draw-line-action default-active measure></vl-map-draw-line-action>
+        </vl-map-features-layer>
+    </vl-map>
+`;
+
 describe('cypress-component - map - vl-map-draw-line-action', () => {
     it('a line draw action is a map action', () => {
         expect(VlMapDrawLineAction.isVlMapAction()).to.be.true;
@@ -68,6 +76,19 @@ describe('cypress-component - map - vl-map-draw-line-action', () => {
                     expect(vlMapDrawLineAction.action.options.snapping).to.be.true;
                 });
             }
+        );
+    });
+
+    it('measure is passed to the action if the measure attribute is there', () => {
+        cy.mount(mapDrawLineActionMeasure);
+        cy.runTestFor2<VlMap, VlMapDrawLineAction>(
+            'vl-map',
+            'vl-map-draw-line-action',
+            (vlMap, vlMapDrawLineAction) => {
+                cy.wrap(vlMap.ready).then(() => {
+                    expect(vlMapDrawLineAction.action.options.measure).to.equal(true);
+                });
+            },
         );
     });
 

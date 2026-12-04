@@ -89,7 +89,8 @@ export class VlDrawAction extends VlBaseMapAction {
 
                 this.map.addOverlay(this.tooltip);
 
-                this.measurePointermoveHandler = this.map.on('pointermove', () => {
+                // Not the pointermove of the map: the map gets it before the draw interaction updates the sketch.
+                this.measurePointermoveHandler = feature.getGeometry().on('change', () => {
                     this._showMeasureTooltip(feature, tooltipElement);
                 });
             }
@@ -111,6 +112,8 @@ export class VlDrawAction extends VlBaseMapAction {
             });
             this._cleanUp();
         });
+
+        drawInteraction.on('drawabort', () => this._cleanUp());
 
         super(interactions);
 
@@ -152,7 +155,8 @@ export class VlDrawAction extends VlBaseMapAction {
     _showMeasureTooltip(feature, tooltipElement) {
         if (this.tooltip) {
             const length = this._getLengthOfLastSegment(feature.getGeometry());
-            if (length !== 0) {
+            // After a click or tap Draw appends the next point at once: keep the length of the segment just placed.
+            if (Number(length) !== 0) {
                 tooltipElement.textContent = `${length} m`;
                 this.tooltip.setElement(tooltipElement);
                 this.tooltip.setPosition(feature.getGeometry().getLastCoordinate());
