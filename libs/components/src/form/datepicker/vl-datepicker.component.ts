@@ -525,6 +525,9 @@ export class VlDatepickerComponent extends FormControl {
     };
 
     private onInput = (event: Event & { target: HTMLInputElement }) => {
+        // De binding in render() kan nog van vóór Cleave zijn: cleaveInstance is niet reactief, dus er volgt niet
+        // altijd een render. Cleave verwerkt de invoer dan zelf via onValueChanged.
+        if (this.cleaveInstance) return;
         this.handleInputValueChanged(event.target?.value ?? '');
     };
 
