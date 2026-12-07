@@ -12,7 +12,7 @@ import {
     type Placement,
 } from '@floating-ui/dom';
 import { offsetParent } from 'composed-offset-position';
-import { LitElement, ReactiveController } from 'lit';
+import { LitElement, ReactiveController, ReactiveElement } from 'lit';
 import { POPOVER_ARIA_TYPE, POPOVER_TYPE } from './vl-popover.model';
 
 export type FloatingControllerOptions = {
@@ -37,6 +37,12 @@ interface FloatingElement extends LitElement {
     toggle: () => void;
 }
 
+// ARIA element reflection zit nog niet in de DOM-typings van TypeScript 5.4.
+type AriaDescribedByTarget = HTMLElement & { ariaDescribedByElements: Element[] | null };
+
+// Het element binnen de trigger dat de focus krijgt: bij vl-button is dat de button of de cta-link in zijn shadow root.
+const FOCUSABLE_TRIGGER_SELECTOR = 'button, a[href], [role="button"]';
+
 export default class FloatingController implements ReactiveController {
     private host: FloatingElement;
     private hoverTimeout = 0;
@@ -59,6 +65,8 @@ export default class FloatingController implements ReactiveController {
 
     hostConnected(): void {
         this.addEventListeners();
+        // Een open popover die opnieuw in de DOM komt (bv. verplaatst), krijgt zijn document-listeners terug.
+        this.syncDocumentListeners();
         if (!this.host.id) {
             this.host.id = `popover-${Math.random().toString().substring(2, 10)}`;
         }
@@ -66,6 +74,7 @@ export default class FloatingController implements ReactiveController {
             this.host.shadowRoot?.querySelector('.popover-content')?.setAttribute('role', 'tooltip');
             if (this.options.ariaType === POPOVER_ARIA_TYPE.DESCRIPTION) {
                 this.addAttributeToTrigger('aria-describedby', this.host.id);
+                this.describeFocusableTrigger();
             } else if (
                 this.options.ariaType === POPOVER_ARIA_TYPE.LABEL &&
                 !this.getReferenceElement()?.hasAttribute('aria-label')
@@ -79,6 +88,8 @@ export default class FloatingController implements ReactiveController {
     }
 
     hostDisconnected(): void {
+        // De retry van handleMouseOut blijft anders doorlopen zolang de trigger de focus heeft, ook na het verwijderen.
+        clearTimeout(this.hoverTimeout);
         this.removeEventListeners();
     }
 
@@ -241,13 +252,25 @@ export default class FloatingController implements ReactiveController {
 
     show(): void {
         this.host.show();
-        document.addEventListener('click', this.handleClickOutside, true);
-        document.addEventListener('keydown', this.handleDocumentKeyDown);
     }
 
     hide(): void {
         this.openedByHover = false;
         this.host.hide();
+    }
+
+    // De host meldt elke wijziging van `open`, ook die via het open-attribuut of een `.open` van de consumer. Daardoor
+    // hangen de document-listeners altijd aan een open popover en blijven ze nooit achter op een gesloten popover.
+    syncDocumentListeners(): void {
+        if (this.host.open) {
+            document.addEventListener('click', this.handleClickOutside, true);
+            document.addEventListener('keydown', this.handleDocumentKeyDown);
+        } else {
+            this.removeDocumentListeners();
+        }
+    }
+
+    private removeDocumentListeners(): void {
         document.removeEventListener('click', this.handleClickOutside, true);
         document.removeEventListener('keydown', this.handleDocumentKeyDown);
     }
@@ -265,7 +288,6 @@ export default class FloatingController implements ReactiveController {
 
         if (this.hasTrigger('click')) {
             this.triggerButton.addEventListener('click', this.handleClick);
-            document.addEventListener('click', this.handleClickOutside, true);
         }
         if (this.options.hideOnClick) {
             this.host.addEventListener('click', this.handleHideOnClick);
@@ -298,7 +320,6 @@ export default class FloatingController implements ReactiveController {
 
         if (this.hasTrigger('click')) {
             this.triggerButton.removeEventListener('click', this.handleClick);
-            document.removeEventListener('click', this.handleClickOutside, true);
         }
         this.host.removeEventListener('click', this.handleHideOnClick);
 
@@ -317,7 +338,7 @@ export default class FloatingController implements ReactiveController {
 
         this.host.removeEventListener('focusout', this.handleHostFocusOut);
         this.host.removeEventListener('keydown', this.handleKeyDown);
-        document.removeEventListener('keydown', this.handleDocumentKeyDown);
+        this.removeDocumentListeners();
 
         window.removeEventListener('resize', this.handleResize);
     }
@@ -359,16 +380,30 @@ export default class FloatingController implements ReactiveController {
     private handleMouseOver = (): void => {
         clearTimeout(this.hoverTimeout);
         this.hoverTimeout = window.setTimeout(() => {
-            this.openedByHover = !this.host.open;
+            // Een muis vuurt meerdere mouseovers over de knop; enkel de mouseover die de popover opent, telt.
+            if (!this.host.open) this.openedByHover = true;
             this.show();
         }, this.options.showDelay);
     };
+
+    // WCAG 1.4.13: inhoud die bij hover opent, blijft staan zolang de toetsenbordfocus in de trigger of de focus in de
+    // popover staat; ze sluit dan met focusout of Escape. Een muisklik geeft de trigger ook focus, maar dan sluit de
+    // popover gewoon bij mouseout. Bij een trigger als vl-button ligt de echte focus in zijn shadow root.
+    private get hasFocus(): boolean {
+        const trigger = this.triggerButton;
+        const focused = trigger.shadowRoot?.activeElement ?? trigger;
+        return focused.matches(':focus-visible, :has(:focus-visible)') || this.host.matches(':focus-within');
+    }
 
     private handleMouseOut = (): void => {
         clearTimeout(this.hoverTimeout);
         this.hoverTimeout = window.setTimeout(
             () => {
-                if (!this.hostHover) this.hide();
+                // Al gesloten (Escape, focusout): stop met controleren.
+                if (!this.host.open) return;
+                // Een klik heeft de popover vastgezet: hij sluit met een klik, een klik buiten of Escape.
+                if (this.hasTrigger('click') && !this.openedByHover) return;
+                if (!this.hostHover && !this.hasFocus) this.hide();
                 else this.handleMouseOut();
             },
             // A minimum delay of 100ms is added to prevent the popover from hiding too quickly when moving the mouse from the reference to the popover.
@@ -446,6 +481,33 @@ export default class FloatingController implements ReactiveController {
     private addAttributeToTrigger(attribute: string, value: string): void {
         if (!this.triggerButton.hasAttribute(attribute)) {
             this.triggerButton.setAttribute(attribute, value);
+        }
+    }
+
+    // Een IDREF resolveert niet over de shadow-grens, dus het aria-describedby op de trigger-host bereikt het focusbare
+    // element in zijn shadow root niet. Element reflection mag wel van een shadow tree naar een voorouder-tree
+    // verwijzen; browsers zonder die API krijgen de tekst via aria-description.
+    // Een trigger die later in de DOM staat of later geregistreerd wordt, heeft zijn shadow root nog niet gerenderd.
+    private async describeFocusableTrigger(): Promise<void> {
+        const reference = this.referenceElement;
+        if (reference.localName.includes('-')) {
+            await customElements.whenDefined(reference.localName);
+        }
+        await (reference as Partial<ReactiveElement>).updateComplete;
+
+        const focusableTrigger = reference.shadowRoot?.querySelector<HTMLElement>(FOCUSABLE_TRIGGER_SELECTOR);
+
+        if (!focusableTrigger) {
+            return;
+        }
+
+        if ('ariaDescribedByElements' in focusableTrigger) {
+            (focusableTrigger as AriaDescribedByTarget).ariaDescribedByElements = [this.host];
+        } else {
+            const description = this.host.textContent?.trim();
+            if (description) {
+                focusableTrigger.setAttribute('aria-description', description);
+            }
         }
     }
 

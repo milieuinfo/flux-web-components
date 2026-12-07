@@ -106,6 +106,7 @@ export class VlPopoverComponent extends BaseLitElement {
             this.hidden = true;
         }
         this.popup.setExpanded(this.open);
+        this.popup.syncDocumentListeners();
     }
 
     protected get popupOptions(): FloatingControllerOptions {

@@ -19,6 +19,33 @@ const mountDelay = () => {
     `);
 };
 
+// ARIA element reflection zit nog niet in de DOM-typings van TypeScript 5.4.
+type AriaDescribedByTarget = HTMLElement & { ariaDescribedByElements?: Element[] | null };
+
+const tooltip = (id: string) => cy.get(`vl-tooltip#${id}`);
+const triggerButton = (id: string) => cy.get(`#${id}`).shadow().find('button');
+
+// cy.click() focust programmatisch. Via het Chrome DevTools Protocol verloopt de klik als echte muisinvoer, zodat de
+// focus net als bij een gebruiker geen :focus-visible krijgt.
+const realClick = (id: string) => {
+    triggerButton(id).then(($button) => {
+        const autWindow = $button[0].ownerDocument.defaultView!;
+        const frame = autWindow.frameElement!.getBoundingClientRect();
+        const scale = frame.width / autWindow.innerWidth;
+        const rect = $button[0].getBoundingClientRect();
+        const x = frame.left + (rect.left + rect.width / 2) * scale;
+        const y = frame.top + (rect.top + rect.height / 2) * scale;
+        (['mousePressed', 'mouseReleased'] as const).forEach((type) =>
+            cy.then(() =>
+                Cypress.automation('remote:debugger:protocol', {
+                    command: 'Input.dispatchMouseEvent',
+                    params: { type, x, y, button: 'left', clickCount: 1 },
+                }),
+            ),
+        );
+    });
+};
+
 describe('cypress-component - block components - vl-tooltip', () => {
     beforeEach(() => {
         mountDefault();
@@ -62,6 +89,98 @@ describe('cypress-component - block components - vl-tooltip - type', () => {
         cy.get('#btn-label').should('have.attr', 'aria-labelledby', 'tooltip-label');
         cy.get('#btn-label').should('not.have.attr', 'aria-describedby');
     });
+
+    it('should describe the focusable element inside the trigger', () => {
+        mountDefault();
+
+        tooltip('tooltip-default').then(($tooltip) => {
+            triggerButton('btn-acties').should(($button) => {
+                const describedBy = ($button[0] as AriaDescribedByTarget).ariaDescribedByElements;
+                expect(describedBy).to.have.length(1);
+                expect(describedBy?.[0]).to.equal($tooltip[0]);
+            });
+        });
+    });
+
+    it('should describe the focusable element when the tooltip comes before the trigger', () => {
+        cy.mount(html`
+            <vl-tooltip id="tooltip-before" for="btn-after">Een boodschap die context geeft.</vl-tooltip>
+            <vl-button id="btn-after">Hover over me</vl-button>
+        `);
+
+        tooltip('tooltip-before').then(($tooltip) => {
+            triggerButton('btn-after').should(($button) => {
+                const describedBy = ($button[0] as AriaDescribedByTarget).ariaDescribedByElements;
+                expect(describedBy).to.have.length(1);
+                expect(describedBy?.[0]).to.equal($tooltip[0]);
+            });
+        });
+    });
+});
+
+describe('cypress-component - block components - vl-tooltip - dismiss with Escape', () => {
+    it('should hide on Escape when hover opened it while the focus is elsewhere', () => {
+        mountDefault();
+
+        cy.get('#btn-acties').trigger('mouseover');
+        tooltip('tooltip-default').should('have.attr', 'open');
+
+        cy.focused().should('not.exist');
+        cy.press(Cypress.Keyboard.Keys.ESC);
+        tooltip('tooltip-default').should('not.have.attr', 'open');
+    });
+
+    it('should hide on Escape when the open attribute opened it', () => {
+        cy.mount(html`
+            <vl-button id="btn-acties">Hover over me</vl-button>
+            <vl-tooltip id="tooltip-open" for="btn-acties" open>Een boodschap die context geeft.</vl-tooltip>
+        `);
+        tooltip('tooltip-open').should('have.attr', 'open');
+
+        cy.press(Cypress.Keyboard.Keys.ESC);
+        tooltip('tooltip-open').should('not.have.attr', 'open');
+    });
+
+    it('should hide on Escape when a consumer reopened it after hiding it', () => {
+        mountDefault();
+
+        tooltip('tooltip-default').then(($tooltip) => ($tooltip[0] as VlTooltipComponent).show());
+        tooltip('tooltip-default').should('have.attr', 'open');
+        tooltip('tooltip-default').then(($tooltip) => ($tooltip[0] as VlTooltipComponent).hide());
+        tooltip('tooltip-default').should('not.have.attr', 'open');
+        tooltip('tooltip-default').then(($tooltip) => ($tooltip[0] as VlTooltipComponent).show());
+        tooltip('tooltip-default').should('have.attr', 'open');
+
+        cy.press(Cypress.Keyboard.Keys.ESC);
+        tooltip('tooltip-default').should('not.have.attr', 'open');
+    });
+
+    it('should hide on Escape when the open attribute opened it and it moved in the DOM', () => {
+        cy.mount(html`
+            <vl-button id="btn-acties">Hover over me</vl-button>
+            <vl-tooltip id="tooltip-open" for="btn-acties" open>Een boodschap die context geeft.</vl-tooltip>
+        `);
+        // Wacht op de eerste update: pas dan bestaat de controller die de document-listeners beheert.
+        tooltip('tooltip-open').then(($tooltip) => ($tooltip[0] as VlTooltipComponent).updateComplete);
+        tooltip('tooltip-open').then(($tooltip) => $tooltip[0].parentElement!.appendChild($tooltip[0]));
+        tooltip('tooltip-open').should('have.attr', 'open');
+
+        cy.press(Cypress.Keyboard.Keys.ESC);
+        tooltip('tooltip-open').should('not.have.attr', 'open');
+    });
+});
+
+describe('cypress-component - block components - vl-tooltip - dismiss with a click outside', () => {
+    it('should hide on a click outside when the open attribute opened it', () => {
+        cy.mount(html`
+            <vl-button id="btn-acties">Hover over me</vl-button>
+            <vl-tooltip id="tooltip-open" for="btn-acties" open>Een boodschap die context geeft.</vl-tooltip>
+        `);
+        tooltip('tooltip-open').should('have.attr', 'open');
+
+        cy.get('body').click('bottomRight');
+        tooltip('tooltip-open').should('not.have.attr', 'open');
+    });
 });
 
 describe('cypress-component - block components - vl-tooltip - hover behavior', () => {
@@ -72,6 +191,44 @@ describe('cypress-component - block components - vl-tooltip - hover behavior', (
     it('should show on hover and hide after mouseout', () => {
         cy.get('#btn-delay').trigger('mouseover');
         cy.get('vl-tooltip#tooltip-delay').should('have.attr', 'open');
+
+        cy.get('#btn-delay').trigger('mouseout');
+        cy.get('vl-tooltip#tooltip-delay', { timeout: 500 }).should('not.have.attr', 'open');
+    });
+
+    it('should stay open after mouseout while the trigger has keyboard focus', () => {
+        cy.press(Cypress.Keyboard.Keys.TAB);
+        triggerButton('btn-delay').should('have.focus');
+        cy.get('#btn-delay').trigger('mouseover');
+        tooltip('tooltip-delay').should('have.attr', 'open');
+
+        cy.get('#btn-delay').trigger('mouseout');
+        // WCAG 1.4.13 (persistent): ruim meer dan de hide delay van 100ms, zodat een hide niet gemist wordt.
+        cy.wait(400);
+        tooltip('tooltip-delay').should('have.attr', 'open');
+    });
+
+    it('should hide when the focus leaves the trigger after a mouseout', () => {
+        cy.mount(html`
+            <vl-button id="btn-delay">Hover me</vl-button>
+            <vl-button id="btn-elders">Elders</vl-button>
+            <vl-tooltip id="tooltip-delay" for="btn-delay">Een korte uitleg</vl-tooltip>
+        `);
+
+        triggerButton('btn-delay').focus();
+        cy.get('#btn-delay').trigger('mouseover');
+        tooltip('tooltip-delay').should('have.attr', 'open');
+        cy.get('#btn-delay').trigger('mouseout');
+
+        triggerButton('btn-elders').focus();
+        tooltip('tooltip-delay').should('not.have.attr', 'open');
+    });
+
+    it('should hide after mouseout when a mouse click focused the trigger', () => {
+        cy.get('#btn-delay').trigger('mouseover');
+        tooltip('tooltip-delay').should('have.attr', 'open');
+        realClick('btn-delay');
+        triggerButton('btn-delay').should('have.focus');
 
         cy.get('#btn-delay').trigger('mouseout');
         cy.get('vl-tooltip#tooltip-delay', { timeout: 500 }).should('not.have.attr', 'open');

@@ -72,6 +72,13 @@ button enkel een icoon bevat, raden we de default variant aan met `<vl-button la
 
 Een tooltip moet altijd verschijnen op hover én focus. Hier wordt in de achtergrond voor gezorgd in vl-tooltip.
 
+- Escape sluit de tooltip, ook wanneer hij door hover opende en de focus ergens anders staat.
+- Een klik naast de tooltip sluit hem, ook wanneer hij via het `open`-attribuut of `.open = true` geopend werd.
+- Zolang de trigger de toetsenbordfocus heeft, blijft de tooltip staan wanneer de muis wegbeweegt. Hij sluit
+  dan met Escape of zodra de focus de trigger verlaat.
+- De beschrijving wordt ook gekoppeld aan het element in de trigger dat de focus krijgt, bv. de knop in de shadow root
+  van een `vl-button`. Zonder die koppeling leest een screenreader ze niet voor.
+
 Een tooltip mag geen interactieve elementen bevatten. Indien dat toch vereist is moet het 
 [vl-popover](/docs/components-block-popover--documentatie) component gebruikt worden, dat eigen
 toegankelijkheidsaanpassingen heeft voor deze situatie.
