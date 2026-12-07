@@ -1,5 +1,5 @@
 import { registerWebComponents } from '@domg-wc/common';
-import { VlTitleComponent } from '@domg-wc/components/atom';
+import { VlButtonComponent, VlTitleComponent } from '@domg-wc/components/atom';
 import { story } from '@resources/utils-storybook';
 import { Meta } from '@storybook/web-components-vite';
 import { html } from 'lit';
@@ -25,18 +25,34 @@ export default {
     },
 } as Meta<typeof tabsArgs>;
 
-registerWebComponents([VlTabsComponent, VlTabComponent, VlTabLinkComponent, VlTabPanelComponent, VlTitleComponent]);
+registerWebComponents([
+    VlTabsComponent,
+    VlTabComponent,
+    VlTabLinkComponent,
+    VlTabPanelComponent,
+    VlTitleComponent,
+    VlButtonComponent,
+]);
 
 export const TabsDefault = story(
     tabsArgs,
-    ({ defaultSlot, panelSlot, horizontalNavigation, label, onVlTabChange, onVlTabClick, onVlTabLinkClick }) => html`
+    ({
+        actionsSlot,
+        defaultSlot,
+        panelSlot,
+        horizontalNavigation,
+        label,
+        onVlTabChange,
+        onVlTabClick,
+        onVlTabLinkClick,
+    }) => html`
         <vl-tabs-next
             label="${label}"
             ?horizontal-navigation="${horizontalNavigation}"
             @vl-tab-change="${onVlTabChange}"
             @vl-tab-click="${onVlTabClick}"
             @vl-tab-link-click="${onVlTabLinkClick}"
-            >${unsafeHTML(defaultSlot)}${unsafeHTML(panelSlot)}</vl-tabs-next
+            >${unsafeHTML(defaultSlot)}${unsafeHTML(actionsSlot)}${unsafeHTML(panelSlot)}</vl-tabs-next
         >
     `,
 );
@@ -74,4 +90,40 @@ TabsHorizontalNavigation.args = {
     `,
     horizontalNavigation: true,
     label: 'Mijn horizontale navigatie',
+};
+
+const addTab = (event: Event) => {
+    const tabs = (event.currentTarget as HTMLElement).closest('vl-tabs-next')!;
+    const number = tabs.querySelectorAll('vl-tab-next').length + 1;
+
+    const tab = document.createElement('vl-tab-next');
+    tab.id = `tab${number}`;
+    tab.setAttribute('panel', `tabpanel${number}`);
+    tab.textContent = `Tab ${number}`;
+
+    const panel = document.createElement('vl-tab-panel-next');
+    panel.id = `tabpanel${number}`;
+    panel.slot = 'panel';
+    panel.setAttribute('aria-labelledby', tab.id);
+    panel.textContent = `Inhoud van tab ${number}`;
+
+    tabs.append(tab, panel);
+    tab.select();
+};
+
+export const TabsActionsSlot = story(
+    tabsArgs,
+    ({ defaultSlot, panelSlot, label, onVlTabChange, onVlTabClick }) => html`
+        <vl-tabs-next label="${label}" @vl-tab-change="${onVlTabChange}" @vl-tab-click="${onVlTabClick}">
+            ${unsafeHTML(defaultSlot)}
+            <vl-button slot="actions" tertiary icon="plus" @vl-click="${addTab}">Tab toevoegen</vl-button>
+            ${unsafeHTML(panelSlot)}
+        </vl-tabs-next>
+    `,
+);
+TabsActionsSlot.storyName = 'vl-tabs-next - actions slot';
+TabsActionsSlot.args = { ...TabsDefault.args };
+TabsActionsSlot.argTypes = {
+    actionsSlot: { control: false },
+    horizontalNavigation: { control: false },
 };
