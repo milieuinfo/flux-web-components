@@ -19,6 +19,10 @@ export const vlModalStyles: CSSResult = css`
         height: 100%;
     }
 
+    .vl-modal-dialog__wrapper {
+        overscroll-behavior: contain;
+    }
+
     .vl-modal-dialog__title {
         overflow-wrap: anywhere;
     }

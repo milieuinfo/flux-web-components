@@ -456,16 +456,16 @@ describe('cypress-component - block components - vl-modal-next', () => {
         cy.getDataCy('modal').shadow().find('#modal-toggle-title').should('have.text', 'Modal met titel');
     });
 
-    it('should add vl-u-no-overflow to the body while the modal is open', () => {
+    it('should stop the page behind the modal from scrolling while the modal is open', () => {
         cy.mount(html`${renderOpenButton()} ${renderModal({})}`);
 
-        cy.get('body').should('not.have.class', 'vl-u-no-overflow');
+        cy.get('body').should('not.have.class', 'vl-u-no-overflow').and('have.css', 'overflow', 'visible');
         openModal();
         isDialogVisible();
-        cy.get('body').should('have.class', 'vl-u-no-overflow');
+        cy.get('body').should('have.class', 'vl-u-no-overflow').and('have.css', 'overflow', 'hidden');
         closeWithCancelButton();
         isDialogHidden();
-        cy.get('body').should('not.have.class', 'vl-u-no-overflow');
+        cy.get('body').should('not.have.class', 'vl-u-no-overflow').and('have.css', 'overflow', 'visible');
     });
 
 });

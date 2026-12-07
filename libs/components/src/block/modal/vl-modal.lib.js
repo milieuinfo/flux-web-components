@@ -151,7 +151,9 @@
                             this.openModals = this.openModals.filter((openModal) => openModal !== element);
                             element.setAttribute('aria-hidden', true);
                             this.lastClickedToggle?.focus();
-                            vl.util.removeClass(document.body, noOverflowClass);
+                            if (!this.openModals.some((modal) => modal.isConnected && modal.hasAttribute('open'))) {
+                                vl.util.removeClass(document.body, noOverflowClass);
+                            }
                         } else {
                             const host = element.getRootNode().host;
                             // De component opent de dialog: de lib kent de slots niet, en dus ook geen autofocus erin.

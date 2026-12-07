@@ -22,4 +22,8 @@ export const vlBodyStyles: CSSResult = css`
             line-height: var(--vl-line-height--mobile);
         }
     }
+
+    .vl-u-no-overflow {
+        overflow: hidden;
+    }
 `;
