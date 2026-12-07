@@ -52,7 +52,7 @@ modal, en bij het sluiten keert de focus terug naar de trigger.
 
 De modal zoekt zijn triggers op wanneer hij aan de pagina toegevoegd wordt, in het document en in de shadow DOM's
 waarin hij zelf zit. Een trigger die pas later toegevoegd wordt, of in een andere shadow DOM staat, opent de modal
-niet; gebruik dan de `open()` methode.
+niet; gebruik dan de `show()` methode of de `open` property.
 
 ## Reactief open-attribuut
 
@@ -66,7 +66,10 @@ de modal, het verwijderen sluit ze:
 Wanneer de modal sluit via de annuleer-knop, de sluit-knop, de escape-toets of de backdrop, wordt het `open` attribuut
 automatisch van de host verwijderd.
 
-> **Let op met toegankelijkheid:** openen via het `open` attribuut (of via de `open()` methode) ontslaat de afnemer niet
+De property `open` doet hetzelfde vanuit JavaScript: `modal.open = true` opent de modal, `modal.open = false` sluit ze,
+en na het sluiten is de waarde weer `false`.
+
+> **Let op met toegankelijkheid:** openen via het `open` attribuut (of via de `show()` methode) ontslaat de afnemer niet
 > van de regel dat een modal idealiter via een knop of link getriggerd wordt. Bij het sluiten zet de modal de focus
 > terug op het element dat de focus had vóór het openen. Had geen enkel element de focus, bijvoorbeeld bij een modal die
 > al open is bij het laden van de pagina, dan moet de afnemer zelf bepalen waar de focus na het sluiten heen gaat. Zie
@@ -86,11 +89,11 @@ automatisch van de host verwijderd.
     <tbody>
         <tr>
             <td><code>vl-open</code></td>
-            <td>Wordt afgevuurd wanneer de modal opent, ongeacht of dat via het <code>open</code> attribuut, de <code>open()</code> methode of een trigger gebeurde.</td>
+            <td>Wordt afgevuurd wanneer de modal opent, ongeacht of dat via het <code>open</code> attribuut, de <code>open</code> property, de <code>show()</code> methode of een trigger gebeurde.</td>
         </tr>
         <tr>
             <td><code>vl-close</code></td>
-            <td>Wordt afgevuurd wanneer de modal sluit, ongeacht of dat via het <code>open</code> attribuut, de <code>close()</code> methode, de annuleer-/sluit-knop, escape of de backdrop gebeurde.</td>
+            <td>Wordt afgevuurd wanneer de modal sluit, ongeacht of dat via het <code>open</code> attribuut, de <code>open</code> property, de <code>close()</code> methode, een knop in de modal, escape, de backdrop of het verwijderen van de open modal uit de pagina gebeurde.</td>
         </tr>
     </tbody>
 </table>
@@ -155,7 +158,7 @@ aria-attributen moet de afnemer zelf implementeren!**.
 
 Een belangrijke reden voor deze regel is het focusbeheer: wanneer de modal sluit, moet de focus terugkeren naar de
 trigger (de knop of link die de modal opende). Bij een trigger zet de modal de focus daar zelf terug. Opent de modal via
-het [reactief `open` attribuut](#reactief-open-attribuut) of de `open()` methode, dan zet de modal de focus bij het
+het [reactief `open` attribuut](#reactief-open-attribuut) of de `show()` methode, dan zet de modal de focus bij het
 sluiten terug op het element dat de focus had vóór het openen. Had geen enkel element de focus, bijvoorbeeld bij een
 modal die al open is bij het laden van de pagina, dan moet de afnemer zelf bepalen waar de focus na het sluiten heen
 gaat. Het `vl-close` event is hiervoor een geschikt aangrijpingspunt.
@@ -204,3 +207,12 @@ Een woord in de titel (`title-label`) dat niet op een regel past, zoals een code
 breekt af zonder koppelteken, zodat de titel binnen de modal blijft (WCAG 1.4.10).
 
 
+## Migratie van open() naar show()
+
+Een aanroep van `open()` geeft een fout, want `open` is nu een boolean property.
+
+| Tot en met v2.23.0 | Nu |
+| --- | --- |
+| `modal.open()` | `modal.show()` of `modal.open = true` |
+
+Stap je over van `vl-modal`, dan vervang je `open()` op dezelfde manier.

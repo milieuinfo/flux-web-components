@@ -693,7 +693,11 @@ describe('cypress-component - block components - vl-toaster - open modal', () =>
     const showAlert = (alert: VlAlertAttributes = savedAlert) =>
         cy.get('vl-toaster').then(($toaster) => $toaster[0].showAlert(alert));
     const getModal = (selector: string) => cy.get<VlModalComponent | VlModalNextComponent>(selector);
-    const openModal = (selector = '#modal') => getModal(selector).then(($modal) => $modal[0].open());
+    const openModal = (selector = '#modal') =>
+        getModal(selector).then(($modal) => {
+            const modal = $modal[0];
+            return modal instanceof VlModalNextComponent ? modal.show() : modal.open();
+        });
     const closeModal = (selector = '#modal') => getModal(selector).then(($modal) => $modal[0].close());
 
     const countOpenModals = (): number =>

@@ -59,7 +59,7 @@ export const modalArgTypes: ArgTypes<typeof modalArgs> = {
         description:
             'Reactief attribuut dat de open-staat van de modal stuurt: toevoegen opent de modal, verwijderen sluit' +
             ' hem. Het attribuut blijft in sync met de werkelijke staat (na sluiten via knop, escape of backdrop' +
-            ' is het weg).',
+            ' is het weg). Ook als property te zetten en te lezen: `modal.open = true` opent de modal.',
         table: {
             type: { summary: 'Boolean' },
             defaultValue: { summary: 'false' },
@@ -156,7 +156,7 @@ export const modalArgTypes: ArgTypes<typeof modalArgs> = {
         name: 'vl-open',
         description:
             'Event dat afgevuurd wordt wanneer de modal opent, ongeacht of dat via het `open`-attribuut,' +
-            ' de `open()`-methode of een trigger gebeurt.',
+            ' de `open`-property, de `show()`-methode of een trigger gebeurt.',
         table: {
             category: CATEGORIES.EVENTS,
         },
@@ -165,7 +165,8 @@ export const modalArgTypes: ArgTypes<typeof modalArgs> = {
         name: 'vl-close',
         description:
             'Event dat afgevuurd wordt wanneer de modal sluit, ongeacht of dat via het `open`-attribuut,' +
-            ' de `close()`-methode, de annuleer-/sluit-knop, escape of de backdrop gebeurt.',
+            ' de `open`-property, de `close()`-methode, een knop in de modal, escape, de backdrop of het' +
+            ' verwijderen van de open modal uit de pagina gebeurt.',
         table: {
             category: CATEGORIES.EVENTS,
         },
