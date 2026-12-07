@@ -174,7 +174,8 @@ export const vlDashboardStyles: CSSResult = css`
             align-items: center;
             position: sticky;
             top: var(--vl-dashboard-header-height, 43px);
-            z-index: 2;
+            /* één boven de vl-dashboard-header: op het einde van de inhoud schuift die onder de balk weg */
+            z-index: calc(var(--vl-z-layer--dashboard-header, 1000) + 1);
             height: var(--vl-dashboard-mobile-bar-height);
             padding-inline: var(--vl-dashboard-content-inline-padding);
             border-bottom: 1px solid var(--vl-color--border-default);

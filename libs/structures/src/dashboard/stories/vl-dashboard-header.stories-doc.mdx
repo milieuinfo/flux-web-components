@@ -56,7 +56,9 @@ Het slot `header-actions` mag leeg blijven als de pagina geen acties heeft.
 - De header blijft bovenaan staan als de inhoud van `vl-dashboard` scrolt. Op een smal scherm blijft hij onder de
   balk met de menuknop van `vl-dashboard`. Zet hem niet in een element met `overflow: hidden` of
   `overflow: auto`, anders blijft hij niet staan. Zet hem ook buiten de wrapper die de inhoud padding geeft, anders
-  krijgt hij die padding er nog eens bij.
+  krijgt hij die padding er nog eens bij. De header en de mobiele balk liggen via `--vl-z-layer--dashboard-header`
+  (standaard `1000`) boven de inhoud: een eigen overlay in de inhoud, zoals een dropdown of tooltip, komt er enkel
+  boven met een hogere `z-index`.
 - De `page-title` is een `h1` met het vaste id `vl-dashboard-page-title` en `tabindex="-1"`. De skip link van
   `vl-dashboard` en die van `vl-header-next` (met `skip-to-content-id="vl-dashboard-page-title"`) springen ernaartoe.
   Dat id is een vast contract: **zet maar één `vl-dashboard-header` tegelijk in de pagina**, zodat er ook maar één `h1`
