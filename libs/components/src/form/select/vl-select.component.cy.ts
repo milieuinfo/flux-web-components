@@ -92,7 +92,8 @@ describe('cypress-component - form components - vl-select - properties & states'
         cy.get('vl-select')
             .shadow()
             .find('select')
-            .shouldHaveComputedStyle({ style: 'background-color', value: 'rgb(243, 245, 246)' });
+            .shouldHaveComputedStyle({ style: 'background-color', value: 'rgb(243, 245, 246)' })
+            .shouldHaveComputedStyle({ style: 'opacity', value: '1' });
     });
 
     it('should set error', () => {
