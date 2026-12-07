@@ -5,6 +5,9 @@ import { VlNavSub } from './vl-nav-sub.component';
 
 registerWebComponents([VlNavSub, VlNavLink]);
 
+// inspringing van de links in rem: een icoon (1em) plus de gap (0.5em) van --vl-font-size--small, zie vl-nav-sub.css.ts
+const INDENT_REM = 2.4;
+
 type MountOptions = {
     label?: string | null;
     icon?: string;
@@ -151,6 +154,9 @@ describe('cypress-component - structures - vl-nav-sub', () => {
                 return { iconCenter: icon.left + icon.width / 2, textLeft: range.getBoundingClientRect().left };
             };
 
+            const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+            const indent = collapsed ? 0 : INDENT_REM * rem;
+
             cy.get('[data-cy="top-link"]').then(([topLink]) => {
                 cy.get('[data-cy="sub-link"]').then(([subLink]) => {
                     cy.get('vl-nav-sub').then(([navSub]) => {
@@ -167,10 +173,16 @@ describe('cypress-component - structures - vl-nav-sub', () => {
                             ? linkPositions(label).textLeft
                             : label.querySelector('.vl-nav-sub__label-text')!.getBoundingClientRect().left;
 
-                        expect(sub.iconCenter, 'icoon van een link in de nav-sub').to.be.closeTo(top.iconCenter, 0.5);
+                        expect(sub.iconCenter, 'icoon van een link in de nav-sub').to.be.closeTo(
+                            top.iconCenter + indent,
+                            0.5,
+                        );
                         expect(labelIcon, 'icoon van het label').to.be.closeTo(top.iconCenter, 0.5);
                         if (!collapsed) {
-                            expect(sub.textLeft, 'tekst van een link in de nav-sub').to.be.closeTo(top.textLeft, 0.5);
+                            expect(sub.textLeft, 'tekst van een link in de nav-sub').to.be.closeTo(
+                                top.textLeft + indent,
+                                0.5,
+                            );
                             expect(labelTextLeft, 'tekst van het label').to.be.closeTo(top.textLeft, 0.5);
                         }
                     });
@@ -248,6 +260,49 @@ describe('cypress-component - structures - vl-nav-sub', () => {
 
         getNavSub().find('.vl-nav-sub__label-text').should('not.be.visible');
         getNavSub().find('#label vl-icon').should('be.visible');
+    });
+
+    it('should indent the nav links by the width of the icon and the gap', () => {
+        mountNavSub();
+
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        cy.get('[data-cy="link-1"]').should('have.css', 'padding-left', `${INDENT_REM * rem}px`);
+    });
+
+    it('should keep the background of an active nav link over the full width of the group', () => {
+        cy.mount(html`
+            <div role="list" style="width: 300px">
+                <vl-nav-sub label="Sub navigatie" icon="paperplane">
+                    <vl-nav-link href="#item-1" icon="paperplane" active data-cy="active-link">Item 1</vl-nav-link>
+                </vl-nav-sub>
+            </div>
+        `);
+
+        cy.get('[data-cy="active-link"]').then(([activeLink]) => {
+            getNavSub()
+                .find('.vl-nav-sub__items')
+                .then(([items]) => {
+                    const group = items.getBoundingClientRect();
+                    const link = activeLink.getBoundingClientRect();
+
+                    expect(link.left, 'linkerrand van de actieve link').to.be.closeTo(group.left, 0.5);
+                    expect(link.width, 'breedte van de actieve link').to.be.closeTo(group.width, 0.5);
+                });
+        });
+    });
+
+    it('should not indent the nav links when collapsed', () => {
+        mountNavSub({ collapsed: true });
+
+        cy.get('[data-cy="link-1"]').should('have.css', 'padding-left', '0px');
+    });
+
+    it('should keep indenting the nav links when collapsed below the medium breakpoint', () => {
+        cy.viewport(1023, 800);
+        mountNavSub({ collapsed: true });
+
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        cy.get('[data-cy="link-1"]').should('have.css', 'padding-left', `${INDENT_REM * rem}px`);
     });
 
     it('should show the label text when collapsed at the medium breakpoint', () => {

@@ -32,6 +32,13 @@ export const vlNavSubStyles: CSSResult = css`
         flex-direction: column;
     }
 
+    /* de links springen in met de breedte van een icoon (1em van --vl-font-size--small) plus de gap van 0.5em, zodat hun
+       icoon op de x-positie van de tekst van het label staat; ook zonder icoon of label blijft de inspringing staan, zodat
+       de links van een groep altijd even ver ingesprongen staan; de padding op de host laat de achtergrond over de volle breedte */
+    ::slotted(vl-nav-link) {
+        padding-inline-start: calc(var(--vl-font-size--small) + 0.5 * var(--vl-font-size--small));
+    }
+
     :host([collapsed]) {
         @media screen and (min-width: ${vlMediaScreenMedium + 1}px) {
             .vl-nav-sub__label-text {
@@ -41,6 +48,12 @@ export const vlNavSubStyles: CSSResult = css`
                 justify-content: center;
                 padding-inline: 0;
             }
+        }
+    }
+
+    @media screen and (min-width: ${vlMediaScreenMedium + 1}px) {
+        ::slotted(vl-nav-link[collapsed]) {
+            padding-inline-start: 0;
         }
     }
 `;
