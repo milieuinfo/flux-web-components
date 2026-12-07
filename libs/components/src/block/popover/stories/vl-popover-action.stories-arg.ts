@@ -4,6 +4,7 @@ import { ArgTypes } from '@storybook/web-components-vite';
 export const popoverActionArgs = {
     ...defaultArgs,
     action: '',
+    error: false,
     href: '',
     icon: '',
     rel: '',
@@ -31,6 +32,17 @@ export const popoverActionArgTypes: ArgTypes<typeof popoverActionArgs> = {
             type: { summary: TYPES.STRING },
             category: CATEGORIES.ATTRIBUTES,
             defaultValue: { summary: popoverActionArgs.action },
+        },
+    },
+    error: {
+        name: 'error',
+        description:
+            'Toont de actie in de error-kleur, voor een destructieve actie zoals Verwijderen. ' +
+            'Het label moet zelf zeggen wat de actie doet: een schermlezer meldt de kleur niet.',
+        table: {
+            type: { summary: TYPES.BOOLEAN },
+            category: CATEGORIES.ATTRIBUTES,
+            defaultValue: { summary: String(popoverActionArgs.error) },
         },
     },
     href: {

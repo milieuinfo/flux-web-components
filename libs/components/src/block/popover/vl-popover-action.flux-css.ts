@@ -50,4 +50,8 @@ export const vlPopoverActionFluxStyles: CSSResult = css`
         border-left: 0.3rem solid #0055cc;
         padding-left: 0.4rem;
     }
+
+    :host([error]) {
+        color: var(--vl-color--error);
+    }
 `;

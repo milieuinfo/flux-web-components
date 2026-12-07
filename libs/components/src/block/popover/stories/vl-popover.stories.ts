@@ -127,7 +127,7 @@ export const PopoverActionsDivider = story(popoverActionArgs, ({ selected }) => 
             <vl-popover-action icon="pin" action="locatie-vinden">Vind locatie</vl-popover-action>
             <hr class="vl-separator" />
             <vl-popover-action icon="save" action="bewaren">Bewaren</vl-popover-action>
-            <vl-popover-action icon="trash" action="verwijderen">Verwijderen</vl-popover-action>
+            <vl-popover-action icon="trash" action="verwijderen" error>Verwijderen</vl-popover-action>
         </vl-popover-action-list>
     `;
 });

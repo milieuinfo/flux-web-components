@@ -52,6 +52,38 @@ describe('cypress-component - block components - vl-popover-action - default', (
             .shouldHaveComputedStyle({ not: true, style: 'border-left-style', value: 'solid' });
     });
 
+    it('should show the label and the icon in the error color when error is set', () => {
+        cy.mount(html`
+            <vl-popover-action-list>
+                <vl-popover-action icon="trash" error>Verwijderen</vl-popover-action>
+            </vl-popover-action-list>
+        `);
+
+        cy.get('vl-popover-action')
+            .shadow()
+            .find('button > span:not(.vl-icon)')
+            .shouldHaveComputedStyle({ style: 'color', value: 'rgb(210, 55, 60)' });
+        cy.get('vl-popover-action')
+            .shadow()
+            .find('.vl-icon')
+            .shouldHaveComputedStyle({ style: 'color', value: 'rgb(210, 55, 60)' });
+    });
+
+    it('should reflect the error property to the attribute', () => {
+        cy.mount(html`
+            <vl-popover-action-list>
+                <vl-popover-action icon="trash">Verwijderen</vl-popover-action>
+            </vl-popover-action-list>
+        `);
+
+        cy.get('vl-popover-action').invoke('prop', 'error', true);
+        cy.get('vl-popover-action').should('have.attr', 'error');
+        cy.get('vl-popover-action')
+            .shadow()
+            .find('button')
+            .shouldHaveComputedStyle({ style: 'color', value: 'rgb(210, 55, 60)' });
+    });
+
     it('should render as link in case an href is provided', () => {
         cy.mount(html`
             <vl-popover-action icon="search" href="#zoeken" target="_blank" rel="noopener nofollow noreferrer"
