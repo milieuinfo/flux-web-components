@@ -527,6 +527,40 @@ describe('cypress-component - block components - vl-modal-next - events', () => 
         cy.get('@vlClose').should('have.been.calledOnce');
     });
 
+    it('should open and dispatch vl-open once when show() is called', () => {
+        cy.mount(renderModal({}));
+        cy.get('vl-modal-next').then(($el) => {
+            $el[0].addEventListener('vl-open', cy.stub().as('vlOpen'));
+            $el[0].show();
+        });
+
+        isDialogVisible();
+        cy.get('@vlOpen').should('have.been.calledOnce');
+    });
+
+    it('should open and dispatch vl-open once when the open property is set to true', () => {
+        cy.mount(renderModal({}));
+        cy.get('vl-modal-next').then(($el) => {
+            $el[0].addEventListener('vl-open', cy.stub().as('vlOpen'));
+            $el[0].open = true;
+        });
+
+        isDialogVisible();
+        cy.get('@vlOpen').should('have.been.calledOnce');
+    });
+
+    it('should close and dispatch vl-close once when the open property is set to false', () => {
+        cy.mount(renderModal({ open: true }));
+        isDialogVisible();
+        cy.get('vl-modal-next').then(($el) => {
+            $el[0].addEventListener('vl-close', cy.stub().as('vlClose'));
+            $el[0].open = false;
+        });
+
+        isDialogHidden();
+        cy.get('@vlClose').should('have.been.calledOnce');
+    });
+
     it('should dispatch vl-open via a trigger and vl-close via the cancel button', () => {
         cy.mount(html`${renderOpenButton()} ${renderModal({})}`);
         cy.get('vl-modal-next').then(($el) => {
@@ -553,6 +587,7 @@ describe('cypress-component - block components - vl-modal-next - events', () => 
         pressEscape();
         isDialogHidden();
         cy.get('@vlClose').should('have.been.calledOnce');
+        cy.get('vl-modal-next').its('0.open').should('equal', false);
     });
 });
 
@@ -672,7 +707,7 @@ describe('cypress-component - block components - vl-modal-next - closing behavio
             modal.setAttribute('data-cy', 'modal');
             modal.on('close', onClose);
             $container[0].appendChild(modal);
-            modal.open();
+            modal.show();
         });
 
         isDialogVisible();
@@ -683,7 +718,7 @@ describe('cypress-component - block components - vl-modal-next - closing behavio
 });
 
 describe('cypress-component - block components - vl-modal-next - api', () => {
-    it('should stay open when close() and open() are called in the same tick', () => {
+    it('should stay open when close() and show() are called in the same tick', () => {
         cy.mount(renderModal({ open: true }));
         isDialogVisible();
         cy.get('vl-modal-next').then(($el) => {
@@ -692,7 +727,7 @@ describe('cypress-component - block components - vl-modal-next - api', () => {
             const modal = $el[0] as VlModalComponent;
             modal.on('close', cy.stub().as('nativeClose'));
             modal.close();
-            modal.open();
+            modal.show();
         });
         cy.get('@nativeClose').should('have.been.calledOnce');
         cy.get('@vlClose').should('have.been.calledOnce');
@@ -849,7 +884,7 @@ describe('cypress-component - block components - vl-modal-next - api', () => {
         cy.getDataCy('modal-outer').shadow().find('dialog').should('have.attr', 'open');
     });
 
-    it('should open when open() is called while the modal is detached from the DOM', () => {
+    it('should open when show() is called while the modal is detached from the DOM', () => {
         cy.mount(html`<div data-cy="container">${renderModal({})}</div>`);
         isDialogHidden();
         let modal: VlModalComponent;
@@ -858,7 +893,7 @@ describe('cypress-component - block components - vl-modal-next - api', () => {
             modal = $el[0] as VlModalComponent;
             container = modal.parentElement!;
             modal.remove();
-            modal.open();
+            modal.show();
             return modal.updateComplete;
         });
         cy.then(() => container.append(modal));
@@ -867,7 +902,7 @@ describe('cypress-component - block components - vl-modal-next - api', () => {
         getDialog().should('have.attr', 'open');
     });
 
-    it('should stay closed when close() follows open() while the modal is detached', () => {
+    it('should stay closed when close() follows show() while the modal is detached', () => {
         cy.mount(html`<div data-cy="container">${renderModal({})}</div>`);
         isDialogHidden();
         let modal: VlModalComponent;
@@ -876,7 +911,7 @@ describe('cypress-component - block components - vl-modal-next - api', () => {
             modal = $el[0] as VlModalComponent;
             container = modal.parentElement!;
             modal.remove();
-            modal.open();
+            modal.show();
             modal.close();
             return modal.updateComplete;
         });
@@ -886,14 +921,14 @@ describe('cypress-component - block components - vl-modal-next - api', () => {
         isDialogHidden();
     });
 
-    it('should stay closed when close() follows open() before the first render', () => {
+    it('should stay closed when close() follows show() before the first render', () => {
         let modal: VlModalComponent;
         cy.mount(html`<div data-cy="container"></div>`);
         cy.getDataCy('container').then(($container) => {
             modal = document.createElement('vl-modal-next');
             modal.setAttribute('title-label', 'Modal');
             modal.setAttribute('data-cy', 'modal');
-            modal.open();
+            modal.show();
             modal.close();
             $container[0].append(modal);
         });
@@ -926,7 +961,7 @@ describe('cypress-component - block components - vl-modal-next - api', () => {
             <vl-modal-next id="inner" title-label="Binnen" data-cy="inner"></vl-modal-next>`);
 
         cy.getDataCy('outer').shadow().find('dialog').should('have.attr', 'open');
-        cy.getDataCy('inner').then(($inner) => ($inner[0] as VlModalComponent).open());
+        cy.getDataCy('inner').then(($inner) => ($inner[0] as VlModalComponent).show());
         cy.getDataCy('inner').shadow().find('dialog').should('have.attr', 'open');
         cy.getDataCy('inner').then(($inner) => ($inner[0] as VlModalComponent).close());
         cy.getDataCy('inner').shadow().find('dialog').should('not.have.attr', 'open');
@@ -985,12 +1020,12 @@ describe('cypress-component - block components - vl-modal-next - api', () => {
         cy.focused().should('have.attr', 'data-cy', 'second');
     });
 
-    it('should return the focus to the element that had it before open() after the modal was moved', () => {
+    it('should return the focus to the element that had it before show() after the modal was moved', () => {
         cy.mount(html`<button data-cy="outside">Buiten</button>
             <div data-cy="from">${renderModal({})}</div>
             <div data-cy="to"></div>`);
         cy.getDataCy('outside').focus();
-        cy.getDataCy('modal').then(($el) => ($el[0] as VlModalComponent).open());
+        cy.getDataCy('modal').then(($el) => ($el[0] as VlModalComponent).show());
         isDialogVisible();
         cy.getDataCy('modal').then(($el) => {
             cy.$$('[data-cy="to"]')[0].append($el[0]);
@@ -1147,7 +1182,7 @@ describe('cypress-component - block components - vl-modal-next - api', () => {
         </vl-modal-next>`);
 
         cy.getDataCy('modal-outer').shadow().find('dialog').should('have.attr', 'open');
-        cy.getDataCy('modal-inner').then(($el) => ($el[0] as VlModalComponent).open());
+        cy.getDataCy('modal-inner').then(($el) => ($el[0] as VlModalComponent).show());
         cy.getDataCy('modal-inner').shadow().find('dialog').should('have.attr', 'open');
         cy.getDataCy('input').type('{esc}');
         cy.getDataCy('modal-inner').shadow().find('dialog').should('not.have.attr', 'open');
@@ -1162,7 +1197,7 @@ describe('cypress-component - block components - vl-modal-next - api', () => {
             const openAttribute: boolean[] = [];
             modal.addEventListener('vl-open', () => openAttribute.push(modal.hasAttribute('open')));
             modal.addEventListener('vl-close', () => openAttribute.push(modal.hasAttribute('open')));
-            modal.open();
+            modal.show();
             modal.close();
             expect(openAttribute).to.deep.equal([true, false]);
         });
@@ -1299,7 +1334,7 @@ describe('cypress-component - block components - vl-modal-next - initial focus',
         cy.getDataCy('modal').then(($modal) => {
             const modal = $modal[0] as VlModalComponent;
             modal.close();
-            modal.open();
+            modal.show();
             modal.close();
         });
 
@@ -1422,11 +1457,11 @@ describe('cypress-component - block components - vl-modal-next - autofocus', () 
         shouldFocusButton('keep-editing');
     });
 
-    it('should focus the slotted element with autofocus when opening via open()', () => {
+    it('should focus the slotted element with autofocus when opening via show()', () => {
         cy.mount(renderConfirmModal());
 
         isDialogHidden();
-        cy.getDataCy('modal').then(($el) => ($el[0] as VlModalComponent).open());
+        cy.getDataCy('modal').then(($el) => ($el[0] as VlModalComponent).show());
         isDialogVisible();
         shouldFocusButton('keep-editing');
     });

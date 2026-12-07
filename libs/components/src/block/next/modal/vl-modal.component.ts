@@ -29,8 +29,11 @@ export class VlModalComponent extends BaseLitElement {
     @property({ type: Boolean, attribute: 'not-cancellable' })
     notCancellable = false;
 
+    /**
+     * Stuurt de modal: `true` opent hem, `false` sluit hem. Na elke manier van sluiten is de waarde weer `false`.
+     */
     @property({ type: Boolean, attribute: 'open', reflect: true })
-    private opened = false;
+    open = false;
 
     @property({ type: Boolean, attribute: 'not-auto-closable' })
     notAutoClosable = false;
@@ -93,7 +96,7 @@ export class VlModalComponent extends BaseLitElement {
             if (focused?.isConnected) {
                 focused.focus();
             }
-        } else if (this.hasUpdated && this.opened && !this.isOpen()) {
+        } else if (this.hasUpdated && this.open && !this.isOpen()) {
             this.syncDialog();
         }
     }
@@ -175,7 +178,7 @@ export class VlModalComponent extends BaseLitElement {
     }
 
     protected updated(changedProperties: PropertyValues) {
-        if (changedProperties.has('opened')) {
+        if (changedProperties.has('open')) {
             this.syncDialog();
         }
         if (changedProperties.has('modalId')) {
@@ -191,7 +194,7 @@ export class VlModalComponent extends BaseLitElement {
     /**
      * Handmatig openen van modal.
      */
-    open() {
+    show() {
         this.requestOpen(null);
     }
 
@@ -200,10 +203,10 @@ export class VlModalComponent extends BaseLitElement {
      */
     close() {
         if (this.isOpen()) {
-            this.opened = false;
+            this.open = false;
             this.syncDialog();
-        } else if (this.opened) {
-            this.opened = false;
+        } else if (this.open) {
+            this.open = false;
             this.pendingTrigger = null;
         }
     }
@@ -242,14 +245,14 @@ export class VlModalComponent extends BaseLitElement {
             return;
         }
         this.pendingTrigger = trigger;
-        this.opened = true;
+        this.open = true;
         if (this.hasUpdated) {
             this.syncDialog();
         }
     }
 
     /**
-     * Brengt de native `<dialog>` in lijn met de `opened` property: opent de dialog via `showModal()` als `opened` true
+     * Brengt de native `<dialog>` in lijn met de `open` property: opent de dialog via `showModal()` als `open` true
      * is maar de dialog nog dicht is, en sluit hem in het omgekeerde geval. Doet niets zolang de dialog niet gerenderd
      * of niet verbonden is; `connectedCallback` roept de methode dan opnieuw aan.
      */
@@ -258,10 +261,10 @@ export class VlModalComponent extends BaseLitElement {
         if (!dialog || !dialog.isConnected) {
             return;
         }
-        if (this.opened && !dialog.open) {
+        if (this.open && !dialog.open) {
             if (this.shown) {
                 this.finishClose();
-                this.opened = true;
+                this.open = true;
             }
             this.lastTrigger = this.pendingTrigger ?? this.deepActiveElement();
             this.pendingTrigger = null;
@@ -279,7 +282,7 @@ export class VlModalComponent extends BaseLitElement {
             document.addEventListener('keydown', this.onDocumentKeydown, true);
             this.toggleAttribute('open', true);
             this.dispatchEvent(new CustomEvent('vl-open', { bubbles: true, composed: true }));
-        } else if (!this.opened && dialog.open) {
+        } else if (!this.open && dialog.open) {
             dialog.close();
             this.finishClose();
         }
@@ -420,7 +423,7 @@ export class VlModalComponent extends BaseLitElement {
 
     /**
      * Ruimt op na het sluiten, langs welke weg de modal ook sluit: haalt de modal uit de lijst van open modals, zet de
-     * focus terug op de trigger, verwijdert `vl-u-no-overflow` als er geen andere modal meer open is, zet `opened` op
+     * focus terug op de trigger, verwijdert `vl-u-no-overflow` als er geen andere modal meer open is, zet `open` op
      * false en vuurt `vl-close`. Loopt maar één keer per sluiting, ook als hij vanuit meerdere plaatsen aangeroepen
      * wordt.
      */
@@ -437,7 +440,7 @@ export class VlModalComponent extends BaseLitElement {
         if (VlModalComponent.openModals.length === 0) {
             document.body.classList.remove('vl-u-no-overflow');
         }
-        this.opened = false;
+        this.open = false;
         this.toggleAttribute('open', false);
         this.dispatchEvent(new CustomEvent('vl-close', { bubbles: true, composed: true }));
     }
