@@ -105,6 +105,11 @@ export const inputFieldStyles = css`
         &.vl-input-field--disabled {
             border-color: var(--vl-color--border-alt);
             background-color: var(--vl-color--border-alt--background);
+            color: var(--vl-color--text-alt);
+        }
+
+        &.vl-input-field--disabled::placeholder {
+            color: var(--vl-color--text-alt);
         }
 
         &.vl-input-field--disabled:hover {
