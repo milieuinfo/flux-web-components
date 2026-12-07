@@ -60,6 +60,14 @@ kan eenvoudig toegevoegd worden met de [vl-padding](/docs/styles-layout-afnemers
 De progress bar wordt opgebouwd met `role="progressbar"` en de bijhorende `aria-valuenow`. Het is noodzakelijk om een
 waarde voor `label` of `labelledby` in te vullen, zodat een screenreader kan voorlezen over welke voortgang het gaat.
 
+Het element waarnaar `labelledby` verwijst, moet in dezelfde (shadow) root staan als de progress bar.
+
+Bij `error` of `success` kondigt een visueel verborgen live region de uitkomst aan: "Mislukt" of "Voltooid". Met
+`status-text` vervang je die tekst. Voeg zelf geen extra live region toe.
+
+De kleur van de balk is het enige zichtbare verschil tussen `error` en `success`. Zet de uitkomst daarom ook als tekst
+naast de balk.
+
 Indien de gebruiker "verminderde beweging" heeft ingesteld in diens besturingssyteem, worden de bewegende animaties 
 uitgeschakeld. In het geval van "indeterminate" blijft er enkel een fade-in/fade-out animatie zichtbaar.
 

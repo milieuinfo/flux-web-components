@@ -1,7 +1,7 @@
 // url=https://www.figma.com/design/XgxaEcbNFkGbWW5FkCnEQo/FLUX-Web-Componenten?node-id=794-8
 // source=libs/components/src/block/progress-bar/vl-progress-bar.component.ts
 // component=VlProgressBarComponent
-// code-only vl-progress-bar: label, labelledby, value
+// code-only vl-progress-bar: label, labelledby, status-text, value
 import figma from 'figma';
 
 const instance = figma.selectedInstance;
@@ -15,7 +15,8 @@ const state: { success?: boolean; error?: boolean; indeterminate?: boolean } =
         indeterminate: { indeterminate: true },
     }) ?? {};
 
-// `value` (0-100) en het voor de toegankelijkheid verplichte `label`/`labelledby` zitten niet in Figma.
+// `value` (0-100), het voor de toegankelijkheid verplichte `label`/`labelledby` en de statustekst `status-text`
+// zitten niet in Figma.
 
 export default {
     example: figma.code`<vl-progress-bar${state.success ? ' success' : ''}${state.error ? ' error' : ''}${
