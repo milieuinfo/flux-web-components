@@ -1,4 +1,4 @@
-// url=https://www.figma.com/design/XgxaEcbNFkGbWW5FkCnEQo/FLUX-Web-Componenten?node-id=828-216
+// url=https://www.figma.com/design/XgxaEcbNFkGbWW5FkCnEQo/FLUX-Web-Componenten?node-id=3902-68
 // source=libs/components/src/block/popover/vl-popover-action.component.ts
 // component=VlPopoverActionComponent
 // code-only vl-popover-action: action
@@ -31,12 +31,13 @@ function iconNameOf(handle: LayerHandle): string {
 // Een bestand met een oudere versie van de library kan properties missen. De getters geven dan een foutobject terug
 // in plaats van `undefined`; daarom de vergelijking met `true` en de controle op `instance.properties`.
 const selected = booleanProperty(instance, 'selected', false);
+const error = instance.getEnum('error', { false: false, true: true }) === true;
 const label = 'label' in instance.properties ? escapeHtml(instance.getString('label')) : '';
 const icon = iconNameOf(instance.getInstanceSwap('icon'));
 
 // Niet gemapt (geen Figma-equivalent): action, href, target en rel.
 export default {
-    example: figma.code`<vl-popover-action icon="${icon}"${selected ? ' selected' : ''}>${label}</vl-popover-action>`,
+    example: figma.code`<vl-popover-action icon="${icon}"${selected ? ' selected' : ''}${error ? ' error' : ''}>${label}</vl-popover-action>`,
     id: 'vl-popover-action',
     metadata: { nestable: true },
 };
