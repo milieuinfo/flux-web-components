@@ -136,18 +136,21 @@ export const vlSelectRichComponentStyles: CSSResult = css`
        =================================================================== */
 
     .js-vl-select.is-disabled {
-        border-color: var(--vl-color--grey-800);
-        background-color: var(--vl-color--border-alt--background) !important;
         outline: 0;
     }
 
     .js-vl-select.is-disabled .vl-select__inner {
         border-color: var(--vl-color--border-alt);
+        background-color: var(--vl-color--border-alt--background);
     }
 
     .js-vl-select.is-disabled .vl-select__item {
-        color: #707070;
+        color: var(--vl-color--text-alt);
         cursor: default;
+    }
+
+    .js-vl-select.is-disabled .vl-input-field::placeholder {
+        color: var(--vl-color--text-alt);
     }
 
     .js-vl-select.is-disabled .vl-select__list--multiple .vl-select__item .vl-pill__close {
