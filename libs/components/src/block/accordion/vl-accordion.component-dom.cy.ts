@@ -1,9 +1,10 @@
 import { registerWebComponents } from '@domg-wc/common';
 import { html } from 'lit';
+import { VlButtonComponent } from '../../atom/button';
 import { VlLinkComponent } from '../../atom/link';
 import { VlAccordionComponent } from './vl-accordion.component';
 
-registerWebComponents([VlAccordionComponent, VlLinkComponent]);
+registerWebComponents([VlAccordionComponent, VlLinkComponent, VlButtonComponent]);
 
 describe('cypress-component - block components - vl-accordion dom', () => {
     const content = `Onderwijs helpt jonge mensen en volwassenen om zichzelf te ontwikkelen en hun weg te vinden in onze
@@ -476,6 +477,18 @@ describe('cypress-component - block components - vl-accordion dom - border en ac
             </vl-accordion>
         `);
         cy.get('vl-accordion').should('not.have.class', 'vl-accordion--alt-background');
+    });
+
+    it('should give a secondary button a white background when alt-background attribute is set', () => {
+        cy.mount(html`
+            <vl-accordion toggle-text="Alternatieve achtergrond" alt-background default-open>
+                <vl-button secondary>Annuleren</vl-button>
+            </vl-accordion>
+        `);
+        cy.get('vl-accordion vl-button')
+            .shadow()
+            .find('button')
+            .should('have.css', 'background-color', 'rgb(255, 255, 255)');
     });
 });
 

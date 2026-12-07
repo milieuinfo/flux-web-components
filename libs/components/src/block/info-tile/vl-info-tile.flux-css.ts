@@ -116,6 +116,7 @@ export const vlInfoTileFluxStyles: CSSResult = css`
     :host .vl-info-tile--alt {
         border-color: var(--vl-color--border-default);
         background-color: var(--vl-color--background-subtle);
+        --vl-button-secondary-background-color: var(--vl-color--white);
 
         .vl-info-tile__icon--badge {
             background-color: white;

@@ -9,6 +9,9 @@ import { buttonDefaults } from './vl-button.defaults';
 
 const loadingText = '(Wordt geladen...)';
 
+/**
+ * @cssprop --vl-button-secondary-background-color - Achtergrondkleur van een secondary button, standaard `transparent`.
+ */
 @webComponent('vl-button')
 export class VlButtonComponent extends BaseLitElement {
     public disabled = buttonDefaults.disabled;
