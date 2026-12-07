@@ -24,11 +24,12 @@ export default {
 
 const Template = story(
     progressBarDefaultArgs,
-    ({ value, indeterminate, label, labelledby, error, success }) => html`
+    ({ value, indeterminate, label, labelledby, statusText, error, success }) => html`
         <vl-progress-bar
             value="${value}"
             label=${ifDefined(label)}
             labelledby=${ifDefined(labelledby)}
+            status-text=${ifDefined(statusText)}
             ?indeterminate=${indeterminate}
             ?error=${error}
             ?success=${success}

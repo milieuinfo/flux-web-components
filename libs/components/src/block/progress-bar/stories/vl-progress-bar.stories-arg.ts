@@ -33,11 +33,21 @@ export const progressBarArgTypes: ArgTypes<typeof progressBarDefaultArgs> = {
     labelledby: {
         name: 'labelledby',
         description:
-            'Stelt het `aria-labelledby` attribuut van de progress bar in. Dit moet de ID zijn van het HTML element dat dient als label voor de progress bar.',
+            'Verwijst naar het HTML element dat dient als label voor de progress bar. Dit moet de ID zijn van een element in dezelfde (shadow) root als de progress bar. Wanneer dat element niet gevonden wordt, valt de naam terug op "Voortgang".',
         table: {
             type: { summary: TYPES.STRING },
             category: CATEGORIES.ATTRIBUTES,
             defaultValue: { summary: progressBarDefaultArgs.labelledby },
+        },
+    },
+    statusText: {
+        name: 'status-text',
+        description:
+            'Overschrijft de tekst die een screenreader aankondigt bij `error` ("Mislukt") of `success` ("Voltooid").',
+        table: {
+            type: { summary: TYPES.STRING },
+            category: CATEGORIES.ATTRIBUTES,
+            defaultValue: { summary: progressBarDefaultArgs.statusText },
         },
     },
     indeterminate: {
