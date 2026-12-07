@@ -53,6 +53,35 @@ export const vlModalStyles: CSSResult = css`
         .vl-modal-dialog--large {
             width: 100vw;
         }
+
+        /* govflanders-style zet links en rechts hier onderaan vast, zo hoog als de inhoud: lange inhoud loopt dan boven
+           het scherm uit. Over de volle hoogte, zoals op desktop, scrolt de wrapper. */
+        .vl-modal-dialog--left,
+        .vl-modal-dialog--right {
+            top: 0;
+            bottom: auto;
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        /* Het paneel vult het scherm, dus naast het paneel is geen plaats voor inhoud die overloopt: scrollen houdt
+           met allow-overflow de knoppen onderaan bereikbaar. */
+        :host([allow-overflow]) .vl-modal-dialog--left .vl-modal-dialog__wrapper,
+        :host([allow-overflow]) .vl-modal-dialog--right .vl-modal-dialog__wrapper {
+            overflow: auto;
+        }
+
+        /* Het paneel bedekt de backdrop, dus zonder Escape sluit enkel de sluitknop het nog. */
+        .vl-modal-dialog--left .vl-modal-dialog__close,
+        .vl-modal-dialog--right .vl-modal-dialog__close {
+            display: block;
+        }
+
+        /* Ruimte voor de sluitknop, die iets meer dan 4rem onder de bovenrand eindigt. */
+        .vl-modal-dialog--left:has(.vl-modal-dialog__close) .vl-modal-dialog__wrapper,
+        .vl-modal-dialog--right:has(.vl-modal-dialog__close) .vl-modal-dialog__wrapper {
+            padding-top: 4.5rem;
+        }
     }
 
     .vl-modal-dialog--full-screen {
