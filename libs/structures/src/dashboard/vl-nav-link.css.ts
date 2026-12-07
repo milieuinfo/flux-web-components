@@ -15,7 +15,8 @@ export const vlNavLinkStyles: CSSResult = css`
         padding-block: 0.2rem;
     }
 
-    /* buiten de flex-flow, even groot als .vl-group: de badge positioneert zich zoals voorheen tegenover .vl-group */
+    /* buiten de flex-flow: de badge beslaat de host en is rechts gepositioneerd, dus een padding-left van een vl-nav-sub
+       heeft er geen effect op */
     .vl-nav-link__badge {
         position: absolute;
         inset: 0;

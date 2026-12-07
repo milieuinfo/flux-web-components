@@ -5,11 +5,11 @@ import * as VlNavSubStories from './vl-nav-sub.stories';
 
 <FluxComponentMetaData id="structures-dashboard-nav-sub" />
 
-
 ## Doel
 
 `vl-nav-sub` groepeert `vl-nav-link` componenten onder een gedeeld label in het slot `nav-main` van `vl-dashboard`.
-
+De links springen een icoonbreedte plus de tussenruimte in ten opzichte van het label, zodat ze visueel bij het label
+horen. In een ingeklapte navigatie (vanaf 1024px) is er geen inspringing.
 
 ## Voorbeeld
 
@@ -30,11 +30,9 @@ import { VlNavLink, VlNavSub } from '@domg-wc/structures';
 
 <Canvas of={VlNavSubStories.NavSubDefault} />
 
-
 ## Configuratie
 
 <ArgTypes of={VlNavSubStories.NavSubDefault} />
-
 
 ## Varianten
 
