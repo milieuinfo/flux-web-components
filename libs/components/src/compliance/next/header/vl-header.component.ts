@@ -48,6 +48,7 @@ export class VlHeader extends BaseLitElement {
     private idpDataUrl = headerDefaults.idpDataUrl;
     private initialSessionConfigured = false;
     private configureSessionGeneration = 0;
+    private loadGeneration = 0;
 
     constructor() {
         super();
@@ -179,6 +180,11 @@ export class VlHeader extends BaseLitElement {
     };
 
     private async loadWidget() {
+        // een remove + re-add tijdens het laden geeft een tweede connectedCallback: enkel de laatste mag mounten,
+        // anders mount deze instance de widget twee keer
+        const generation = ++this.loadGeneration;
+        const isStale = () => generation !== this.loadGeneration || !this.isConnected;
+
         try {
             window.addEventListener('widget.global_header.mounted', this.onReady);
 
@@ -187,7 +193,7 @@ export class VlHeader extends BaseLitElement {
                 `https://widgets.${this.development ? 'tni-' : ''}vlaanderen.be/api/v2/widget/${this.identifier}/entry`,
             );
 
-            if (!this.isConnected) return;
+            if (isStale()) return;
 
             if (!window.globalHeaderClient) {
                 console.error('De global header client werd niet geladen.');
@@ -198,12 +204,12 @@ export class VlHeader extends BaseLitElement {
 
             await window.globalHeaderClient.mount(headerElement);
 
-            if (!this.isConnected) return;
+            if (isStale()) return;
 
             if (this.applicationLinks.length > 0) {
                 await window.globalHeaderClient.accessMenu.setApplicationMenuLinks(this.applicationLinks);
 
-                if (!this.isConnected) {
+                if (isStale()) {
                     return;
                 }
             }

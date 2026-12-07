@@ -125,6 +125,34 @@ describe('cypress-component - compliance components - vl-header-next - applicati
     });
 });
 
+describe('cypress-component - compliance components - vl-header-next - remount while loading', () => {
+    it('should mount the widget and set the application links once when the component is removed and added again while the script is loading', () => {
+        const applicationLinks: ApplicationLink[] = [{ label: 'Link 1', href: '#link1' }];
+
+        cy.intercept('GET', /widgets.*vlaanderen\.be.*entry/, { ...stubWidgetScriptCountingCalls(), delay: 1000 }).as(
+            'slowWidgetScript',
+        );
+        cy.mount(html`
+            <body>
+                <vl-header-next
+                    development
+                    identifier="${identifier}"
+                    .applicationLinks=${applicationLinks}
+                ></vl-header-next>
+            </body>
+        `);
+        remountHeader();
+
+        cy.wait('@slowWidgetScript');
+        // mount() en setApplicationMenuLinks() van alle lopende loadWidget-aanroepen volgen op hetzelfde laden van het
+        // script, dus zodra er links gezet zijn, is elke aanroep klaar
+        cy.window().its('globalHeaderClient.applicationMenuLinksCount').should('be.greaterThan', 0);
+
+        cy.window().its('globalHeaderClient.mountCount').should('equal', 1);
+        cy.window().its('globalHeaderClient.applicationMenuLinksCount').should('equal', 1);
+    });
+});
+
 describe('cypress-component - compliance components - vl-header-next - skeleton', () => {
     it('should render the skeleton container', () => {
         mountHeader(html`
@@ -458,6 +486,40 @@ describe('cypress-component - compliance components - vl-header-next - PAPI prof
             cy.get('#main-content').should('have.attr', 'tabindex', '-1').and('have.focus');
         });
     });
+});
+
+/** Verwijdert het component en zet het daarna terug op dezelfde plaats, zoals een host die zijn template her-rendert. */
+const remountHeader = () =>
+    cy.get('vl-header-next').then(($header) => {
+        const header = $header[0];
+        const parent = header.parentElement as HTMLElement;
+
+        header.remove();
+        parent.append(header);
+    });
+
+/** Telt de aanroepen van mount() en setApplicationMenuLinks() op de client. */
+const stubWidgetScriptCountingCalls = () => ({
+    statusCode: 200,
+    headers: { 'Content-Type': 'application/javascript' },
+    body: `
+        window.globalHeaderClient = {
+            mountCount: 0,
+            applicationMenuLinksCount: 0,
+            mount: function () {
+                window.globalHeaderClient.mountCount += 1;
+                return Promise.resolve();
+            },
+            accessMenu: {
+                setProfile: () => {},
+                setApplicationMenuLinks: function () {
+                    window.globalHeaderClient.applicationMenuLinksCount += 1;
+                    return Promise.resolve();
+                },
+            },
+        };
+        window.dispatchEvent(new Event('widget.global_header.mounted'));
+    `,
 });
 
 const stubWidgetScriptMinimal = () => ({
