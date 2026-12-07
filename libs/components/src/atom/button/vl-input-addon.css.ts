@@ -61,29 +61,30 @@ export const vlInputAddonStyles = css`
     }
     .vl-input-addon--disabled[type='button'],
     .vl-input-addon--disabled[href] {
-        background-color: #cbd2d9;
+        background-color: var(--vl-color--border-alt--background);
         cursor: not-allowed;
     }
     .vl-input-addon--disabled[type='button'] .vl-icon,
     .vl-input-addon--disabled[href] .vl-icon {
-        color: #687483;
+        color: var(--vl-color--text-alt);
     }
     .vl-input-addon--disabled[type='button']:hover,
     .vl-input-addon--disabled[type='button']:active,
     .vl-input-addon--disabled[href]:hover,
     .vl-input-addon--disabled[href]:active {
-        background-color: #cbd2d9;
-        border-color: #cbd2d9;
+        background-color: var(--vl-color--border-alt--background);
+        border-color: var(--vl-color--border-alt);
+        box-shadow: none;
     }
     .vl-input-addon--disabled[type='button']:hover .vl-icon,
     .vl-input-addon--disabled[type='button']:active .vl-icon,
     .vl-input-addon--disabled[href]:hover .vl-icon,
     .vl-input-addon--disabled[href]:active .vl-icon {
-        color: #687483;
+        color: var(--vl-color--text-alt);
     }
     .vl-input-addon--disabled[type='button']:focus .vl-icon,
     .vl-input-addon--disabled[href]:focus .vl-icon {
-        color: #687483;
+        color: var(--vl-color--text-alt);
     }
     .vl-input-addon .vl-icon {
         display: inline-flex;
