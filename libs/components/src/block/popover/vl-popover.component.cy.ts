@@ -370,6 +370,36 @@ describe('cypress-component - block components - vl-popover - keyboard', () => {
         cy.get('vl-popover').should('not.have.attr', 'open');
     });
 
+    it('should stay open when the trigger is clicked after several mouseovers when trigger is click hover', () => {
+        mountDefault({ trigger: 'click hover' });
+
+        cy.get('#btn-acties').trigger('mouseover');
+        cy.get('vl-popover').should('have.attr', 'open');
+        // Een echte muis vuurt meerdere mouseovers terwijl ze over het icoon en de rand van de knop beweegt.
+        cy.get('#btn-acties').trigger('mouseover');
+        cy.get('#btn-acties').trigger('mouseover');
+        // Laat de show-timer van de laatste mouseover lopen vóór de klik.
+        cy.wait(50);
+
+        triggerButton().then(($button) => $button[0].click());
+        cy.get('vl-popover').then(($popover) => ($popover[0] as VlPopoverComponent).updateComplete);
+        cy.get('vl-popover').should('have.attr', 'open');
+    });
+
+    it('should stay open after mouseout when the trigger is clicked after hover opened it when trigger is click hover', () => {
+        mountDefault({ trigger: 'click hover' });
+
+        cy.get('#btn-acties').trigger('mouseover');
+        cy.get('vl-popover').should('have.attr', 'open');
+        // Een native klik zonder focus: de focus van een muisklik houdt de popover niet open, de klik zelf wel.
+        triggerButton().then(($button) => $button[0].click());
+
+        cy.get('#btn-acties').trigger('mouseout');
+        // Ruim meer dan de hide delay van 100ms, zodat een hide niet gemist wordt.
+        cy.wait(400);
+        cy.get('vl-popover').should('have.attr', 'open');
+    });
+
     it('should close with Escape when hover opened it while the focus is elsewhere', () => {
         mountDefault({ trigger: 'click hover' });
 
@@ -379,6 +409,42 @@ describe('cypress-component - block components - vl-popover - keyboard', () => {
         // WCAG 1.4.13: inhoud die bij hover verschijnt, moet je kunnen sluiten zonder de muis of de focus te verplaatsen.
         cy.focused().should('not.exist');
         cy.press(Cypress.Keyboard.Keys.ESC);
+        cy.get('vl-popover').should('not.have.attr', 'open');
+    });
+
+    it('should stay open when the focus moves from the trigger into the popover after a mouseout', () => {
+        mountDefault({ trigger: 'click hover' });
+
+        triggerButton().focus();
+        cy.get('#btn-acties').trigger('mouseover');
+        cy.get('vl-popover').should('have.attr', 'open');
+        cy.get('#btn-acties').trigger('mouseout');
+
+        cy.press(Cypress.Keyboard.Keys.TAB);
+        actionButton(0).should('have.focus');
+        // Ruim meer dan de hide delay van 100ms, zodat een hide niet gemist wordt.
+        cy.wait(400);
+        cy.get('vl-popover').should('have.attr', 'open');
+        actionButton(0).should('have.focus');
+    });
+});
+
+describe('cypress-component - block components - vl-popover - reconnect', () => {
+    it('should close on a click outside after an open popover moved in the DOM', () => {
+        cy.mount(html`
+            <vl-button ghost icon="nav-show-more-vertical" id="btn-acties" label="Acties"></vl-button>
+            <div id="voor"><vl-popover id="popover" for="btn-acties"><p>Inhoud</p></vl-popover></div>
+            <div id="na"></div>
+            <p id="buiten">Buiten</p>
+        `);
+
+        // Een native click geeft de trigger geen focus, zodat focusout de popover niet sluit in plaats van de klik.
+        cy.get('#btn-acties').shadow().find('button').then(($button) => $button[0].click());
+        cy.get('vl-popover').should('have.attr', 'open');
+        cy.get('vl-popover').then(($popover) => document.querySelector('#na')!.appendChild($popover[0]));
+        cy.get('vl-popover').should('have.attr', 'open');
+
+        cy.get('#buiten').click();
         cy.get('vl-popover').should('not.have.attr', 'open');
     });
 });
