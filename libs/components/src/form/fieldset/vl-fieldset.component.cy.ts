@@ -1,9 +1,10 @@
 import { registerWebComponents } from '@domg-wc/common';
 import { html } from 'lit';
+import { VlLinkComponent } from '../../atom/link';
 import { VlInputFieldComponent } from '../input-field/vl-input-field.component';
 import { VlFieldsetComponent } from './vl-fieldset.component';
 
-registerWebComponents([VlFieldsetComponent, VlInputFieldComponent]);
+registerWebComponents([VlFieldsetComponent, VlInputFieldComponent, VlLinkComponent]);
 
 describe('cypress-component - form components - vl-fieldset', () => {
     const mockLegend = 'Dit is een legend';
@@ -61,6 +62,29 @@ describe('cypress-component - form components - vl-fieldset', () => {
             .find('vl-form-label')
             .should('have.class', mockClasses[0])
             .and('have.class', mockClasses[1]);
+    });
+
+    it('should give content the font size of the text around the fieldset', () => {
+        cy.mount(html`
+            <div id="fieldset-font-size">
+                <vl-link id="link-outside" href="#">Link naast de fieldset</vl-link>
+                <vl-fieldset>
+                    <span slot="legend">${mockLegend}</span>
+                    <vl-link id="link-inside" href="#">Link in de fieldset</vl-link>
+                </vl-fieldset>
+            </div>
+        `);
+
+        cy.get('#link-outside')
+            .shadow()
+            .find('a')
+            .then(($link) => getComputedStyle($link[0]).fontSize)
+            .then((fontSize) => {
+                cy.get('#link-inside')
+                    .shadow()
+                    .find('a')
+                    .shouldHaveComputedStyle({ style: 'font-size', value: fontSize });
+            });
     });
 
     it('should warn if no legend slot', () => {
