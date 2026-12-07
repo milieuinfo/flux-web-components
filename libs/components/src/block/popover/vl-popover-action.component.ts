@@ -10,6 +10,8 @@ export class VlPopoverActionComponent extends BaseLitElement {
     // placeholder to store any data related to this action
     action?: string;
     selected = false;
+    /** Toont de actie in de error-kleur, voor een destructieve actie zoals Verwijderen. */
+    error = false;
     href?: string;
     target?: string;
     rel?: string;
@@ -24,6 +26,7 @@ export class VlPopoverActionComponent extends BaseLitElement {
             icon: { type: String, reflect: true },
             action: { type: String },
             selected: { type: Boolean },
+            error: { type: Boolean, reflect: true },
             href: { type: String },
             target: { type: String },
             rel: { type: String },
