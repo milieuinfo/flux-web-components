@@ -1,4 +1,4 @@
-import { CATEGORIES, defaultArgs, defaultArgTypes, TYPES } from '@resources/utils-storybook';
+import { CATEGORIES, CONTROLS, defaultArgs, defaultArgTypes, TYPES } from '@resources/utils-storybook';
 import { ArgTypes } from '@storybook/web-components-vite';
 import { textDefaults } from '../vl-text.defaults';
 
@@ -82,6 +82,18 @@ export const textArgTypes: ArgTypes<TextArgs> = {
             type: { summary: TYPES.BOOLEAN },
             category: CATEGORIES.ATTRIBUTES,
             defaultValue: { summary: String(textDefaults.small) },
+        },
+    },
+    maxLines: {
+        name: 'max-lines',
+        description:
+            'Kapt tekst die langer is af na dit aantal regels, met "…" op de laatste zichtbare regel.<br/>' +
+            'Met dit attribuut is `vl-text` een blok in plaats van inline.',
+        control: { type: CONTROLS.NUMBER },
+        table: {
+            type: { summary: TYPES.NUMBER },
+            category: CATEGORIES.ATTRIBUTES,
+            defaultValue: { summary: String(textDefaults.maxLines) },
         },
     },
     defaultSlot: {

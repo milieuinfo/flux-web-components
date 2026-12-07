@@ -1,6 +1,7 @@
 // url=https://www.figma.com/design/XgxaEcbNFkGbWW5FkCnEQo/FLUX-Web-Componenten?node-id=431-2469
 // source=libs/components/src/atom/text/vl-text.component.ts
 // component=VlTextComponent
+// code-only vl-text: max-lines
 import figma from 'figma';
 import { escapeHtml } from '../../../../../resources/code-connect/escape-html';
 

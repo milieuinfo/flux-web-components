@@ -24,7 +24,7 @@ export default {
 
 const TextTemplate = story(
     textArgs,
-    ({ bold, success, warning, error, italic, underline, annotation, small, defaultSlot }) => html`
+    ({ bold, success, warning, error, italic, underline, annotation, small, maxLines, defaultSlot }) => html`
         <vl-text
             ?bold=${bold}
             ?success=${success}
@@ -34,6 +34,7 @@ const TextTemplate = story(
             ?underline=${underline}
             ?annotation=${annotation}
             ?small=${small}
+            max-lines=${maxLines}
         >
             ${unsafeHTML(defaultSlot)}
         </vl-text>
@@ -100,4 +101,17 @@ TextSmall.storyName = 'vl-text - small';
 TextSmall.args = {
     defaultSlot: 'text - small',
     small: true,
+};
+
+export const TextMaxLines = TextTemplate.bind({});
+TextMaxLines.storyName = 'vl-text - max-lines';
+TextMaxLines.args = {
+    defaultSlot:
+        'De omgevingsvergunning is een vergunning voor projecten met stedenbouwkundige handelingen, ' +
+        'verkavelingen, de exploitatie van ingedeelde inrichtingen of activiteiten, of kleinhandelsactiviteiten. ' +
+        'Je vraagt ze aan via het omgevingsloket. De gemeente, de provincie of de Vlaamse overheid beslist over je ' +
+        'aanvraag, afhankelijk van het soort project. Tijdens het openbaar onderzoek kan iedereen het dossier ' +
+        'inkijken en een bezwaar indienen. Na de beslissing kan je nog in beroep gaan bij de deputatie of de ' +
+        'Vlaamse Regering. Hoe lang de procedure duurt, hangt af van de procedure die van toepassing is.',
+    maxLines: 2,
 };
