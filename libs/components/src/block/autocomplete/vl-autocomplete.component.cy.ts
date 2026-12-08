@@ -867,6 +867,14 @@ describe('cypress-component - block components - vl-autocomplete - clear button'
         clearButton().should('have.attr', 'aria-label', 'Plaats wissen').and('have.attr', 'title', 'Plaats wissen');
     });
 
+    it('should keep a name for the clear button when the clear tooltip is empty', () => {
+        mountWithClear('');
+
+        input().type('g');
+
+        clearButton().should('have.attr', 'aria-label', 'Invoer wissen');
+    });
+
     it('should move the focus from the input to the clear button with the tab key', () => {
         mountWithClear();
 
@@ -1100,6 +1108,61 @@ describe('cypress-component - block components - vl-autocomplete - status announ
 
         statusRegion().should('contain.text', 'Geen resultaat');
         statusRegion().should('not.contain.text', 'geselecteerd');
+    });
+});
+
+describe('cypress-component - block components - vl-autocomplete - moved in the DOM', () => {
+    // Bv. een modal of side-sheet die zijn inhoud verplaatst: het element wordt losgekoppeld en opnieuw gekoppeld.
+    const mountAndMove = () => {
+        cy.mount(html`
+            <vl-autocomplete label="Zoek een plaats" min-chars="1" max-suggestions="5" .items=${complexItems}></vl-autocomplete>
+        `);
+        // Pas verplaatsen na de eerste render, anders zijn de listeners nog niet gekoppeld.
+        input().should('exist');
+        cy.get('vl-autocomplete').then(([autocomplete]) => {
+            const container = document.createElement('div');
+            autocomplete.parentElement?.append(container);
+            container.append(autocomplete);
+        });
+    };
+
+    it('should keep the arrow keys working after the element is moved', () => {
+        mountAndMove();
+
+        input().type('g{downArrow}');
+
+        input().should('have.attr', 'aria-activedescendant', 'flux-autocomplete-item-1');
+    });
+
+    it('should keep closing the suggestions with the escape key and on blur after the element is moved', () => {
+        mountAndMove();
+
+        input().type('g');
+        input().should('have.attr', 'aria-expanded', 'true');
+        input().type('{esc}');
+        input().should('have.attr', 'aria-expanded', 'false');
+
+        input().type('e');
+        input().should('have.attr', 'aria-expanded', 'true');
+        input().blur();
+        input().should('have.attr', 'aria-expanded', 'false');
+    });
+
+    it('should announce the result count after the element is moved while the announcement was pending', () => {
+        cy.mount(html`
+            <vl-autocomplete label="Zoek een plaats" min-chars="1" max-suggestions="5" .items=${complexItems}></vl-autocomplete>
+        `);
+
+        // Zonder focus, want een blur bij het verplaatsen sluit de lijst en dan valt er terecht niets te melden.
+        input().invoke('val', 'g').trigger('input');
+        cy.get('vl-autocomplete').then(([autocomplete]) => {
+            const container = document.createElement('div');
+            autocomplete.parentElement?.append(container);
+            container.append(autocomplete);
+        });
+
+        input().should('have.attr', 'aria-expanded', 'true');
+        statusRegion().should('contain.text', '5 resultaten beschikbaar');
     });
 });
 
