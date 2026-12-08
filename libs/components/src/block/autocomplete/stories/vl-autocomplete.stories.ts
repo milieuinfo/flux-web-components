@@ -72,7 +72,7 @@ export const AutocompleteDefault = story(
 AutocompleteDefault.storyName = 'vl-autocomplete - default';
 AutocompleteDefault.args = {
     placeholder: 'Hint: typ Gent',
-    clearTooltip: 'Wissen',
+    clearTooltip: 'Invoer wissen',
     noMatchesText: 'Geen resultaat',
     minChars: 1,
     maxSuggestions: 5,
@@ -167,13 +167,15 @@ AutocompleteWithoutSuggestions.storyName = 'vl-autocomplete - without suggestion
 
 export const AutocompleteInSideSheet = story(
     autocompleteArgs,
-    () => html`
+    ({ showClear, clearTooltip }) => html`
         <vl-side-sheet>
             <vl-autocomplete
                 min-chars="1"
                 .items=${complexItems}
                 caption-format="${CAPTION_FORMAT.SUBTITLE_TITLE_HORIZONTAL}"
                 placeholder="Hint: typ Gent"
+                ?show-clear=${showClear}
+                clear-tooltip=${clearTooltip}
             ></vl-autocomplete>
         </vl-side-sheet>
     `

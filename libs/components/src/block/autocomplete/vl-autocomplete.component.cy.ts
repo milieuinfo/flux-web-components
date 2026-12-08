@@ -1,7 +1,9 @@
 import { registerWebComponents } from '@domg-wc/common';
 import { html } from 'lit';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { VlModalComponent } from '../modal/vl-modal.component';
 import { VlAutocomplete } from './vl-autocomplete.component';
+import { STATUS_ANNOUNCEMENT_DELAY } from './vl-autocomplete.defaults';
 import { AutocompleteItemTemplateFn } from './vl-autocomplete.model';
 
 registerWebComponents([VlAutocomplete, VlModalComponent]);
@@ -221,7 +223,33 @@ describe('cypress-component - block components - vl-autocomplete', () => {
             cy.get('vl-autocomplete').shadow().find('#suggestions').should('contain.text', 'Gentbruggestraat');
             statusText().should((second) => {
                 expect(second, 'de DOM-tekst verandert zodat de screenreader opnieuw aankondigt').not.to.equal(first);
-                expect((second as string).replace(/\s+/g, ' ').trim()).to.equal('2 resultaten beschikbaar');
+                expect((second as string).replace(/\s+/g, ' ').trim()).to.match(/^2 resultaten beschikbaar/);
+            });
+        });
+    });
+
+    it('should announce again after two quick changes that keep the number and the first suggestion', () => {
+        const resultsPerTerm: Record<string, typeof complexItems> = {
+            g: complexItems.slice(0, 2),
+            ge: complexItems.slice(2, 4),
+            gen: [complexItems[0], complexItems[2]],
+        };
+        const search = (event: CustomEvent) => {
+            (event.target as VlAutocomplete).matches = resultsPerTerm[event.detail.searchTerm] ?? [];
+        };
+        cy.mount(html`
+            <vl-autocomplete placeholder="Hint: typ Gent" min-chars="1" @search=${search}></vl-autocomplete>
+        `);
+        const statusText = () =>
+            cy.get('vl-autocomplete').shadow().find('[role="status"]').invoke('prop', 'textContent');
+
+        cy.get('vl-autocomplete').shadow().find('input').type('g');
+        statusText().should('contain', '2 resultaten beschikbaar');
+        statusText().then((first) => {
+            cy.get('vl-autocomplete').shadow().find('input').type('en', { delay: 0 });
+            cy.wait(STATUS_ANNOUNCEMENT_DELAY + 200);
+            statusText().should((second) => {
+                expect(second, 'de DOM-tekst verandert zodat de screenreader opnieuw aankondigt').not.to.equal(first);
             });
         });
     });
@@ -804,6 +832,297 @@ describe('cypress-component - block components - vl-autocomplete', () => {
         cy.checkA11y('vl-autocomplete');
     });
 });
+
+describe('cypress-component - block components - vl-autocomplete - clear button', () => {
+    const mountWithClear = (clearTooltip?: string) =>
+        cy.mount(html`
+            <vl-autocomplete
+                label="Zoek een plaats"
+                min-chars="1"
+                max-suggestions="5"
+                show-clear
+                clear-tooltip=${ifDefined(clearTooltip)}
+                .items=${complexItems}
+            ></vl-autocomplete>
+        `);
+
+    it('should expose the clear icon as a button that assistive technology can reach', () => {
+        mountWithClear();
+
+        input().type('g');
+
+        clearButton()
+            .should('match', 'button')
+            .and('have.attr', 'type', 'button')
+            .and('have.attr', 'aria-label', 'Invoer wissen')
+            .and('have.attr', 'title', 'Invoer wissen');
+        cy.get('vl-autocomplete').shadow().find('.flux-autocomplete__clear').should('not.have.attr', 'aria-hidden');
+    });
+
+    it('should name the clear button after the clear tooltip', () => {
+        mountWithClear('Plaats wissen');
+
+        input().type('g');
+
+        clearButton().should('have.attr', 'aria-label', 'Plaats wissen').and('have.attr', 'title', 'Plaats wissen');
+    });
+
+    it('should move the focus from the input to the clear button with the tab key', () => {
+        mountWithClear();
+
+        input().type('g');
+        input().should('have.focus');
+        cy.press(Cypress.Keyboard.Keys.TAB);
+
+        clearButton().should('have.focus');
+    });
+
+    it('should close the suggestions when the focus moves to the clear button', () => {
+        mountWithClear();
+
+        input().type('g');
+        input().should('have.attr', 'aria-expanded', 'true');
+        cy.press(Cypress.Keyboard.Keys.TAB);
+
+        clearButton().should('have.focus');
+        input().should('have.attr', 'aria-expanded', 'false');
+    });
+
+    it('should clear the input with the enter key and return the focus to the input', () => {
+        mountWithClear();
+        cy.createStubForEvent('vl-autocomplete', 'clear');
+
+        input().type('g');
+        cy.press(Cypress.Keyboard.Keys.TAB);
+        clearButton().should('have.focus');
+        realPress('Enter');
+
+        input().should('have.value', '').and('have.focus');
+        clearButton().should('not.exist');
+        cy.get('@clear').should('have.been.calledOnce');
+    });
+
+    it('should clear the input with the space key and return the focus to the input', () => {
+        mountWithClear();
+
+        input().type('g');
+        cy.press(Cypress.Keyboard.Keys.TAB);
+        clearButton().should('have.focus');
+        realPress(' ');
+
+        input().should('have.value', '').and('have.focus');
+        clearButton().should('not.exist');
+    });
+
+    it('should outline the clear button when it has the focus', () => {
+        mountWithClear();
+
+        input().type('g');
+        clearButton().focus();
+
+        clearButton().should('have.css', 'outline-style', 'solid').and('have.css', 'outline-width', '3px');
+    });
+
+    it('should leave room between the focus ring and the close icon', () => {
+        mountWithClear();
+
+        input().type('g');
+        clearButton().focus();
+
+        clearButton()
+            .should('have.css', 'outline-offset', '0px')
+            .and(([button]) => {
+                const iconWidth = parseFloat(getComputedStyle(button, '::before').width);
+                expect(button.getBoundingClientRect().width - iconWidth, 'ruimte rond het icoon').to.be.at.least(6);
+            });
+    });
+
+    it('should keep the focus ring of the clear button inside the input field', () => {
+        mountWithClear();
+
+        input().type('g');
+
+        input().then(([field]) => {
+            clearButton().should(([button]) => {
+                const outlineWidth = 3;
+                expect(button.getBoundingClientRect().right + outlineWidth).to.be.lessThan(field.getBoundingClientRect().right);
+                expect(button.getBoundingClientRect().top - outlineWidth).to.be.greaterThan(field.getBoundingClientRect().top);
+            });
+        });
+    });
+
+    it('should give the clear button a target of at least 24 by 24 pixels', () => {
+        mountWithClear();
+
+        input().type('g');
+
+        clearButton().should(([button]) => {
+            const { width, height } = button.getBoundingClientRect();
+            expect(width, 'breedte').to.be.at.least(24);
+            expect(height, 'hoogte').to.be.at.least(24);
+        });
+    });
+
+    it('should give the clear icon the text colour of its surroundings and not the default button colour', () => {
+        mountWithClear();
+
+        input().type('g');
+
+        cy.get('vl-autocomplete')
+            .shadow()
+            .find('.flux-autocomplete__clear')
+            .then(([wrapper]) => {
+                clearButton().should('have.css', 'color', getComputedStyle(wrapper).color);
+            });
+    });
+
+    it('should be accessible with the clear button visible', () => {
+        mountWithClear();
+        cy.injectAxe();
+
+        input().type('g');
+        clearButton().should('exist');
+
+        cy.checkA11y('vl-autocomplete');
+    });
+});
+
+describe('cypress-component - block components - vl-autocomplete - status announcement', () => {
+    const mountWithItems = () =>
+        cy.mount(html`
+            <vl-autocomplete
+                label="Zoek een plaats"
+                min-chars="1"
+                max-suggestions="5"
+                show-clear
+                .items=${complexItems}
+            ></vl-autocomplete>
+        `);
+
+    // Elke niet-lege tekst in de live region is één melding voor de screenreader.
+    const recordAnnouncements = () => {
+        const announcements: { text: string; at: number }[] = [];
+        statusRegion().then(([status]) => {
+            new MutationObserver(() => {
+                const text = (status.textContent ?? '').replace(/\s+/g, ' ').trim();
+                if (text) announcements.push({ text, at: performance.now() });
+            }).observe(status, { characterData: true, childList: true, subtree: true });
+        });
+        return announcements;
+    };
+
+    it('should announce the result count once when ten characters are typed in quick succession', () => {
+        mountWithItems();
+        const announcements = recordAnnouncements();
+
+        input().type('gentbrugge', { delay: 0 });
+
+        statusRegion().should('contain.text', '1 resultaat beschikbaar');
+        cy.wrap(announcements).should('have.length.at.most', 2);
+    });
+
+    it('should show the suggestions immediately and only delay the announcement', () => {
+        mountWithItems();
+        const announcements = recordAnnouncements();
+        let typedAt = 0;
+
+        input()
+            .type('g', { delay: 0 })
+            .then(() => (typedAt = performance.now()));
+        cy.get('vl-autocomplete').shadow().find('#suggestions li[role="option"]').should('have.length', 5);
+        cy.then(() => performance.now()).then((suggestedAt) => {
+            cy.wrap(announcements).should('have.length', 1);
+            cy.then(() => {
+                expect(suggestedAt - typedAt, 'de lijst staat er zonder vertraging').to.be.lessThan(300);
+                expect(announcements[0].text).to.match(/^5 resultaten beschikbaar/);
+                expect(announcements[0].at - typedAt, 'de melding wacht').to.be.at.least(300);
+            });
+        });
+    });
+
+    it('should not announce a stale result count after the input is cleared', () => {
+        mountWithItems();
+        const announcements = recordAnnouncements();
+        let clearedAt = 0;
+
+        input().type('g', { delay: 0 });
+        clearButton()
+            .click()
+            .then(() => (clearedAt = performance.now()));
+        cy.wait(STATUS_ANNOUNCEMENT_DELAY + 200);
+
+        cy.then(() => expect(announcements.filter(({ at }) => at > clearedAt)).to.have.length(0));
+        statusRegion().invoke('text').invoke('trim').should('eq', '');
+    });
+
+    const highlightedName = () =>
+        cy
+            .get('vl-autocomplete')
+            .shadow()
+            .find('#suggestions .vl-autocomplete__cta--focus')
+            .then(([option]) => option.innerText.replace(/\s+/g, ' ').trim());
+
+    const announcedText = () =>
+        statusRegion()
+            .invoke('prop', 'textContent')
+            .then((text) => (text as string).replace(/\s+/g, ' ').trim());
+
+    it('should name the suggestion that enter would choose when the suggestions open', () => {
+        mountWithItems();
+
+        input().type('g');
+
+        highlightedName().then((name) => {
+            expect(name).not.to.be.empty;
+            statusRegion().should('contain.text', `${name} geselecteerd`);
+            announcedText().should('eq', `5 resultaten beschikbaar, ${name} geselecteerd`);
+        });
+    });
+
+    it('should name the suggestion highlighted with the arrow keys when that happens before the announcement', () => {
+        mountWithItems();
+
+        input().type('g{downArrow}', { delay: 0 });
+
+        cy.get('vl-autocomplete')
+            .shadow()
+            .find('#suggestions .vl-autocomplete__cta--focus')
+            .should('have.id', 'flux-autocomplete-item-1');
+        highlightedName().then((name) => {
+            statusRegion().should('contain.text', `${name} geselecteerd`);
+        });
+    });
+
+    it('should not name a suggestion when nothing is found', () => {
+        mountWithItems();
+
+        input().type('xyz');
+
+        statusRegion().should('contain.text', 'Geen resultaat');
+        statusRegion().should('not.contain.text', 'geselecteerd');
+    });
+});
+
+const input = () => cy.get('vl-autocomplete').shadow().find('input');
+
+const clearButton = () => cy.get('vl-autocomplete').shadow().find('.flux-autocomplete__clear-icon');
+
+const statusRegion = () => cy.get('vl-autocomplete').shadow().find('[role="status"]');
+
+// cy.press(ENTER) vuurt in Electron geen click op een knop; een toetsaanslag via het Chrome DevTools Protocol wel.
+// Zoals in de specs van vl-breadcrumb, vl-info-tile-next, vl-accordion-next, vl-step en vl-side-sheet.
+const realPress = (key: 'Enter' | ' ') => {
+    const code = key === 'Enter' ? 'Enter' : 'Space';
+    const keyCode = key === 'Enter' ? 13 : 32;
+    (['keyDown', 'keyUp'] as const).forEach((type) => {
+        cy.then(() =>
+            Cypress.automation('remote:debugger:protocol', {
+                command: 'Input.dispatchKeyEvent',
+                params: { type, key, code, windowsVirtualKeyCode: keyCode, text: key === 'Enter' ? '\r' : ' ' },
+            })
+        );
+    });
+};
 
 const itemTemplate: AutocompleteItemTemplateFn = (item) =>
     html`<span class="custom-item">${item.title} - ${item.custom ?? 'geen'}</span>`;
