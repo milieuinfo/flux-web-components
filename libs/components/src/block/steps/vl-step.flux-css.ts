@@ -1,4 +1,4 @@
-import { vlMediaScreenSmall } from '@domg-wc/styles';
+import { vlFocusOutlineMixin, vlMediaScreenSmall } from '@domg-wc/styles';
 import { css, CSSResult } from 'lit';
 
 export const vlStepFluxStyles: CSSResult = css`
@@ -140,22 +140,43 @@ export const vlStepFluxStyles: CSSResult = css`
     .vl-step--accordion {
         .vl-step__header {
             flex-wrap: nowrap;
+            /* Zelfde regelhoogte als toen de header zelf een <button> was */
+            line-height: normal;
 
             &:hover .vl-step__title {
                 text-decoration: underline;
             }
+        }
 
-            &[aria-expanded='false'] {
-                padding-bottom: 1rem;
+        /* De knop rekt zich uit over de header-box (stretched button), zodat de hele stap klikbaar blijft */
+        .vl-step__toggle {
+            appearance: none;
+            display: flex;
+            flex: none;
+            align-items: center;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            background: none;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+            outline: none;
+
+            &::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+            }
+
+            &:focus-visible::after {
+                ${vlFocusOutlineMixin()};
             }
         }
 
         .vl-step__title {
             /* --vl-theme-.. colors are deprecated, but leaving it in for backwards compatibility */
             color: var(--vl-theme-action-color, var(--vl-color--action));
-        }
-        .vl-step__subtitle {
-            pointer-events: none;
         }
 
         .vl-step__accordion-toggle {

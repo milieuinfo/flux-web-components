@@ -45,8 +45,8 @@ describe('cypress-e2e - block components - vl-side-navigation-layout-next - with
         cy.get('vl-side-navigation-layout-next').shadow().find('content-part');
         cy.get('vl-side-navigation-layout-next').find('vl-side-navigation-next').shadow().find('nav');
         cy.get('vl-steps').should('exist');
-        cy.get('#vl-steps-vl-step-1').should('contain', 'Stap 1: eerste actie');
-        cy.get('#vl-steps-vl-step-2').should('contain', 'Stap 2: tweede actie');
-        cy.get('#vl-steps-vl-step-3').should('contain', 'Stap 3: derde actie');
+        cy.get('vl-step').eq(0).shadow().find('h2#vl-steps-vl-step-1');
+        cy.get('vl-step').eq(1).shadow().find('h2#vl-steps-vl-step-2');
+        cy.get('vl-step').eq(2).shadow().find('h2#vl-steps-vl-step-3');
     });
 });

@@ -113,17 +113,14 @@ export const SideNavigationLayoutWithSteps = story(
                 ?multi-active=${multiActive}
                 max-depth=${maxDepth}
                 heading-root-selector="#steps-content-container"
-                max-depth="0"
                 exclude-selectors=${excludeSelectors}
                 child-spacing=${childSpacing}
             >
                 <div slot="content" id="steps-content-container">
                     <vl-steps>
-                        <vl-step>
+                        <vl-step heading-level="2" heading-id="vl-steps-vl-step-1">
                             <span slot="icon">1</span>
-                            <span slot="title">
-                                <vl-title type="h2" id="vl-steps-vl-step-1">Stap 1: eerste actie</vl-title>
-                            </span>
+                            <span slot="title">Stap 1: eerste actie</span>
                             <span slot="content">
                                 <div>
                                     <vl-paragraph>
@@ -135,11 +132,9 @@ export const SideNavigationLayoutWithSteps = story(
                                 </div>
                             </span>
                         </vl-step>
-                        <vl-step>
+                        <vl-step heading-level="2" heading-id="vl-steps-vl-step-2">
                             <span slot="icon">2</span>
-                            <span slot="title">
-                                <vl-title type="h2" id="vl-steps-vl-step-2">Stap 2: tweede actie</vl-title>
-                            </span>
+                            <span slot="title">Stap 2: tweede actie</span>
                             <span slot="content">
                                 <div>
                                     <vl-title type="h3" underline id="vl-steps-vl-step-2-abstract">Abstract</vl-title>
@@ -148,16 +143,14 @@ export const SideNavigationLayoutWithSteps = story(
                                         Penatibus et magnis dis parturient montes nascetur ridiculus. Malesuada nunc vel
                                         risus commodo viverra maecenas accumsan lacus.
                                     </vl-paragraph>
-                                    <vl-title type="h3" id="vl-steps-vl-step-2-volledig" underline>Volledig</vl-title>
+                                    <vl-title type="h4" id="vl-steps-vl-step-2-volledig" underline>Volledig</vl-title>
                                     ${loremIpsumParagraph} ${loremIpsumParagraph}
                                 </div>
                             </span>
                         </vl-step>
-                        <vl-step>
+                        <vl-step heading-level="2" heading-id="vl-steps-vl-step-3">
                             <span slot="icon">3</span>
-                            <span slot="title">
-                                <vl-title type="h2" id="vl-steps-vl-step-3">Stap 3: derde actie</vl-title>
-                            </span>
+                            <span slot="title">Stap 3: derde actie</span>
                             <span slot="content">
                                 <div>
                                     <vl-paragraph>

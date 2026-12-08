@@ -273,7 +273,7 @@ describe('cypress-component - block components - vl-steps - toggleable', () => {
             .find('vl-step')
             .shadow()
             .find('li.vl-step.vl-step--accordion.js-vl-accordion')
-            .find('button.vl-step__header.js-vl-accordion__toggle')
+            .find('button.vl-step__toggle.js-vl-accordion__toggle')
             .should('have.length', 3);
 
         cy.get('vl-steps').find('vl-step').find('span[slot="title"]').contains('Stap 1: eerste actie');
@@ -295,7 +295,7 @@ describe('cypress-component - block components - vl-steps - toggleable', () => {
             .find('vl-step')
             .shadow()
             .find('li.vl-step.vl-step--accordion.js-vl-accordion')
-            .find('button.vl-step__header.js-vl-accordion__toggle')
+            .find('button.vl-step__toggle.js-vl-accordion__toggle')
             .should('have.length', 3);
 
         cy.get('vl-steps').find('vl-step').find('span[slot="title"]').contains('Stap 1: eerste actie');
@@ -319,7 +319,7 @@ describe('cypress-component - block components - vl-steps - toggleable', () => {
             .find('vl-step')
             .first()
             .shadow()
-            .find('button.vl-step__header.js-vl-accordion__toggle')
+            .find('button.vl-step__toggle.js-vl-accordion__toggle')
             .click({ force: true });
 
         cy.get('@vl-on-toggle')
@@ -332,7 +332,7 @@ describe('cypress-component - block components - vl-steps - toggleable', () => {
             .find('vl-step')
             .first()
             .shadow()
-            .find('button.vl-step__header.js-vl-accordion__toggle')
+            .find('button.vl-step__toggle.js-vl-accordion__toggle')
             .click({ force: true });
 
         cy.get('@vl-on-toggle')
@@ -378,7 +378,7 @@ describe('cypress-component - block components - vl-steps - toggleable', () => {
         // click to open the step
         cy.get('vl-step#test-step')
             .shadow()
-            .find('button.vl-step__header.js-vl-accordion__toggle')
+            .find('button.vl-step__toggle.js-vl-accordion__toggle')
             .click({ force: true })
             .wait(100);
 
@@ -396,7 +396,7 @@ describe('cypress-component - block components - vl-steps - toggleable', () => {
         // click to close the step again
         cy.get('vl-step#test-step')
             .shadow()
-            .find('button.vl-step__header.js-vl-accordion__toggle')
+            .find('button.vl-step__toggle.js-vl-accordion__toggle')
             .click({ force: true })
             .wait(100);
 

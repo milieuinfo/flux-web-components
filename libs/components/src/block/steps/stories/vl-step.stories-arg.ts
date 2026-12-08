@@ -8,6 +8,7 @@ export const stepArgs = {
     toggleable: false,
     type: '',
     headingLevel: '3',
+    headingId: '',
     iconAriaLabel: '',
     timelineAriaLabel: '',
     onToggle: action('vl-on-toggle'),
@@ -56,6 +57,17 @@ export const stepArgTypes: ArgTypes<typeof stepArgs> = {
             type: { summary: '1 | 2 | 3 | 4 | 5 | 6' },
             category: CATEGORIES.ATTRIBUTES,
             defaultValue: { summary: String(stepArgs.headingLevel) },
+        },
+    },
+    headingId: {
+        name: 'heading-id',
+        description:
+            'De `id` van de heading van de titel.<br>Nodig om de step op te nemen in de automatische ' +
+            'inhoudstafel van `vl-side-navigation-next`, zonder een eigen heading in het `title` slot te zetten.',
+        table: {
+            type: { summary: TYPES.STRING },
+            category: CATEGORIES.ATTRIBUTES,
+            defaultValue: { summary: String(stepArgs.headingId) },
         },
     },
     iconAriaLabel: {

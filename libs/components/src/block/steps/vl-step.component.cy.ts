@@ -110,6 +110,52 @@ describe('cypress-component - block components - vl-step - default', () => {
         );
     });
 
+    it('should not set an id on the title heading without heading-id', () => {
+        cy.mount(html`
+            <vl-steps>
+                <vl-step>
+                    <span slot="icon">1</span>
+                    <span slot="title">Stap 1: eerste actie</span>
+                    <span slot="content">Dit is de eerste stap content.</span>
+                </vl-step>
+            </vl-steps>
+        `);
+
+        cy.get('vl-step').shadow().find('h3.vl-step__title').should('not.have.attr', 'id');
+    });
+
+    it('should set heading-id as the id of the title heading', () => {
+        cy.mount(html`
+            <vl-steps>
+                <vl-step heading-id="stap-1" heading-level="2">
+                    <span slot="icon">1</span>
+                    <span slot="title">Stap 1: eerste actie</span>
+                    <span slot="content">Dit is de eerste stap content.</span>
+                </vl-step>
+            </vl-steps>
+        `);
+
+        cy.get('vl-step').shadow().find('h2.vl-step__title').should('have.attr', 'id', 'stap-1');
+
+        cy.get('vl-step').invoke('attr', 'heading-id', 'stap-een');
+        cy.get('vl-step').shadow().find('h2.vl-step__title').should('have.attr', 'id', 'stap-een');
+    });
+
+    it('should set heading-id as the id of the title heading of a toggleable step', () => {
+        cy.mount(html`
+            <vl-steps>
+                <vl-step toggleable heading-id="stap-1">
+                    <span slot="icon">1</span>
+                    <span slot="title">Stap 1: eerste actie</span>
+                    <span slot="content">Dit is de eerste stap content.</span>
+                </vl-step>
+            </vl-steps>
+        `);
+
+        cy.get('vl-step').shadow().find('h3#stap-1').should('exist');
+        cy.get('vl-step').shadow().find('button h3').should('not.exist');
+    });
+
     it('should support icon aria-label', () => {
         cy.mount(html`
             <vl-steps>
@@ -458,8 +504,8 @@ describe('cypress-component - block components - vl-step - vindbaar via zoeken i
         cy.injectAxe();
         cy.checkA11y('vl-step');
 
-        cy.get('vl-step').shadow().find('button.vl-step__header').click();
-        cy.get('vl-step').shadow().find('button.vl-step__header').should('have.attr', 'aria-expanded', 'true');
+        cy.get('vl-step').shadow().find('button.vl-step__toggle').click();
+        cy.get('vl-step').shadow().find('button.vl-step__toggle').should('have.attr', 'aria-expanded', 'true');
         cy.checkA11y('vl-step');
     });
 
@@ -520,7 +566,7 @@ describe('cypress-component - block components - vl-step - toggleable', () => {
                 </vl-step>
             </vl-steps>
         `);
-    const header = () => cy.get('vl-step').shadow().find('button.vl-step__header');
+    const header = () => cy.get('vl-step').shadow().find('button.vl-step__toggle');
 
     it('should toggle on click and fire vl-on-toggle with the open state', () => {
         mountToggleableStep();
@@ -538,10 +584,11 @@ describe('cypress-component - block components - vl-step - toggleable', () => {
         header().should('have.attr', 'aria-expanded', 'false');
     });
 
-    it('should toggle when the title is clicked', () => {
+    it('should toggle when the title row is clicked', () => {
         mountToggleableStep();
 
-        cy.get('#titel').click();
+        // De knop ligt als stretched button over de volledige header-box, dus de titel zelf is niet de klikdoelwit
+        cy.get('vl-step').shadow().find('.vl-step__header').click();
         cy.get('vl-step').shadow().find('li').should('have.class', 'js-vl-accordion--open');
     });
 
@@ -553,6 +600,61 @@ describe('cypress-component - block components - vl-step - toggleable', () => {
         header().should('have.attr', 'aria-expanded', 'true');
         realPress(' ');
         header().should('have.attr', 'aria-expanded', 'false');
+    });
+
+    it('should reach the toggle with Tab and toggle it with Enter', () => {
+        mountToggleableStep();
+
+        cy.press(Cypress.Keyboard.Keys.TAB);
+        cy.get('vl-step').shadow().find('button.vl-step__toggle').should('have.focus');
+        realPress('Enter');
+        header().should('have.attr', 'aria-expanded', 'true');
+        cy.get('vl-step').shadow().find('li').should('have.class', 'js-vl-accordion--open');
+    });
+
+    it('should name the toggle after the title and describe it with the subtitle', () => {
+        cy.mount(html`
+            <vl-steps>
+                <vl-step toggleable>
+                    <span slot="icon">1</span>
+                    <span slot="title">Toggleable stap</span>
+                    <span slot="subtitle">Ondertitel</span>
+                    <span slot="content">Inhoud</span>
+                </vl-step>
+            </vl-steps>
+        `);
+
+        cy.get('vl-step')
+            .shadow()
+            .find('button.vl-step__toggle')
+            .should('have.attr', 'aria-labelledby', 'vl-step-title')
+            .and('have.attr', 'aria-describedby', 'vl-step-subtitle');
+        cy.get('vl-step').then(($step) => {
+            const shadowRoot = $step[0].shadowRoot!;
+            const title = shadowRoot.getElementById('vl-step-title');
+            const subtitle = shadowRoot.getElementById('vl-step-subtitle');
+            expect(Boolean(title?.closest('.vl-step__title')), 'de naam komt uit de kop').to.equal(true);
+            expect(subtitle).to.have.class('vl-step__subtitle');
+            const titleSlot = title!.querySelector('slot') as HTMLSlotElement;
+            expect(titleSlot.assignedNodes()[0].textContent).to.equal('Toggleable stap');
+        });
+    });
+
+    it('should describe the toggle with a subtitle that is added after the first render', () => {
+        mountToggleableStep();
+
+        cy.get('vl-step').then(($step) => {
+            const subtitle = document.createElement('span');
+            subtitle.slot = 'subtitle';
+            subtitle.textContent = 'Later toegevoegd';
+            $step[0].append(subtitle);
+        });
+
+        header().should('have.attr', 'aria-describedby', 'vl-step-subtitle');
+        cy.get('vl-step').then(($step) => {
+            const subtitleSlot = $step[0].shadowRoot!.querySelector('#vl-step-subtitle slot') as HTMLSlotElement;
+            expect(subtitleSlot.assignedNodes()[0].textContent).to.equal('Later toegevoegd');
+        });
     });
 
     it('should pass the open state to the contentRenderer', () => {
