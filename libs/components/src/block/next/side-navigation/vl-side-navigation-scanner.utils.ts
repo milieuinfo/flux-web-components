@@ -51,27 +51,34 @@ export const findHeadings = (
         level: number;
     }[];
 
-    const seenIds = new Map<string, HeadingItem>();
+    const candidates: HeadingItem[] = [];
 
     headingLevels.forEach(({ element, level }) => {
-        const text = getHeadingText(element);
         const id = element.getAttribute('id')?.trim() ?? '';
 
         if (!id) {
             return;
         }
-        if (!seenIds.has(id)) {
-            seenIds.set(id, {
-                element,
-                level,
-                text,
-                id,
-            });
+        candidates.push({
+            element,
+            level,
+            text: getHeadingText(element),
+            id,
+        });
+    });
+
+    // Eerst sorteren, dan ontdubbelen: findElementsThroughShadowRoot geeft matches uit de light DOM eerst terug. Bij
+    // een dubbele id wint zo het element dat als eerste in de documentvolgorde staat.
+    sortHeadingItemsByDocumentOrder(candidates);
+
+    const seenIds = new Map<string, HeadingItem>();
+    candidates.forEach((candidate) => {
+        if (!seenIds.has(candidate.id)) {
+            seenIds.set(candidate.id, candidate);
         }
     });
 
     const headingItems = Array.from(seenIds.values());
-    sortHeadingItemsByDocumentOrder(headingItems);
 
     return {
         elements: headingItems.map(({ element }) => element),
