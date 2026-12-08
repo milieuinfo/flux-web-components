@@ -59,20 +59,38 @@ export const vlAutocompleteFluxStyles: CSSResult = css`
     .flux-autocomplete__clear {
         position: absolute;
         top: 0px;
-        right: 0px;
-        width: 25px;
+        right: 0.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 3rem;
         height: 3.5rem;
         z-index: 2;
 
-        .flux-autocomplete__clear-icon::before {
-            display: block;
-            position: absolute;
-            width: 20px;
-            height: 20px;
-            margin-top: 4px;
+        .flux-autocomplete__clear-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.4rem;
+            height: 2.4rem;
+            padding: 0;
+            border: 0;
+            background: none;
+            color: inherit;
             cursor: pointer;
-            line-height: 1.5;
             font-size: 1.8rem;
+            line-height: 1;
+
+            &:focus {
+                ${vlFocusOutlineMixin()};
+                outline-offset: 0;
+            }
+
+            &::before {
+                margin: 0;
+                font-size: 1.8rem;
+                line-height: 1;
+            }
         }
     }
 `;

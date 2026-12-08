@@ -6,7 +6,12 @@ import { html, PropertyValues } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import 'reflect-metadata';
-import { DEFAULT_CAPTION_FORMAT, DEFAULT_MAX_MATCHES, DEFAULT_MIN_CHARS } from './vl-autocomplete.defaults';
+import {
+    DEFAULT_CAPTION_FORMAT,
+    DEFAULT_MAX_MATCHES,
+    DEFAULT_MIN_CHARS,
+    STATUS_ANNOUNCEMENT_DELAY,
+} from './vl-autocomplete.defaults';
 import { AutocompleteItemTemplateFn, CAPTION_FORMAT } from './vl-autocomplete.model';
 import { vlAutocompleteFluxStyles } from './vl-autocomplete.flux-css';
 import { vlIconStyles } from '../../atom/icon-style/vl-icon-style.css';
@@ -67,6 +72,7 @@ export class VlAutocomplete extends BaseLitElement {
             clearTooltip: { type: String, attribute: 'clear-tooltip', reflect: true },
             disableLoading: { type: Boolean, attribute: 'disable-loading', reflect: true },
             itemTemplate: { attribute: false },
+            _announcedStatus: { state: true },
         };
     }
 
@@ -104,6 +110,9 @@ export class VlAutocomplete extends BaseLitElement {
     private _statusSignature = '';
     private _statusBump = false;
     private _escapeClosedList = false;
+    private _announcedStatus = '';
+    private _pendingStatus = '';
+    private _statusTimer?: ReturnType<typeof setTimeout>;
 
     get contentElement(): HTMLInputElement | null {
         if (this._inputEl) {
@@ -154,7 +163,7 @@ export class VlAutocomplete extends BaseLitElement {
         this.captionFormat = DEFAULT_CAPTION_FORMAT;
 
         this.noMatchesText = 'Geen resultaat';
-        this.clearTooltip = 'Wissen';
+        this.clearTooltip = 'Invoer wissen';
     }
 
     firstUpdated() {
@@ -174,6 +183,10 @@ export class VlAutocomplete extends BaseLitElement {
             this.contentElement.addEventListener('keydown', this._eventReferences.onKeyDown);
             this.contentElement.addEventListener('keyup', this._eventReferences.onKeyUp);
         }
+    }
+
+    willUpdate() {
+        this._announceStatus();
     }
 
     updated(changed: PropertyValues) {
@@ -202,6 +215,9 @@ export class VlAutocomplete extends BaseLitElement {
     }
 
     disconnectedCallback() {
+        clearTimeout(this._statusTimer);
+        this._pendingStatus = '';
+
         if (!this.contentElement) {
             return;
         }
@@ -458,7 +474,7 @@ export class VlAutocomplete extends BaseLitElement {
         const id = `flux-autocomplete-item-${index}`;
         return html` <li
             id="${id}"
-            @click=${() => this.autocomplete(item, id)}
+            @click=${() => this.autocomplete(item)}
             class="vl-autocomplete__cta flux-autocomplete-item"
             role="option"
             aria-selected="false"
@@ -470,15 +486,12 @@ export class VlAutocomplete extends BaseLitElement {
         </li>`;
     }
 
-    autocomplete(item: { title: string; value: string }, id?: string) {
+    autocomplete(item: { title: string; value: string }) {
         const { title, value } = item;
         if (value == null) return;
 
         if (this.contentElement) {
             this.contentElement.value = title;
-            if (id) {
-                this.contentElement.setAttribute('aria-activedescendant', id);
-            }
         }
 
         this.close();
@@ -505,6 +518,41 @@ export class VlAutocomplete extends BaseLitElement {
                 ? this.noMatchesText
                 : `${count} ${count === 1 ? 'resultaat' : 'resultaten'} beschikbaar`;
         return this._statusBump ? `${message}\u00A0` : message;
+    }
+
+    // Een screenreader leest elke wijziging van de live region voor, dus wacht de melding tot de gebruiker even
+    // stopt met typen. Het filteren en de zichtbare lijst blijven onvertraagd.
+    _announceStatus() {
+        const message = this._statusMessage();
+        if (message === this._pendingStatus) {
+            return;
+        }
+
+        this._pendingStatus = message;
+        clearTimeout(this._statusTimer);
+
+        if (!message) {
+            this._announcedStatus = '';
+            return;
+        }
+
+        this._statusTimer = setTimeout(() => {
+            const text = this._withHighlightedSuggestion(message.trimEnd());
+            // Dezelfde tekst als de vorige melding leest een screenreader niet voor: een NBSP achteraan maakt het
+            // verschil.
+            this._announcedStatus = text === this._announcedStatus ? `${text}\u00A0` : text;
+        }, STATUS_ANNOUNCEMENT_DELAY);
+    }
+
+    // Enter kiest de gemarkeerde suggestie, ook als de gebruiker nog geen pijltje gebruikte. Een screenreader leest
+    // die automatische markering niet voor, dus noemt de melding ze.
+    _withHighlightedSuggestion(message: string) {
+        if (this.firstValidItemIndex == null || !this._highlightedEl) {
+            return message;
+        }
+
+        const name = (this._highlightedEl as HTMLElement).innerText.replace(/\s+/g, ' ').trim();
+        return name ? `${message}, ${name} geselecteerd` : message;
     }
 
     _captionShows(item: any, field: string) {
@@ -563,6 +611,8 @@ export class VlAutocomplete extends BaseLitElement {
         if (this.contentElement) {
             this.contentElement.value = '';
             this.contentElement.removeAttribute('aria-activedescendant');
+            // De wis-knop verdwijnt zodra het veld leeg is, dus zonder deze focus valt die naar body.
+            this.contentElement.focus();
         }
         this.suggest([]);
         const options = {
@@ -574,12 +624,14 @@ export class VlAutocomplete extends BaseLitElement {
 
     _generateClear() {
         if (this.showClear && (this._hasSearchTerm() || (!this.initialised && this.initialValue))) {
-            return html` <div class="flux-autocomplete__clear" aria-hidden="true">
-                <span
+            return html` <div class="flux-autocomplete__clear">
+                <button
+                    type="button"
                     class="flux-autocomplete__clear-icon vl-icon vl-icon--close"
                     @click="${this._clear}"
+                    aria-label="${this.clearTooltip}"
                     title="${this.clearTooltip}"
-                ></span>
+                ></button>
             </div>`;
         }
         return ``;
@@ -618,7 +670,7 @@ export class VlAutocomplete extends BaseLitElement {
                         />
                     </slot>
                     <div class="flux-autocomplete__status" role="status" aria-live="polite" aria-atomic="true">
-                        ${this._statusMessage()}
+                        ${this._announcedStatus}
                     </div>
                     <div
                         class="vl-autocomplete__loader ${this._hasSearchTerm()

@@ -64,7 +64,7 @@ export const autocompleteArgs = {
     groupBy: '',
     showClear: false,
     disableLoading: false,
-    clearTooltip: 'Wissen',
+    clearTooltip: 'Invoer wissen',
     noMatchesText: 'Geen resultaat',
     items: [],
     itemTemplate: undefined as AutocompleteItemTemplateFn | undefined,
@@ -188,7 +188,8 @@ export const autocompleteArgTypes: ArgTypes<typeof autocompleteArgs> = {
     },
     clearTooltip: {
         name: 'clear-tooltip',
-        description: 'Attribuut wordt gebruikt om de tekst te bepalen die getoond wordt bij hover van het clear-icoon.',
+        description:
+            'Attribuut wordt gebruikt om de tekst te bepalen die getoond wordt bij hover van de wis-knop. Diezelfde tekst is de naam van de knop voor hulptechnologie.',
         type: { name: TYPES.STRING, required: false },
         table: {
             type: { summary: TYPES.STRING },

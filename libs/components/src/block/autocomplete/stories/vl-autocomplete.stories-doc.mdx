@@ -141,6 +141,20 @@ Zodra er suggesties verschijnen, meldt de component via een live region hoeveel 
 ([4.1.3](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html)). Bouw daar zelf geen tweede
 aankondiging bovenop.
 
+Die melding wacht tot de gebruiker even stopt met typen, zodat snel typen geen reeks meldingen oplevert. De
+suggestielijst zelf en het `search`-event volgen elke toetsaanslag onvertraagd.
+
+De eerste suggestie staat meteen gemarkeerd, en Enter kiest ze. Omdat een schermlezer die automatische markering niet
+voorleest, noemt de melding ze: "5 resultaten beschikbaar, Gent Gemeente geselecteerd".
+
+### De wis-knop werkt met het toetsenbord
+
+Met `show-clear` staat er een echte knop in het veld: bereikbaar met Tab, te activeren met Enter en Space, en met
+een eigen focus-ring ([2.1.1](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html),
+[2.4.7](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html)). De tekst uit `clear-tooltip`, standaard
+"Invoer wissen", is zijn naam voor hulptechnologie. Na het wissen gaat de focus terug naar het invoerveld, want de knop
+verdwijnt zodra het veld leeg is.
+
 ### Een groep is geen suggestie
 
 Met `group-by` staat de naam van de groep als kop tussen de suggesties. Die kop is geen keuze: klikken doet niets en
