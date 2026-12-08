@@ -179,7 +179,7 @@ export const StepsTimelineInteractive = story(
             ?simple-timeline=${simpleTimeline}
             ?last-step-no-line=${lastStepNoLine}
         >
-            <vl-step timeline-aria-label="Exploitatietoestanden">
+            <vl-step>
                 <vl-icon slot="icon" icon="calendar"></vl-icon>
                 <span slot="title">Exploitatietoestanden</span>
                 <vl-title slot="content" type="h4" appearance="h6">Toestanden:</vl-title>
@@ -199,7 +199,7 @@ export const StepsTimelineInteractive = story(
 );
 StepsTimelineInteractive.storyName = 'vl-steps - timeline interactief';
 StepsTimelineInteractive.args = {
-    timeline: true,
+    line: true,
 };
 
 export const StepsSimpleTimeline = story(
