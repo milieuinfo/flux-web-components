@@ -48,5 +48,6 @@ describe('cypress-e2e - block components - vl-side-navigation-layout-next - with
         cy.get('vl-step').eq(0).shadow().find('h2#vl-steps-vl-step-1');
         cy.get('vl-step').eq(1).shadow().find('h2#vl-steps-vl-step-2');
         cy.get('vl-step').eq(2).shadow().find('h2#vl-steps-vl-step-3');
+        cy.get('vl-side-navigation-next').shadow().find('nav a[href="#vl-steps-vl-step-2"]');
     });
 });

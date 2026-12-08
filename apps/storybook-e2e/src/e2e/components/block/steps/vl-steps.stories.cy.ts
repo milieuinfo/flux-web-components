@@ -10,8 +10,6 @@ const stepsToggleableUrl =
     'http://localhost:8080/iframe.html?id=components-block-steps-steps--steps-toggleable&viewMode=story';
 const stepsAllStatesUrl =
     'http://localhost:8080/iframe.html?id=components-block-steps-steps--steps-all-states&viewMode=story';
-const stepsSideNavigationUrl =
-    'http://localhost:8080/iframe.html?id=components-block-steps-steps--steps-side-navigation&viewMode=story';
 
 describe('cypress-e2e - block components - vl-steps - default story', () => {
     it('should render', () => {
@@ -61,16 +59,5 @@ describe('cypress-e2e - block components - vl-steps - all states story', () => {
         cy.visitWithA11y(stepsAllStatesUrl);
         cy.get('vl-steps').shadow();
         cy.get('vl-step').should('have.length', 6);
-    });
-});
-
-describe('cypress-e2e - block components - vl-steps - side navigation story', () => {
-    it('should render', () => {
-        cy.visitWithA11y(stepsSideNavigationUrl);
-        cy.get('vl-steps').shadow();
-
-        cy.get('vl-side-navigation-next')
-            .shadow()
-            .find('nav a[href="#vl-steps-vl-step-2"]');
     });
 });
