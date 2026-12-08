@@ -5,6 +5,7 @@ import { VlButtonComponent } from '../../../atom/button';
 import { VlIconComponent } from '../../../atom/icon';
 import { VlLinkComponent } from '../../../atom/link';
 import { VlTitleComponent } from '../../../atom/title';
+import { VlStepsComponent } from '../../steps';
 import { VlSideNavigationComponent } from './vl-side-navigation.component';
 import { VlSideNavigationSectionComponent } from './vl-side-navigation-section.component';
 import { toggleCustomTocChildren } from './vl-side-navigation-custom-toc.utils';
@@ -16,6 +17,7 @@ registerWebComponents([
     VlLinkComponent,
     VlButtonComponent,
     VlIconComponent,
+    VlStepsComponent,
 ]);
 
 // Bij component-testen wordt de iframe waarin de component rendert één keer geladen per spec-bestand en daarna
@@ -2653,5 +2655,94 @@ describe('cypress-component - block components - vl-side-navigation-next - stick
         clickTocLink('generated', '#content-2-heading');
 
         headingTopShouldBe('#content-2-heading', HEADER_HEIGHT + FUNCTIONAL_HEADER_HEIGHT);
+    });
+});
+
+describe('cypress-component - block components - vl-side-navigation-next - vl-step met heading-id', () => {
+    const CONTAINER_ID = 'steps-content-container';
+
+    const stepsContent = (toggleable: boolean) => html`
+        <vl-steps>
+            <vl-step heading-id="stap-1" ?toggleable=${toggleable}>
+                <span slot="icon">1</span>
+                <span slot="title">Stap 1: aanvraag</span>
+                <span slot="content">Inhoud van stap 1.</span>
+            </vl-step>
+            <vl-step heading-id="stap-2" ?toggleable=${toggleable}>
+                <span slot="icon">2</span>
+                <span slot="title">Stap 2: beslissing</span>
+                <span slot="content">Inhoud van stap 2.</span>
+            </vl-step>
+        </vl-steps>
+    `;
+
+    const mountWithContent = (content: unknown) =>
+        cy.mount(html`
+            <div class="vl-grid">
+                <vl-side-navigation-next class="${NAVIGATION_COLUMN_CLASSES}" heading-root-selector="#${CONTAINER_ID}">
+                </vl-side-navigation-next>
+                <div class="${CONTENT_COLUMN_CLASSES}">
+                    <div id="${CONTAINER_ID}" style="margin-top: 100px">${content}</div>
+                    <div style="height: 1500px"></div>
+                </div>
+            </div>
+        `);
+
+    const tocLink = (id: string) => cy.get('vl-side-navigation-next').shadow().find(`nav a[href="#${id}"]`);
+
+    const stepHeadingTopShouldBeNearTheTop = (headingId: string) =>
+        cy.get(`vl-step[heading-id="${headingId}"]`).should(($step) => {
+            const heading = $step[0].shadowRoot?.getElementById(headingId);
+            expect(heading?.getBoundingClientRect().top, `top van #${headingId} in de shadow DOM`).to.be.lessThan(100);
+        });
+
+    beforeEach(() => {
+        cy.viewport(1440, 900);
+    });
+
+    [false, true].forEach((toggleable) => {
+        const variant = toggleable ? 'toggleable' : 'not toggleable';
+
+        it(`should list a step with only text in the title slot in the table of contents (${variant})`, () => {
+            mountWithContent(stepsContent(toggleable));
+
+            tocLink('stap-1').should('contain.text', 'Stap 1: aanvraag');
+            tocLink('stap-2').should('contain.text', 'Stap 2: beslissing');
+
+            cy.injectAxe();
+            cy.checkA11y('vl-side-navigation-next');
+        });
+
+        it(`should scroll to the step when clicking its table of contents link (${variant})`, () => {
+            mountWithContent(stepsContent(toggleable));
+
+            tocLink('stap-2').click();
+
+            stepHeadingTopShouldBeNearTheTop('stap-2');
+        });
+    });
+
+    it('should keep the step heading when a heading with the same id follows it in the document', () => {
+        mountWithContent(html`
+            ${stepsContent(false)}
+            <div style="height: 1000px"></div>
+            <h3 id="stap-1">Kop met dezelfde id, verder in het document</h3>
+        `);
+
+        tocLink('stap-1').should('have.length', 1).and('contain.text', 'Stap 1: aanvraag');
+
+        tocLink('stap-1').click();
+
+        stepHeadingTopShouldBeNearTheTop('stap-1');
+    });
+
+    it('should keep the heading that precedes the step when it has the same id', () => {
+        mountWithContent(html`
+            <h3 id="stap-1">Kop met dezelfde id, eerder in het document</h3>
+            <div style="height: 1000px"></div>
+            ${stepsContent(false)}
+        `);
+
+        tocLink('stap-1').should('have.length', 1).and('contain.text', 'Kop met dezelfde id, eerder in het document');
     });
 });

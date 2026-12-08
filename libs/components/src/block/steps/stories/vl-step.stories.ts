@@ -25,6 +25,7 @@ const Template = story(
         defaultOpen,
         type,
         headingLevel,
+        headingId,
         iconAriaLabel,
         timelineAriaLabel,
         line,
@@ -49,6 +50,7 @@ const Template = story(
                 ?default-open=${defaultOpen}
                 type=${type}
                 heading-level=${headingLevel}
+                heading-id=${headingId}
                 icon-aria-label=${iconAriaLabel}
                 timeline-aria-label=${timelineAriaLabel}
                 ?line=${line}
