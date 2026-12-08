@@ -8,6 +8,7 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import 'reflect-metadata';
 import {
     DEFAULT_CAPTION_FORMAT,
+    DEFAULT_CLEAR_TOOLTIP,
     DEFAULT_MAX_MATCHES,
     DEFAULT_MIN_CHARS,
     STATUS_ANNOUNCEMENT_DELAY,
@@ -163,7 +164,7 @@ export class VlAutocomplete extends BaseLitElement {
         this.captionFormat = DEFAULT_CAPTION_FORMAT;
 
         this.noMatchesText = 'Geen resultaat';
-        this.clearTooltip = 'Invoer wissen';
+        this.clearTooltip = DEFAULT_CLEAR_TOOLTIP;
     }
 
     firstUpdated() {
@@ -176,13 +177,28 @@ export class VlAutocomplete extends BaseLitElement {
         this._eventReferences.onKeyDown = this._onKeyDown.bind(this);
         this._eventReferences.onKeyUp = this._onKeyUp.bind(this);
 
-        if (this.contentElement) {
-            this.contentElement.addEventListener('focus', this._eventReferences.onFocus);
-            this.contentElement.addEventListener('blur', this._eventReferences.onBlur);
+        this._addInputListeners();
+    }
 
-            this.contentElement.addEventListener('keydown', this._eventReferences.onKeyDown);
-            this.contentElement.addEventListener('keyup', this._eventReferences.onKeyUp);
+    connectedCallback() {
+        super.connectedCallback();
+
+        // Opnieuw gekoppeld na een verplaatsing in de DOM: disconnectedCallback koppelde de listeners los.
+        if (this.hasUpdated) {
+            this._addInputListeners();
+            this.requestUpdate();
         }
+    }
+
+    _addInputListeners() {
+        if (!this.contentElement) {
+            return;
+        }
+
+        this.contentElement.addEventListener('focus', this._eventReferences.onFocus);
+        this.contentElement.addEventListener('blur', this._eventReferences.onBlur);
+        this.contentElement.addEventListener('keydown', this._eventReferences.onKeyDown);
+        this.contentElement.addEventListener('keyup', this._eventReferences.onKeyUp);
     }
 
     willUpdate() {
@@ -215,6 +231,7 @@ export class VlAutocomplete extends BaseLitElement {
     }
 
     disconnectedCallback() {
+        super.disconnectedCallback();
         clearTimeout(this._statusTimer);
         this._pendingStatus = '';
 
@@ -629,7 +646,7 @@ export class VlAutocomplete extends BaseLitElement {
                     type="button"
                     class="flux-autocomplete__clear-icon vl-icon vl-icon--close"
                     @click="${this._clear}"
-                    aria-label="${this.clearTooltip}"
+                    aria-label="${this.clearTooltip || DEFAULT_CLEAR_TOOLTIP}"
                     title="${this.clearTooltip}"
                 ></button>
             </div>`;
