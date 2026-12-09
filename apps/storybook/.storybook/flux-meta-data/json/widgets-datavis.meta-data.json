@@ -77,6 +77,19 @@
             "jiraMeta": "geen"
         }
     },
+    "widgets-datavis-panel-key-figures": {
+        "name": "key-figures",
+        "docs": "widgets-datavis-panel-key-figures--documentatie",
+        "condition": {
+            "base": "LitElement",
+            "generation": "v3-next",
+            "css": "Flux",
+            "tests": ["Jest", "Component", "Storybook"],
+            "documentation": "uitgebreid",
+            "wcag": "reviewed",
+            "jiraMeta": "geen"
+        }
+    },
     "widgets-datavis-panel-reading-guide": {
         "name": "reading-guide",
         "docs": "widgets-datavis-panel-reading-guide--documentatie",

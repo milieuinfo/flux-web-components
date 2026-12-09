@@ -2,6 +2,10 @@ import { chartLineArgTypes } from '../../../libs/widgets/src/datavis/chart/chart
 import { chartReferenceArgTypes } from '../../../libs/widgets/src/datavis/chart/chart-reference/stories/vl-chart-reference.stories-arg';
 import { aboutArgTypes } from '../../../libs/widgets/src/datavis/panel/about/stories/vl-datavis-about.stories-arg';
 import { downloadButtonArgTypes } from '../../../libs/widgets/src/datavis/panel/download-button/stories/vl-datavis-download-button.stories-arg';
+import {
+    keyFigureArgTypes,
+    keyFiguresArgTypes,
+} from '../../../libs/widgets/src/datavis/panel/key-figures/stories/vl-datavis-key-figures.stories-arg';
 import { panelArgTypes } from '../../../libs/widgets/src/datavis/panel/panel/stories/vl-datavis-panel.stories-arg';
 import { fullscreenButtonArgTypes } from '../../../libs/widgets/src/datavis/panel/fullscreen-button/stories/vl-datavis-fullscreen-button.stories-arg';
 import { timeRangeArgTypes } from '../../../libs/widgets/src/datavis/panel/time-range/stories/vl-datavis-time-range.stories-arg';
@@ -22,6 +26,18 @@ export const buildWTConfigWidgetsDatavis: WTConfigArray = [
         timeRangeArgTypes,
         '../../libs/widgets/src/datavis/panel/time-range/stories/vl-datavis-time-range.stories-doc.mdx',
         '/docs/widgets-datavis-panel-time-range--documentatie',
+    ),
+    buildWTConfig(
+        'vl-datavis-key-figures',
+        keyFiguresArgTypes,
+        '../../libs/widgets/src/datavis/panel/key-figures/stories/vl-datavis-key-figures.stories-doc.mdx',
+        '/docs/widgets-datavis-panel-key-figures--documentatie',
+    ),
+    buildWTConfig(
+        'vl-datavis-key-figure',
+        keyFigureArgTypes,
+        '../../libs/widgets/src/datavis/panel/key-figures/stories/vl-datavis-key-figures.stories-doc.mdx',
+        '/docs/widgets-datavis-panel-key-figures--documentatie',
     ),
     buildWTConfig(
         'vl-datavis-panel',

@@ -17,9 +17,13 @@ export { TIME_RANGE_REQUEST_EVENT, type VlTimeRangeRequestEventDetail } from './
 export {
     VlDatavisAboutComponent,
     VlDatavisDownloadButtonComponent,
+    VlDatavisKeyFigureComponent,
+    VlDatavisKeyFiguresComponent,
     VlDatavisPanelComponent,
     VlDatavisFullscreenButtonComponent,
     VlDatavisTimeRangeComponent,
     VlDatavisReadingGuideComponent,
     type DownloadFormat,
+    type KeyFiguresAppearance,
+    type KeyFigureType,
 } from './panel';

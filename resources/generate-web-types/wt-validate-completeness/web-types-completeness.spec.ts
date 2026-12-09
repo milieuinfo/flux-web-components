@@ -77,8 +77,8 @@ describe('jest - generate-web-types - web-types-completeness', () => {
         expect(structuresWTWithoutWC).toStrictEqual([]);
     });
     it('widgets-datavis - valideer de volledigheid van de web-types', () => {
-        expect(widgetsDatavisWCNameCount).toEqual(9);
-        expect(widgetsDatavisWTNameCount).toEqual(9);
+        expect(widgetsDatavisWCNameCount).toEqual(11);
+        expect(widgetsDatavisWTNameCount).toEqual(11);
         expect(widgetsDatavisWCWithoutWT).toStrictEqual([]);
         expect(widgetsDatavisWTWithoutWC).toStrictEqual([]);
     });
