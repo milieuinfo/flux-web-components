@@ -1,0 +1,83 @@
+import { Canvas } from '@storybook/addon-docs/blocks';
+import * as GrafiekenMakenStories from './grafieken-maken.stories';
+
+# Data visualisation
+
+Bouwstenen om meetdata als grafiek te tonen, op een consistente en toegankelijke manier en op basis van de
+Flux-componenten. Je nest drie lagen: **datavis → panel → chart**.
+
+## Voorbeeld
+
+```js
+import {
+    VlChartLineComponent,
+    VlChartReferenceComponent,
+    VlDatavisPanelComponent,
+    VlDatavisTimeRangeComponent,
+    VlDatavisReadingGuideComponent,
+    VlDatavisComponent,
+} from '@domg-wc/widgets/datavis';
+```
+
+```html
+<vl-datavis src="https://example.org/FROST-Server/v1.1/Things(1)" period="24h">
+    <vl-datavis-panel>
+        <vl-title type="h3" slot="title">Magnetische veldsterkte</vl-title>
+        <vl-text slot="subtitle" annotation>Temse, sensor ELF_L_0004, 380 kV</vl-text>
+        <vl-datavis-time-range></vl-datavis-time-range>
+        <vl-chart-line>
+            <vl-chart-reference value="0.4" label="Vlaamse streefwaarde"></vl-chart-reference>
+        </vl-chart-line>
+        <vl-datavis-reading-guide>
+            <vl-paragraph>Elke lijn is een meetpunt. Boven de streefwaarde is het veld sterker.</vl-paragraph>
+        </vl-datavis-reading-guide>
+    </vl-datavis-panel>
+</vl-datavis>
+```
+
+<Canvas of={GrafiekenMakenStories.GrafiekenMakenDefault} />
+
+## Bouwstenen
+
+<table>
+    <caption>De drie lagen van een grafiek</caption>
+    <thead>
+        <tr>
+            <th scope="col">Laag</th>
+            <th scope="col">Componenten</th>
+            <th scope="col">Rol</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Datavis</td>
+            <td>
+                <code>vl-datavis</code>
+            </td>
+            <td>Haalt de data op voor één periode.</td>
+        </tr>
+        <tr>
+            <td>Panel</td>
+            <td>
+                <code>vl-datavis-panel</code>, <code>vl-datavis-time-range</code> en de andere <code>vl-datavis-*</code>{' '}
+                onderdelen
+            </td>
+            <td>Kop, periode, controls, tabel en uitleg.</td>
+        </tr>
+        <tr>
+            <td>Chart</td>
+            <td>
+                <code>vl-chart-line</code>, <code>vl-chart-reference</code>
+            </td>
+            <td>Tekent de data.</td>
+        </tr>
+    </tbody>
+</table>
+
+## Afspraken
+
+- **Jij schrijft de tekst**, met Flux-componenten: de titel (`vl-title`), de ondertitel (`vl-text annotation`) en de uitleg.
+  Het panel zet ze op hun plaats.
+- **De tabel is verplicht.** Ze is het tekstalternatief van de grafiek.
+- **De opbouw ligt vast**: kop met controls, filters, grafiek, tabel en uitleg.
+- **De waarde-as bevat altijd 0.**

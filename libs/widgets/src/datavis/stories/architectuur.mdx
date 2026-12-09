@@ -1,0 +1,157 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Widgets - Datavis/Architectuur" />
+
+# Architectuur van data-visualisation
+
+`@domg-wc/widgets/datavis` bouwt een grafiek op met webcomponenten, volgens het patroon **bron → panel → visual**.
+De grafieken tekenen we met [Plotly](https://plotly.com/javascript/): hover, assen en export zijn ingebouwd. Wat
+Plotly niet goed doet (tooltip, labels, kleuren), doen we zelf.
+
+Deze pagina is voor wie aan de bibliotheek werkt. Hoe je ze gebruikt, lees je onder
+_Widgets - Datavis/Grafieken maken_.
+
+```html
+<vl-datavis src="/api/elf/sensors/ELF_L_0004" period="24h">
+    <vl-datavis-panel>
+        <vl-title type="h3" slot="title">Magnetische veldsterkte</vl-title>
+        <vl-text slot="subtitle" annotation>Temse, laatste 24 uur</vl-text>
+        <vl-datavis-time-range></vl-datavis-time-range>
+        <vl-chart-line>
+            <vl-chart-reference value="0.4" label="Vlaamse streefwaarde"></vl-chart-reference>
+        </vl-chart-line>
+        <vl-datavis-reading-guide><vl-paragraph>Elke lijn is een meetpunt.</vl-paragraph></vl-datavis-reading-guide>
+    </vl-datavis-panel>
+</vl-datavis>
+```
+
+## Bouwstenen
+
+| Laag         | Element                                                                                                         | Wat het doet                                                                            |
+| ------------ | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| **Bron**     | `vl-datavis`                                                                                                    | Haalt de data op voor een periode en deelt ze met alle visuals erin. Tekent zelf niets. |
+| **Panel**    | `vl-datavis-panel`                                                                                              | Houdt één visual samen met kop, controls, tabel en uitleg. Altijd dezelfde opbouw.      |
+| **Visual**   | `vl-chart-line`, `vl-chart-reference`                                                                           | Tekent de data, met eenheid en bron eronder.                                            |
+| **Controls** | `vl-datavis-time-range`, `vl-datavis-control-bar`, `vl-datavis-download-button`, `vl-datavis-fullscreen-button` | Waarmee de lezer de periode kiest, of de weergave verandert of bewaart.                 |
+| **Uitleg**   | `vl-datavis-reading-guide`, `vl-datavis-about`                                                                  | Uitklapbare tekst onder de visual.                                                      |
+
+Het panel toont altijd een tabel met de cijfers (`vl-table`), en standaard een rij controls (PNG, schermvullend) en
+"Over deze data". Zet je zelf een onderdeel in het panel, dan vervangt het alleen dát standaardonderdeel.
+
+## Mappen
+
+| Map            | Wat                                                                                                  |
+| -------------- | ---------------------------------------------------------------------------------------------------- |
+| `vl-datavis.*` | De root, bovenaan de map: haalt de data op en houdt de periode bij. Deelt ze via `sourceContext`.    |
+| `source/`      | Hoe de root een bron leest: SensorThings en de metadatacatalogus. Geen component.                    |
+| `panel/`       | `vl-datavis-panel` (met `panelContext`) en zijn onderdelen, elk in een map. Gedeeld: `panel/utils/`. |
+| `chart/`       | `chart-base/` met `VlChart`, Plotly-layout, kleuren en PNG-export; de grafiektypes elk in een map.   |
+| `layouts/`     | Rekent uit hoe de data getekend wordt: assen, traces, labels, hover, opmaak van getallen en tijd.    |
+| `models/`      | Enkel types: het datacontract (`ChartModel`), de toestand (`DataState`) en de periode.               |
+| `utils/`       | Wat meer dan één domein gebruikt: toestand, validatie, reeksen, bronnen, periodes, `consumeContext`. |
+| `stories/`     | Deze pagina, _Grafieken maken_, de stories van de root, gedeelde story-hulp en `data/sample-data/`.  |
+
+Elk component heeft een eigen map met zijn code, Cypress-test (`*.cy.ts`), `stories/` en `index.ts`, zoals in
+`libs/components`. Een bestand staat in de laagste map die al zijn gebruikers bevat: naast zijn component als enkel
+dat component het gebruikt, anders in `utils/` van het domein of van de root. Een context staat naast het component
+dat hem geeft (`vl-datavis.context.ts`, `vl-datavis-panel.context.ts`); een event in het component dat het verstuurt
+(`CHART_CHANGE_EVENT` in `vl-chart.component.ts`), zoals in `libs/structures`. `source/` is een bewuste uitzondering: de
+map groepeert hoe data gelezen wordt, ook al gebruikt `chart` de metadatacatalogus.
+
+De imports gaan één richting uit: `panel` en `chart` → de root-bestanden (`vl-datavis.context.ts`), `layouts`, `models`
+en `utils`. Verder leest de root uit `source` en luistert naar het event van `panel/time-range`; het panel luistert naar
+het event van `chart`; `chart` leest uit `source` voor de metadatacatalogus.
+
+## Zo tekent een grafiek
+
+`VlChart` (abstract) doet alles wat voor elk grafiektype gelijk is. `#draw()` volgt altijd dezelfde volgorde
+(Template Method):
+
+1. Het thema lezen: kleuren en font uit de Flux-tokens (`readChartTheme`).
+2. `beforeLayout`: het type beslist wat de layout nodig heeft.
+3. `buildTraces`: wat het type tekent.
+4. De referentielijnen plaatsen en de waarde-as bepalen.
+5. De layout bouwen (`buildPlotLayout`) met `buildMargin` en `buildChartLayout`.
+6. `Plotly.react` tekent; daarna koppelt `ChartInteractionController` de hover.
+7. `buildRelayout`: wat het type pas kan schikken als Plotly de assen geplaatst heeft (`Plotly.relayout`).
+
+Een grafiektype vult deze hooks in:
+
+| Hook                                  | Standaard              | `VlChartLineComponent`                |
+| ------------------------------------- | ---------------------- | ------------------------------------- |
+| `buildTraces(model, theme)`           | verplicht              | één lijn per reeks                    |
+| `beforeLayout(model, theme)`          | niets                  | kiest directe labels of een legende   |
+| `buildMargin(model, theme)`           | `chartDefaults.margin` | rechts ruimte voor de directe labels  |
+| `buildChartLayout(model, theme)`      | `{}`                   | de directe labels als annotaties      |
+| `renderLegend()`                      | niets                  | de legende, als de labels niet passen |
+| `buildRelayout(model, theme, pixels)` | `{}`                   | labels die elkaar raken uit elkaar    |
+
+Alleen `beforeLayout` verandert state. De `build…`-hooks lezen die beslissing en veranderen zelf niets.
+
+Twee controllers helpen `VlChart`:
+
+- `ChartInteractionController`: waarden lezen met muis, toetsenbord of tik. Beslist wat in de tooltip staat en wat
+  de schermlezer voorleest; `VlChart` tekent de tooltip.
+- `ReferenceTagsController`: houdt de `vl-chart-reference`-tags in de grafiek bij en tekent opnieuw als ze veranderen.
+
+## Hoe data stroomt
+
+- Een visual krijgt een model via `.model`, of leest de dichtstbijzijnde `vl-datavis` (`sourceContext`). Met `.model`
+  wint dat.
+- De visual bepaalt de toestand met `classifyDataState`: `loading`, `data`, `partial` (met onderbrekingen), `empty`
+  of `error`.
+- Elke nieuwe toestand meldt de visual met het event `vl-chart-change`.
+- `vl-datavis-panel` vangt dat event op en deelt de toestand via `panelContext`. Tabel, controls en uitleg lezen die
+  context; ze kennen elkaar en de visual niet. Van de visual kent het panel enkel `buildPng()` (`PanelVisual`).
+- `vl-datavis-time-range` vraagt een andere periode met `vl-datavis-time-range-request`. De bron haalt dan nieuwe data op; een nieuwe
+  vraag breekt de vorige af.
+- Elke consumer leest zijn context met `consumeContext`. Wordt de bron of het panel pas na hem geregistreerd, dan
+  vraagt hij opnieuw zodra die er is.
+
+## Afspraken
+
+**Data**
+
+- Bij een onderbreking (`NaN`) stopt de lijn. We tekenen er nooit overheen.
+- Meer dan zes reeksen (`MAX_SERIES`) is een fout: de grafiek toont de fouttoestand.
+- Een periode is een reeks volle kalenderdagen in lokale tijd, nooit voorbij vandaag.
+- Datums en tijden staan overal in één nl-BE-stijl ("1 dec 2025, 14:35"), in de tijdzone van de lezer. De tooltip en
+  de tabel noemen die tijdzone; de CSV schrijft ISO 8601 met het verschil met UTC (`2025-12-01T14:35:00+01:00`).
+- Titel, eigenaar, licentie en open data van een bron komen uit het ISO 19139-record in de metadatacatalogus. Het
+  JSON-LD-formaat van de catalogus volstaat niet: het mist de INSPIRE-code voor publieke toegang.
+
+**Uitzicht**
+
+- De waarde-as bevat altijd 0 en rondt af naar een ronde stap (1, 2 of 5), met hoogstens zes stappen.
+- Reekskleuren komen uit het omgevingspalet v6.1 (`vl-chart.palette.tokens.json`), in een vaste volgorde. Nooit
+  statuskleuren.
+- Neutrale kleuren en font komen uit Flux-tokens (`vl-chart.flux-css.ts`). Plotly kent geen `var()`, daarom lezen
+  we de berekende waarden.
+- Directe labels in plaats van een legende. Passen ze niet, dan komt er een legende boven de grafiek.
+- De eenheid staat boven de grafiek. De bron staat eronder, met het open-datakenmerk als dat van toepassing is.
+- Getallen in het Nederlands (`1.250,5`), voluit (geen `125k`).
+- Een referentielijn buiten de waarde-as wordt een notitie boven de grafiek. Met `extend-axis` rekt de as uit.
+
+**Toegankelijkheid**
+
+- De tabel is verplicht (WCAG 1.1.1). Het panel rendert ze altijd zelf, met `vl-table`.
+- De tooltip is HTML, niet van Plotly: we lijnen hem zelf uit en hij werkt ook met het toetsenbord.
+- De auteur zet de kop zelf in het slot `title`, met een `vl-title` op het niveau dat in de pagina past. Het slot staat
+  in de `<figcaption>`, dus de kop geeft het panel zijn naam. De ondertitel mag het panel uit de bron halen (het
+  meetpunt en de periode): een tekst heeft geen niveau nodig.
+
+**Code**
+
+- `models/` bevat enkel types. Rekenwerk in `layouts/` en `utils/` heeft geen DOM nodig en krijgt een Jest-spec.
+- Ontbrekende Plotly-types vullen we aan in `plotly-augment.d.ts`, niet met `as any`.
+- Plotly zet zijn CSS in `document.head`. Wat de grafiek daarvan nodig heeft, staat in `vl-chart.flux-css.ts`.
+- Een onderdeel van het panel zet zichzelf in zijn zone (`joinPanelZone`). De auteur hoeft geen `slot` te schrijven.
+
+## Een nieuw grafiektype toevoegen
+
+1. Maak `chart/chart-{type}/vl-chart-{type}.component.ts` en laat de klasse `VlChart` uit `chart/chart-base/`
+   uitbreiden.
+2. Vul `buildTraces` in. Vul de andere hooks alleen in als het type ze nodig heeft.
+3. Zet rekenwerk in `layouts/`, met een Jest-spec.
+4. Voeg een Cypress-test, `stories/`, een `index.ts` en metadata toe, zoals bij `chart-line/`.
+5. Exporteer het type in `chart/index.ts` en `index.ts`.
