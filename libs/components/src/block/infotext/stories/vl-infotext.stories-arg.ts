@@ -35,7 +35,7 @@ export const infotextArgTypes: ArgTypes<InfotextArgs> = {
     linkLabel: {
         name: 'link-label',
         description:
-            'Aria-label voor de link. Aanbevolen voor toegankelijkheid. Let op: `aria-label` vervangt de volledige linktekst, bv. "Bezoekers per dag - opent in nieuw venster" bij external links.',
+            'Aria-label voor de link. Gebruik dit enkel als de zichtbare waarde en tekst niet volstaan.<br/>Het label vervangt de volledige voorgelezen linktekst: neem de zichtbare waarde én tekst op, bij voorkeur vooraan, bv. "3200 Bezoekers per dag in Vlaanderen".<br/>Bij een external link valt de automatische melding "(opent in een nieuw venster)" dan weg: neem die zelf op in het label.',
         table: {
             type: { summary: TYPES.STRING },
             category: CATEGORIES.ATTRIBUTES,
@@ -44,7 +44,8 @@ export const infotextArgTypes: ArgTypes<InfotextArgs> = {
     },
     external: {
         name: 'external',
-        description: 'Opent de link in een nieuw tabblad.<br/>Te gebruiken in combinatie met het href attribuut.',
+        description:
+            'Opent de link in een nieuw tabblad.<br/>Te gebruiken in combinatie met het href attribuut.<br/>Schermlezers horen automatisch "(opent in een nieuw venster)" na de linktekst, tenzij het link-label attribuut gezet is.',
         table: {
             type: { summary: TYPES.BOOLEAN },
             category: CATEGORIES.ATTRIBUTES,
