@@ -1,0 +1,43 @@
+import { ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as VlControlBarStories from './vl-datavis-control-bar.stories';
+
+# Control bar
+
+<FluxComponentMetaData id="widgets-datavis-panel-control-bar" />
+
+## Doel
+
+`vl-datavis-control-bar` vervangt de standaardknoppen naast de kop van een [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie): bewaren als PNG en schermvullend. Gebruik
+het enkel voor andere knoppen of een andere volgorde.
+
+## Voorbeeld
+
+Zet de rij in een [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie).
+
+```js
+import {
+    VlDatavisControlBarComponent,
+    VlDatavisDownloadButtonComponent,
+    VlDatavisFullscreenButtonComponent,
+} from '@domg-wc/widgets/datavis';
+```
+
+```html
+<vl-datavis-control-bar>
+    <vl-datavis-fullscreen-button></vl-datavis-fullscreen-button>
+    <vl-datavis-download-button format="png"></vl-datavis-download-button>
+    <vl-datavis-download-button format="csv"></vl-datavis-download-button>
+</vl-datavis-control-bar>
+```
+
+<Canvas of={VlControlBarStories.DatavisControlBarDefault} />
+
+## Configuratie
+
+<ArgTypes of={VlControlBarStories.DatavisControlBarDefault} />
+
+## Gedrag
+
+- De volgorde in de HTML is de volgorde voor het toetsenbord.
+- Een lege `vl-datavis-control-bar` verbergt de standaardknoppen.
+- Op een smal scherm lopen de knoppen door over meer regels, rechts naast de kop.
