@@ -39,6 +39,31 @@ import { VlInfotextComponent } from '@domg-wc/components/block';
 
 <Canvas of={VlInfotextStories.InfotextLink} />
 
-### Externe link met aria-label
+### Externe link
+
+Een externe link opent in een nieuw tabblad en toont automatisch het external icoon na de tekst.
+
+Voor schermlezers voegt de component automatisch de visueel verborgen tekst "(opent in een nieuw venster)" toe na de
+tekst. Je hoeft dit dus niet zelf te voorzien. Het external icoon zelf is decoratief (`aria-hidden`) en wordt niet
+voorgelezen.
 
 <Canvas of={VlInfotextStories.InfotextExternalLink} />
+
+
+## Toegankelijkheid
+
+Zonder `link-label` is de linktekst de zichtbare waarde en tekst, bv. "3200 Bezoekers per dag". Bij een externe link
+volgt daarop de automatische melding "(opent in een nieuw venster)".
+
+Indien `link-label` gebruikt wordt, is dit de enige linktekst die door schermlezers wordt voorgelezen; de automatische
+melding wordt dan niet toegevoegd. Neem in dat geval zowel de zichtbare waarde en tekst als de vermelding "(opent in een
+nieuw venster)" op in het label.
+
+Gebruik `link-label` enkel als de zichtbare waarde en tekst niet volstaan. Het label moet de zichtbare waarde en tekst
+bevatten, bij voorkeur vooraan (WCAG 2.5.3 Label in Name). Gebruikers van spraakbesturing activeren een link met de
+tekst die ze zien; ontbreekt die tekst in het label, dan vinden ze de link niet.
+
+- Goed: `link-label="3200 Bezoekers per dag in Vlaanderen"` bij de zichtbare waarde "3200" en tekst "Bezoekers per
+  dag", het label begint met de zichtbare waarde en tekst
+- Te vermijden: `link-label="In Vlaanderen: 3200 Bezoekers per dag"`, de zichtbare waarde en tekst staan niet vooraan
+- Fout: `link-label="Bezoekers per dag - opent in nieuw venster"`, de zichtbare waarde "3200" ontbreekt
