@@ -1,1 +1,15 @@
-{}
+{
+    "widgets-datavis-datavis": {
+        "name": "datavis",
+        "docs": "widgets-datavis-datavis--documentatie",
+        "condition": {
+            "base": "LitElement",
+            "generation": "v3-next",
+            "css": "Flux",
+            "tests": ["Jest", "Component"],
+            "documentation": "uitgebreid",
+            "wcag": "TODO",
+            "jiraMeta": "geen"
+        }
+    }
+}

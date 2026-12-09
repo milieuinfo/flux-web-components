@@ -3,3 +3,6 @@ export { validateChartModel } from './utils/chart-model-validation';
 export { classifyDataState } from './utils/data-state';
 export { PERIOD_DURATIONS, type Period, type PeriodDuration, type PeriodRange } from './models/period.model';
 export type { ChartReference } from './layouts/reference-lines';
+export { sourceContext, type SourceState } from './vl-datavis.context';
+export { VlDatavisComponent } from './vl-datavis.component';
+export { TIME_RANGE_REQUEST_EVENT, type VlTimeRangeRequestEventDetail } from './events/time-range-request';
