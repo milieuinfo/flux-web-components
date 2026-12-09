@@ -1,0 +1,85 @@
+import { ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as VlChartLineStories from './vl-chart-line.stories';
+
+# Chart line
+
+<FluxComponentMetaData id="widgets-datavis-chart-chart-line" />
+
+## Doel
+
+`vl-chart-line` toont hoe een waarde verandert, bv. de concentratie per jaar op een aantal meetpunten: één lijn per
+reeks, met de naam en de laatste waarde aan het einde van de lijn. Zet de grafiek in een [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie) voor een kop, tabel en
+uitleg.
+
+## Voorbeeld
+
+Geef de data mee met de `model` property, of zet de grafiek in een
+[vl-datavis](/docs/widgets-datavis-datavis--documentatie).
+
+```js
+import { VlChartLineComponent } from '@domg-wc/widgets/datavis';
+
+document.querySelector('vl-chart-line').model = {
+    meta: {
+        sources: [{ metadataId: '2bee1b5e-c3c4-59bb-8d9a-742d3002d34e' }],
+        x: { type: 'number', title: 'Jaar' },
+        y: { type: 'number', title: 'Concentratie', unit: 'µg/m³' },
+    },
+    series: [
+        { name: 'Meetpunt Gent', x: Float64Array.from([2022, 2023, 2024]), y: Float64Array.from([11.2, 10.8, 10.1]) },
+    ],
+};
+```
+
+```html
+<vl-chart-line></vl-chart-line>
+```
+
+<Canvas of={VlChartLineStories.ChartLineDefault} />
+
+## Configuratie
+
+<ArgTypes of={VlChartLineStories.ChartLineDefault} />
+
+De data volgt deze regels:
+
+- `meta.sources` heeft minstens één bron. Met enkel een `metadataId` haalt de grafiek titel, eigenaar en licentie uit de
+  [metadatacatalogus](https://metadata.omgeving.vlaanderen.be). Zonder record geef je zelf een `title` mee.
+- `meta.x.type` is `number`, `time` (milliseconden) of `category`. `meta.y.unit` is verplicht.
+- Maximaal zes reeksen. `NaN` in `y` is een ontbrekende meting.
+
+## Varianten
+
+### Laden
+
+Zonder data een grijs vlak; bij nieuwe data blijft de vorige grafiek gedimd staan.
+
+<Canvas of={VlChartLineStories.ChartLineLoading} />
+
+### Met een onderbreking
+
+`NaN` onderbreekt de lijn; de lijn wordt nooit doorgetrokken.
+
+<Canvas of={VlChartLineStories.ChartLineGap} />
+
+### Geen gegevens
+
+<Canvas of={VlChartLineStories.ChartLineEmpty} />
+
+### Fout
+
+Ongeldige data, bv. zonder bron of eenheid, toont een melding. De details staan in de console.
+
+<Canvas of={VlChartLineStories.ChartLineError} />
+
+## Gedrag
+
+- Bij elke nieuwe toestand vuurt de grafiek `vl-chart-change`. In een panel blijven kop, controls en uitleg staan.
+- Eindigen twee lijnen dicht bij elkaar, dan schuiven hun namen uit elkaar. Passen de namen niet aan het einde van de
+  lijnen, dan staan ze in een legende boven de grafiek.
+- De grafiek is 60% zo hoog als ze breed is, tussen 24rem en 40rem. Een andere hoogte zet je met de CSS custom property
+  `--vl-chart-height`.
+- Pijltjestoetsen lopen door de waarden, `Home` en `End` springen naar begin en einde, `Escape` sluit de tooltip. Een
+  schermlezer leest elke waarde voor, bv. "2021: Meetpunt Gent 11,9 µg/m³". Alle cijfers als tabel geeft het panel.
+- Op een touchscreen toont een tik de dichtstbijzijnde waarde.
+- Bij `prefers-reduced-motion` zijn er geen animaties.
