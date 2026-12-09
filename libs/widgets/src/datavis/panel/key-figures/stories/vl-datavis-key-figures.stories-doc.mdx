@@ -1,0 +1,65 @@
+import { ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as VlKeyFiguresStories from './vl-datavis-key-figures.stories';
+
+# Key figures
+
+<FluxComponentMetaData id="widgets-datavis-panel-key-figures" />
+
+## Doel
+
+`vl-datavis-key-figures` toont de kerncijfers van een [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie),
+tussen de periode en de grafiek: de hoogste waarde met haar tijdstip en het gemiddelde over de getoonde periode. Een
+jaargemiddelde kan erbij, met een vergelijking tegen een referentiewaarde.
+
+## Voorbeeld
+
+Zet de kerncijfers in een [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie). Ze komen vanzelf
+onder de periode.
+
+```js
+import { VlDatavisKeyFiguresComponent } from '@domg-wc/widgets/datavis';
+```
+
+```html
+<vl-datavis-key-figures year-average="0.38" year-average-label="Jaargemiddelde 2025">
+    <vl-chart-reference value="0.4" label="Vlaamse streefwaarde"></vl-chart-reference>
+</vl-datavis-key-figures>
+```
+
+<Canvas of={VlKeyFiguresStories.DatavisKeyFiguresDefault} />
+
+## Configuratie
+
+<ArgTypes of={VlKeyFiguresStories.DatavisKeyFiguresDefault} />
+
+## Varianten
+
+### Tegels
+
+Met `appearance="tiles"` staan de cijfers groot naast elkaar. Op een smal scherm komen ze onder elkaar.
+
+<Canvas of={VlKeyFiguresStories.DatavisKeyFiguresTiles} />
+
+### Eén kerncijfer
+
+Met `hide-maximum` of `hide-average` verberg je een cijfer. Zonder `year-average` blijft er dan één over.
+
+<Canvas of={VlKeyFiguresStories.DatavisKeyFiguresOneFigure} />
+
+### Twee reeksen
+
+Elke reeks krijgt haar eigen kerncijfers, met haar naam erboven.
+
+<Canvas of={VlKeyFiguresStories.DatavisKeyFiguresTwoSeries} />
+
+## Gedrag
+
+- Hoogste waarde en gemiddelde komen uit de data van het panel. Een onderbreking (`NaN`) telt niet mee.
+- Het gemiddelde heet "Daggemiddelde" bij 24 uur, anders "Gemiddelde", met de getoonde dagen eronder.
+- Het jaargemiddelde komt van buiten: het panel kent enkel de getoonde periode. Zonder `year-average` staat het er
+  niet.
+- Enkel het jaargemiddelde vergelijkt met een `vl-chart-reference`: een norm geldt voor een gemiddelde, nooit voor een
+  piek. De vergelijking staat er in woorden en met een icoon, niet enkel in kleur.
+- Getallen hebben evenveel cijfers na de komma als de data, in het Nederlands, met de eenheid uit `meta`.
+- Zolang de data laadt, staat er een streepje. Zonder data of bij een fout staan enkel de cijfers van buiten er.
+- De cijfers staan in een `<dl>`, zodat een schermlezer bij elke waarde het begrip voorleest.
