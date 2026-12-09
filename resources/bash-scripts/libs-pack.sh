@@ -87,4 +87,16 @@ fi
 pnpm pack &> /dev/null
 echo '[done] - pack - structures'
 
+cd ../widgets
+# ./*/*/** zoals components, zodat de barrel datavis/index.js zonder side effects blijft; de root (vl-datavis) staat
+# een map hoger en registreert zich ook bij het laden
+pnpm pkg set sideEffects='["./*/*/**", "./*/vl-*.component.js"]' --json >/dev/null
+echo '[done] - set sideEffects - widgets'
+if [[ $1 == "develop" ]]; then
+    pnpm pkg set publishConfig.registry='https://repo.omgeving.vlaanderen.be/artifactory/api/npm/snapshot-npm/'
+    echo '[done] - set publishConfig to snapshot-npm - widgets'
+fi
+pnpm pack &> /dev/null
+echo '[done] - pack - widgets'
+
 cd ..
