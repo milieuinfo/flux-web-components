@@ -3,6 +3,7 @@ export { validateChartModel } from './utils/chart-model-validation';
 export { classifyDataState } from './utils/data-state';
 export { PERIOD_DURATIONS, type Period, type PeriodDuration, type PeriodRange } from './models/period.model';
 export type { ChartReference } from './layouts/reference-lines';
+export { panelContext, type PanelState, type PanelVisual } from './panel/panel/vl-datavis-panel.context';
 export { sourceContext, type SourceState } from './vl-datavis.context';
 export {
     CHART_CHANGE_EVENT,
@@ -13,3 +14,12 @@ export {
 } from './chart';
 export { VlDatavisComponent } from './vl-datavis.component';
 export { TIME_RANGE_REQUEST_EVENT, type VlTimeRangeRequestEventDetail } from './events/time-range-request';
+export {
+    VlDatavisAboutComponent,
+    VlDatavisDownloadButtonComponent,
+    VlDatavisPanelComponent,
+    VlDatavisFullscreenButtonComponent,
+    VlDatavisTimeRangeComponent,
+    VlDatavisReadingGuideComponent,
+    type DownloadFormat,
+} from './panel';
