@@ -12,7 +12,7 @@ rm -rf ./build/dep-to-add
 # creëer een folder voor de json bestanden met de dependencies
 mkdir -p ./build/dep-to-add
 
-for LIB in common styles components map structures; do
+for LIB in common styles components map structures widgets; do
     # depcheck schrijft per library een json bestand weg dat blijft staan, net als het dta bestand hieronder. Daarin is
     # 'missing' de lijst van packages die de gebouwde library importeert maar die nog niet in zijn package.json staan, en
     # 'using' de lijst van alle packages die ze importeert. Door self-imports (styles, components) staat ook de eigen
@@ -29,10 +29,10 @@ for LIB in common styles components map structures; do
     # zonder deze controle draait 'pnpm list' hieronder zonder packages, en dat geeft alle dependencies van de root
     # package.json terug - die zouden dan stuk voor stuk in het artifact geïnjecteerd worden
     if [[ -z ${MISSING} ]]; then
-        # uitzondering enkel voor structures, zolang die nog geen enkele structuur bevat: de library importeert dan
-        # geen enkel package ('using' is leeg) en er valt niets toe te voegen. Ze vervalt vanzelf zodra de eerste
-        # structuur iets importeert; vanaf dan geldt de controle ook voor structures.
-        if [[ ${LIB} == structures && $(node -p "Object.keys(require('${DEPCHECK}').using).length") == 0 ]]; then
+        # uitzondering voor een nieuwe library zonder componenten (zoals structures en widgets bij hun technische
+        # opzet): die importeert geen enkel package ('using' is leeg) en er valt niets toe te voegen. Ze vervalt
+        # vanzelf zodra de library iets importeert; vanaf dan geldt de controle ook voor haar.
+        if [[ $(node -p "Object.keys(require('${DEPCHECK}').using).length") == 0 ]]; then
             echo "[warn] - add-dependencies - '${LIB}' importeert nog geen enkel package (lege library), niets toegevoegd"
             continue
         fi
