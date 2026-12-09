@@ -1,4 +1,30 @@
 {
+    "widgets-datavis-chart-chart-line": {
+        "name": "chart-line",
+        "docs": "widgets-datavis-chart-chart-line--documentatie",
+        "condition": {
+            "base": "LitElement",
+            "generation": "v3-next",
+            "css": "Flux",
+            "tests": ["Jest", "Component"],
+            "documentation": "uitgebreid",
+            "wcag": "TODO",
+            "jiraMeta": "geen"
+        }
+    },
+    "widgets-datavis-chart-chart-reference": {
+        "name": "chart-reference",
+        "docs": "widgets-datavis-chart-chart-reference--documentatie",
+        "condition": {
+            "base": "LitElement",
+            "generation": "v3-next",
+            "css": "Flux",
+            "tests": ["Jest", "Component"],
+            "documentation": "uitgebreid",
+            "wcag": "TODO",
+            "jiraMeta": "geen"
+        }
+    },
     "widgets-datavis-datavis": {
         "name": "datavis",
         "docs": "widgets-datavis-datavis--documentatie",
