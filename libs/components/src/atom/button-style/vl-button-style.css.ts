@@ -109,19 +109,17 @@ export const vlButtonStyles = (element: VlButtonElementType = 'button', selector
                 &:active {
                     color: var(--vl-color--action-tertiary-hover);
                     border-color: var(--vl-color--action-tertiary-border-hover);
-                    border-width: ${unsafeCSS(borderWidth)};
-                    padding: 0 calc(var(--vl-spacing--normal));
+                    --vl-button--hover-border-color: var(--vl-color--action-tertiary-border-hover);
+                    /* Een dikkere border maakt de knop bij hover groter. Elke regel die hierna de border-color bij
+                       hover overschrijft, zet ook --vl-button--hover-border-color: zo volgt de shadow de rand. */
+                    box-shadow: inset 0 0 0 ${unsafeCSS(differenceBetweenRegularBorderAndSmallBorder)}
+                        var(--vl-button--hover-border-color);
                 }
 
                 @media screen and (max-width: ${vlMediaScreenSmall}px) {
                     padding: calc(
                         var(--vl-spacing--xsmall) + ${unsafeCSS(differenceBetweenRegularBorderAndSmallBorder)}
                     );
-
-                    &:hover,
-                    &:active {
-                        padding: var(--vl-spacing--xsmall);
-                    }
                 }
             }
 
@@ -176,6 +174,7 @@ export const vlButtonStyles = (element: VlButtonElementType = 'button', selector
                     &:active {
                         color: var(--vl-color--error-hover);
                         border-color: var(--vl-color--error-hover);
+                        --vl-button--hover-border-color: var(--vl-color--error-hover);
                     }
                 }
 
@@ -202,12 +201,6 @@ export const vlButtonStyles = (element: VlButtonElementType = 'button', selector
                     padding-bottom: calc(
                         var(--vl-spacing--small) + ${unsafeCSS(differenceBetweenRegularBorderAndSmallBorder)}
                     );
-
-                    &:hover,
-                    &:active {
-                        padding-top: var(--vl-spacing--small);
-                        padding-bottom: var(--vl-spacing--small);
-                    }
                 }
             }
 
@@ -219,12 +212,6 @@ export const vlButtonStyles = (element: VlButtonElementType = 'button', selector
                 &.ghost {
                     padding-left: calc(6rem + ${unsafeCSS(differenceBetweenRegularBorderAndSmallBorder)});
                     padding-right: calc(6rem + ${unsafeCSS(differenceBetweenRegularBorderAndSmallBorder)});
-
-                    &:hover,
-                    &:active {
-                        padding-left: 6rem;
-                        padding-right: 6rem;
-                    }
                 }
             }
 
@@ -240,12 +227,6 @@ export const vlButtonStyles = (element: VlButtonElementType = 'button', selector
                     padding-right: calc(
                         var(--vl-spacing--xsmall) + ${unsafeCSS(differenceBetweenRegularBorderAndSmallBorder)}
                     );
-
-                    &:hover,
-                    &:active {
-                        padding-left: var(--vl-spacing--xsmall);
-                        padding-right: var(--vl-spacing--xsmall);
-                    }
                 }
 
                 &.loading {
@@ -278,6 +259,7 @@ export const vlButtonStyles = (element: VlButtonElementType = 'button', selector
                     color: var(--vl-color--action-disabled);
                     background-color: var(--vl-color--action-disabled-background);
                     border-color: var(--vl-color--action-disabled-background);
+                    --vl-button--hover-border-color: var(--vl-color--action-disabled-background);
                     outline: none;
                 }
 
@@ -285,6 +267,7 @@ export const vlButtonStyles = (element: VlButtonElementType = 'button', selector
                     color: var(--vl-color--grey-500);
                     background-color: transparent;
                     border-color: transparent;
+                    --vl-button--hover-border-color: transparent;
 
                     /* Expliciet per toestand: anders overschrijven .error.ghost:hover en .loading:hover deze kleur. */
                     &:visited,
@@ -299,6 +282,7 @@ export const vlButtonStyles = (element: VlButtonElementType = 'button', selector
                         &:hover {
                             background-color: transparent;
                             border-color: transparent;
+                            --vl-button--hover-border-color: transparent;
                         }
                     }
                 }
@@ -363,16 +347,8 @@ export const vlButtonStyles = (element: VlButtonElementType = 'button', selector
 
                     &:hover,
                     &:active {
-                        padding-right: 8rem;
                         border-color: var(--vl-color--action-disabled-background);
-
-                        &::after {
-                            right: 1.9rem;
-                        }
-
-                        &.narrow::after {
-                            right: 0.9rem;
-                        }
+                        --vl-button--hover-border-color: var(--vl-color--action-disabled-background);
                     }
                 }
 
@@ -385,6 +361,7 @@ export const vlButtonStyles = (element: VlButtonElementType = 'button', selector
                     &:hover,
                     &:active {
                         border-color: transparent;
+                        --vl-button--hover-border-color: transparent;
                     }
 
                     @media (prefers-reduced-motion: reduce) {
@@ -417,10 +394,6 @@ export const vlButtonStyles = (element: VlButtonElementType = 'button', selector
                 &.tertiary,
                 &.ghost {
                     padding: 0;
-                    &:hover,
-                    &:active {
-                        padding: 0;
-                    }
                 }
 
                 &.loading {
@@ -432,12 +405,6 @@ export const vlButtonStyles = (element: VlButtonElementType = 'button', selector
                     &.ghost {
                         &::after {
                             right: 0.2rem;
-                        }
-                        &:hover,
-                        &:active {
-                            &::after {
-                                right: 0.1rem;
-                            }
                         }
                     }
                     .vl-icon {
@@ -455,12 +422,16 @@ export const vlButtonStyles = (element: VlButtonElementType = 'button', selector
                     padding: var(--vl-spacing--xxsmall) var(--vl-spacing--xsmall);
                 }
 
+                /* Houdt een toetsenbordgebruiker de spatiebalk ingedrukt, dan is de knop :active zonder :hover. De rand
+                   blijft dan 1px: enkel de :hover-regel hieronder tekent de tweede pixel. */
                 &.tertiary:has(.vl-icon) {
                     border: solid 0.1rem rgb(134, 149, 168);
+                    box-shadow: none;
                 }
 
                 &.ghost:has(.vl-icon) {
                     border-color: transparent;
+                    box-shadow: none;
                 }
 
                 &.tertiary:hover,

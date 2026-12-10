@@ -470,6 +470,7 @@ const toggleStateStyle = (toggle: HTMLElement) => {
         iconColor: win.getComputedStyle(icon as Element).color,
         background: style.backgroundColor,
         border: `${style.borderTopWidth} ${style.borderTopStyle} ${style.borderTopColor}`,
+        boxShadow: style.boxShadow,
         outline: `${style.outlineWidth} ${style.outlineStyle} ${style.outlineColor} ${style.outlineOffset}`,
     };
 };

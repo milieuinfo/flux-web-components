@@ -38,7 +38,7 @@ const plainToggleButtonStateStyles = css`
     &:active {
         color: var(--vl-color--action-tertiary-hover);
         border-color: var(--vl-color--action-tertiary-border-hover);
-        border-width: 0.2rem;
+        box-shadow: inset 0 0 0 0.1rem var(--vl-color--action-tertiary-border-hover);
         text-decoration: none;
     }
 `;
