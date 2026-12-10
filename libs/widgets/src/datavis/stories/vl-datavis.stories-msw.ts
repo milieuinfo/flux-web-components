@@ -138,3 +138,28 @@ export const elfHandlers = [
         return HttpResponse.json({ value: group ? [group] : [] });
     }),
 ];
+
+/** De meetpunten van de mock: de twee voorbeelden en één zonder plaats, zoals bij een echte server. */
+const MEASURING_POINTS = [
+    { id: 1, name: sensorThingsThings.value[0].name, location: sensorThingsThings.value[0].Locations[0].location },
+    { id: 2, name: ELF_THING.name, location: { type: 'Point', coordinates: [4.2097, 51.1229] } },
+    { id: 3, name: 'Meetpunt zonder plaats', location: null },
+];
+
+/** Zoekt zoals een SensorThings-server met `$filter=substringof('…',tolower(name))`. */
+export const measuringPointHandlers = [
+    http.get(/\/api\/frost\/v1\.1\/Things(\?|$)/, async ({ request }) => {
+        const filter = new URL(request.url).searchParams.get('$filter') ?? '';
+        const term = (/substringof\('(.*)',tolower\(name\)\)/.exec(filter)?.[1] ?? '').replace(/''/g, "'");
+        const mock = new URL('api/frost/v1.1', document.baseURI).href;
+        await delay(300);
+        return HttpResponse.json({
+            value: MEASURING_POINTS.filter((point) => point.name.toLowerCase().includes(term)).map((point) => ({
+                '@iot.selfLink': `${mock}/Things(${point.id})`,
+                name: point.name,
+                Locations: point.location ? [{ location: point.location }] : [],
+            })),
+        });
+    }),
+    ...elfHandlers,
+];

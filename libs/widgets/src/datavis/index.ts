@@ -27,3 +27,14 @@ export {
     type KeyFiguresAppearance,
     type KeyFigureType,
 } from './panel';
+export {
+    MEASURING_POINT_CHANGE_EVENT,
+    VlDatavisSelectMeasuringPointComponent,
+    type VlMeasuringPointChangeEventDetail,
+} from './select';
+export type {
+    MeasuringPoint,
+    MeasuringPointCatalogue,
+    MeasuringPointGeometry,
+    MeasuringPointSearch,
+} from './source/measuring-points';

@@ -10,6 +10,7 @@ import { panelArgTypes } from '../../../libs/widgets/src/datavis/panel/panel/sto
 import { fullscreenButtonArgTypes } from '../../../libs/widgets/src/datavis/panel/fullscreen-button/stories/vl-datavis-fullscreen-button.stories-arg';
 import { timeRangeArgTypes } from '../../../libs/widgets/src/datavis/panel/time-range/stories/vl-datavis-time-range.stories-arg';
 import { readingGuideArgTypes } from '../../../libs/widgets/src/datavis/panel/reading-guide/stories/vl-datavis-reading-guide.stories-arg';
+import { selectMeasuringPointArgTypes } from '../../../libs/widgets/src/datavis/select/measuring-point/stories/vl-datavis-select-measuring-point.stories-arg';
 import { datavisArgTypes } from '../../../libs/widgets/src/datavis/stories/vl-datavis.stories-arg';
 import { WTConfigArray } from '../web-types.model';
 import { buildWTConfig } from './utils.wt-config';
@@ -26,6 +27,12 @@ export const buildWTConfigWidgetsDatavis: WTConfigArray = [
         timeRangeArgTypes,
         '../../libs/widgets/src/datavis/panel/time-range/stories/vl-datavis-time-range.stories-doc.mdx',
         '/docs/widgets-datavis-panel-time-range--documentatie',
+    ),
+    buildWTConfig(
+        'vl-datavis-select-measuring-point',
+        selectMeasuringPointArgTypes,
+        '../../libs/widgets/src/datavis/select/measuring-point/stories/vl-datavis-select-measuring-point.stories-doc.mdx',
+        '/docs/widgets-datavis-select-measuring-point--documentatie',
     ),
     buildWTConfig(
         'vl-datavis-key-figures',

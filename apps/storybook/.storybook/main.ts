@@ -23,6 +23,7 @@ const config: StorybookConfig = {
         // Widgets - Datavis volgt de lagen: overzicht, data, panel, chart. Per groep staat het hoofdelement eerst.
         '../../../libs/widgets/src/datavis/stories/overzicht.stories.ts',
         '../../../libs/widgets/src/datavis/stories/vl-datavis.stories.ts',
+        '../../../libs/widgets/src/datavis/select/*/stories/*.stories.@(js|jsx|ts|tsx)',
         '../../../libs/widgets/src/datavis/panel/panel/stories/*.stories.@(js|jsx|ts|tsx)',
         '../../../libs/widgets/src/datavis/panel/!(panel)/stories/*.stories.@(js|jsx|ts|tsx)',
         '../../../libs/widgets/src/datavis/chart/chart-line/stories/*.stories.@(js|jsx|ts|tsx)',

@@ -90,6 +90,19 @@
             "jiraMeta": "geen"
         }
     },
+    "widgets-datavis-select-measuring-point": {
+        "name": "select-measuring-point",
+        "docs": "widgets-datavis-select-measuring-point--documentatie",
+        "condition": {
+            "base": "LitElement",
+            "generation": "v3-next",
+            "css": "Flux",
+            "tests": ["Jest", "Component", "Storybook"],
+            "documentation": "uitgebreid",
+            "wcag": "TODO",
+            "jiraMeta": "geen"
+        }
+    },
     "widgets-datavis-panel-reading-guide": {
         "name": "reading-guide",
         "docs": "widgets-datavis-panel-reading-guide--documentatie",
