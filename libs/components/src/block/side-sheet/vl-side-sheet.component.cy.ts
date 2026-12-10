@@ -143,6 +143,26 @@ describe('cypress-component - block components - vl-side-sheet', () => {
         cy.get('vl-side-sheet').shadow().find('vl-button').should('have.class', 'vl-visually-hidden');
     });
 
+    it('should not draw a second border inside the toggle button on hover', () => {
+        mountDefault({});
+
+        cy.get('vl-side-sheet')
+            .shadow()
+            .find('vl-button')
+            .shadow()
+            .find('button')
+            .then(($button) => realHover($button[0]));
+
+        cy.get('vl-side-sheet')
+            .shadow()
+            .find('vl-button')
+            .shadow()
+            .find('button')
+            .should(($button) => expect($button[0].matches(':hover')).to.be.true)
+            .shouldHaveComputedStyle({ style: 'box-shadow', value: 'none' });
+        cy.then(() => realMouseMove(0, 0));
+    });
+
     it('should open and close the side-sheet when toggle button is hidden', () => {
         mountDefault({ hideToggleButton: true });
 
@@ -517,6 +537,21 @@ const mountTwoSideSheets = () => {
 
 const focusToggleButton = () => {
     cy.get('vl-side-sheet').shadow().find('vl-button').shadow().find('button').focus();
+};
+
+// cy.trigger('mouseover') zet :hover niet; via het Chrome DevTools Protocol beweegt de echte muisaanwijzer.
+const realMouseMove = (x: number, y: number) =>
+    Cypress.automation('remote:debugger:protocol', {
+        command: 'Input.dispatchMouseEvent',
+        params: { type: 'mouseMoved', x, y },
+    });
+
+const realHover = (element: HTMLElement) => {
+    const autWindow = element.ownerDocument.defaultView!;
+    const frameRect = autWindow.frameElement!.getBoundingClientRect();
+    const scale = frameRect.width / autWindow.innerWidth;
+    const { left, top, width, height } = element.getBoundingClientRect();
+    return realMouseMove(frameRect.left + (left + width / 2) * scale, frameRect.top + (top + height / 2) * scale);
 };
 
 // cy.press ondersteunt geen modifier keys; via het Chrome DevTools Protocol verloopt Shift+Tab als echte browser-input.
