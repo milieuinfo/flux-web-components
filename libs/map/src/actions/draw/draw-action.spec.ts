@@ -153,7 +153,7 @@ describe('jest - map - draw-action', () => {
         let tooltip = addOverlay.mock.calls[0][0];
         expect(drawAction.tooltip).toBe(tooltip);
         let tooltipStub = jest.spyOn(drawAction.tooltip, 'setElement').mockClear().mockImplementation();
-        drawAction.pointermove();
+        sketchFeature1.getGeometry().changed();
         expect(tooltipStub).toHaveBeenCalled();
         expect(tooltipStub.mock.calls[0][0].textContent).toBe('1.00 m');
         expect(tooltip.getOffset()).toEqual([-15, 10]);
@@ -175,7 +175,7 @@ describe('jest - map - draw-action', () => {
         tooltip = addOverlay.mock.calls[0][0];
         expect(drawAction.tooltip).toBe(tooltip);
         tooltipStub = jest.spyOn(drawAction.tooltip, 'setElement').mockClear().mockImplementation();
-        drawAction.pointermove();
+        sketchFeature2.getGeometry().changed();
         expect(tooltipStub).toHaveBeenCalled();
         expect(tooltipStub.mock.calls[0][0].textContent).toBe('1.41 m');
         expect(tooltip.getOffset()).toEqual([-15, 10]);
@@ -209,7 +209,7 @@ describe('jest - map - draw-action', () => {
         let tooltip = addOverlay.mock.calls[0][0];
         expect(drawAction.tooltip).toBe(tooltip);
         let tooltipStub = jest.spyOn(drawAction.tooltip, 'setElement').mockClear().mockImplementation();
-        drawAction.pointermove();
+        sketchFeature.getGeometry().changed();
         expect(tooltipStub).toHaveBeenCalled();
         expect(tooltipStub.mock.calls[0][0].textContent).toBe('1.00 m');
         expect(tooltip.getOffset()).toEqual([0, 0]);
@@ -230,7 +230,7 @@ describe('jest - map - draw-action', () => {
         tooltip = addOverlay.mock.calls[0][0];
         expect(drawAction.tooltip).toBe(tooltip);
         tooltipStub = jest.spyOn(drawAction.tooltip, 'setElement').mockClear().mockImplementation();
-        drawAction.pointermove();
+        sketchFeature2.getGeometry().changed();
         expect(tooltipStub).toHaveBeenCalled();
         expect(tooltipStub.mock.calls[0][0].textContent).toBe('1.41 m');
         expect(tooltip.getOffset()).toEqual([0, 0]);
@@ -280,6 +280,74 @@ describe('jest - map - draw-action', () => {
             feature: sketchFeature,
         });
         expect(removeOverlay).toHaveBeenCalled();
+    });
+
+    it('De tooltip toont de lengte van het laatste lijnstuk zodra de schets wijzigt', () => {
+        const drawAction = createDrawActionWithMap('LineString', { measure: true });
+        const geometry = new LineString([
+            [0, 0],
+            [0, 0],
+        ]);
+        drawAction.drawInteraction.dispatchEvent(<any>{
+            type: 'drawstart',
+            feature: new Feature({ geometry }),
+        });
+
+        geometry.setCoordinates([
+            [0, 0],
+            [3, 4],
+        ]);
+
+        expect(drawAction.tooltip.getElement().textContent).toBe('5.00 m');
+        expect(drawAction.tooltip.getPosition()).toEqual([3, 4]);
+    });
+
+    it('Na het plaatsen van een punt blijft de lengte van het geplaatste lijnstuk staan, geen 0.00 m', () => {
+        const drawAction = createDrawActionWithMap('LineString', { measure: true });
+        const geometry = new LineString([
+            [0, 0],
+            [3, 4],
+        ]);
+        drawAction.drawInteraction.dispatchEvent(<any>{
+            type: 'drawstart',
+            feature: new Feature({ geometry }),
+        });
+        geometry.changed();
+
+        geometry.setCoordinates([
+            [0, 0],
+            [3, 4],
+            [3, 4],
+        ]);
+
+        expect(drawAction.tooltip.getElement().textContent).toBe('5.00 m');
+    });
+
+    it('Bij het afbreken van het tekenen worden de tooltip en de listener verwijderd', () => {
+        const drawAction = createDrawActionWithMap('LineString', { measure: true });
+        const showMeasureTooltip = jest.spyOn(drawAction, '_showMeasureTooltip');
+        const sketchFeature = new Feature({
+            geometry: new LineString([
+                [0, 0],
+                [1, 1],
+            ]),
+        });
+        drawAction.drawInteraction.dispatchEvent(<any>{
+            type: 'drawstart',
+            feature: sketchFeature,
+        });
+        sketchFeature.getGeometry().changed();
+        expect(showMeasureTooltip).toHaveBeenCalledTimes(1);
+
+        drawAction.drawInteraction.dispatchEvent(<any>{
+            type: 'drawabort',
+            feature: sketchFeature,
+        });
+        sketchFeature.getGeometry().changed();
+
+        expect(removeOverlay).toHaveBeenCalledWith(addOverlay.mock.calls[0][0]);
+        expect(drawAction.tooltip).toBeUndefined();
+        expect(showMeasureTooltip).toHaveBeenCalledTimes(1);
     });
 
     it('Bij het deactiveren worden de tooltips en listener verwijderd', () => {
