@@ -1,0 +1,60 @@
+import { ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as VlPanelStories from './vl-datavis-panel.stories';
+
+# Panel
+
+<FluxComponentMetaData id="widgets-datavis-panel-panel" />
+
+## Doel
+
+`vl-datavis-panel` zet rond één grafiek een kop, controls, een tabel en uitleg, altijd in dezelfde volgorde.
+
+## Voorbeeld
+
+```js
+import { VlChartLineComponent, VlDatavisPanelComponent } from '@domg-wc/widgets/datavis';
+```
+
+```html
+<vl-datavis-panel>
+    <vl-title type="h3" slot="title">Sinds 2019 daalt de concentratie in Gent elk jaar</vl-title>
+    <vl-text slot="subtitle" annotation>Jaargemiddelde per meetpunt, 2018-2024</vl-text>
+    <vl-chart-line></vl-chart-line>
+</vl-datavis-panel>
+```
+
+<Canvas of={VlPanelStories.DatavisPanelDefault} />
+
+### Voetnoot en laatst bijgewerkt
+
+<Canvas of={VlPanelStories.DatavisPanelFootnote} />
+
+## Configuratie
+
+<ArgTypes of={VlPanelStories.DatavisPanelDefault} />
+
+## Gedrag
+
+Van boven naar onder:
+
+1. **Kop en controls.** De slots `title` en `subtitle`, met rechts de knoppen PNG en schermvullend.
+2. **Filters**, bv. `vl-datavis-time-range`.
+3. **Grafiek**, met de bron eronder.
+4. **Laatst bijgewerkt en voetnoot.** Met `show-last-updated` zegt een regel wanneer de bron het laatst gemeten heeft,
+   bv. "Laatst bijgewerkt: 7 dec 2026, 12:36 CET". Daaronder je eigen slot `footnote`, bv. een
+   `vl-text annotation small` met "\* In vergelijking met het jaargemiddelde".
+5. **Uitleg.** Altijd "Bekijk de cijfers" (de tabel), dan je eigen uitleg, dan "Over deze data" als `meta` meer
+   vertelt dan de bronregel.
+
+- Zonder `subtitle` in een `vl-datavis` toont het panel het meetpunt en de periode van de bron, bv. "Meetpunt
+  Beringen, 1 dec 2025". Een eigen `subtitle` gaat voor. De kop schrijf je altijd zelf: enkel jij kent het niveau.
+- De onderdelen zetten zich zelf in hun slot; je hoeft geen `slot` te schrijven.
+- Een eigen `vl-datavis-control-bar` of `vl-datavis-about` vervangt het standaardonderdeel. De tabel staat er altijd: ze is
+  het tekstalternatief van de grafiek.
+- Het panel is een `<figure>`; de slots `title` en `subtitle` staan in de `<figcaption>`. Kies met `type` op de
+  `vl-title` het niveau dat past in de koppenstructuur van je pagina, en met `appearance="h3"` het uitzicht.
+- "Laatst bijgewerkt" gaat over de bron, niet over de getoonde periode: het komt uit `meta.lastUpdated` van het
+  model. Een `vl-datavis` vult dat met het einde van `phenomenonTime` van de Datastreams, gelezen wanneer de bron
+  laadt. Zegt de data het niet, dan staat de regel er niet.
+- "Laatst bijgewerkt" en de voetnoot staan ook op de PNG, onder de bron.
+- De knoppen tonen enkel een icoon; hun naam staat in een tooltip en wordt door een schermlezer voorgelezen.

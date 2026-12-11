@@ -1,0 +1,139 @@
+import { ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as VlDatavisStories from './vl-datavis.stories';
+
+# Datavis
+
+<FluxComponentMetaData id="widgets-datavis-datavis" />
+
+## Doel
+
+`vl-datavis` haalt de data uit een [SensorThings API](https://docs.ogc.org/is/18-088/18-088.html), zoals FROST, voor
+de panels en grafieken erin, zodat ze dezelfde periode tonen. De component zelf is onzichtbaar. Met een
+[vl-datavis-time-range](/docs/widgets-datavis-panel-time-range--documentatie) kiest de gebruiker een andere periode.
+
+Komt je data niet uit een SensorThings API, geef de grafiek dan zelf een model met `.model`, zonder `vl-datavis`. Zie
+[vl-chart-line](/docs/widgets-datavis-chart-chart-line--documentatie).
+
+## Voorbeeld
+
+```js
+import { VlChartLineComponent, VlDatavisPanelComponent, VlDatavisComponent } from '@domg-wc/widgets/datavis';
+```
+
+```html
+<vl-datavis src="https://example.org/FROST-Server/v1.1/Things(1)" period="24h">
+    <vl-datavis-panel>
+        <vl-title type="h3" slot="title">Magnetische veldsterkte</vl-title>
+        <vl-chart-line></vl-chart-line>
+    </vl-datavis-panel>
+</vl-datavis>
+```
+
+<Canvas of={VlDatavisStories.DatavisDefault} />
+
+## Configuratie
+
+<ArgTypes of={VlDatavisStories.DatavisDefault} />
+
+`src` is de basis-URL van een SensorThings API 1.0 of 1.1, bv. `https://sensors.bgs.ac.uk/FROST-Server/v1.1`. Kies dan
+met `stream` op de grafiek één meetreeks op haar `name`. Een kleinere bron kan ook: één meetpunt (`…/Things(1)`) of één
+meetreeks (`…/Datastreams(1)`). Elke meetreeks met getallen (`OM_Measurement` of `OM_CountObservation`) wordt een
+lijn.
+
+<table>
+    <caption>Wat de grafiek uit het sensorplatform haalt</caption>
+    <thead>
+        <tr>
+            <th scope="col">In de grafiek</th>
+            <th scope="col">Uit het platform</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Naam van de lijn</td>
+            <td>
+                <code>name</code> van de Thing; bij meer meetreeksen die van de Datastream
+            </td>
+        </tr>
+        <tr>
+            <td>Titel van de waarde-as</td>
+            <td>
+                <code>name</code> van de ObservedProperty
+            </td>
+        </tr>
+        <tr>
+            <td>Eenheid</td>
+            <td>
+                <code>unitOfMeasurement.symbol</code>, gelijk voor alle meetreeksen in één grafiek
+            </td>
+        </tr>
+        <tr>
+            <td>Uitleg bij de eenheid</td>
+            <td>
+                <code>properties.unitDefinition</code> van de ObservedProperty, anders van de Datastream
+            </td>
+        </tr>
+        <tr>
+            <td>Bron</td>
+            <td>
+                <code>properties.source</code> van de Datastream, met een <code>metadataId</code>. Zonder
+                <code>properties.source</code>: de naam van de server, bv. <code>sensorthings-wq.brgm-rec.fr</code>
+            </td>
+        </tr>
+        <tr>
+            <td>Open data</td>
+            <td>
+                <code>properties.isOpenData</code>
+            </td>
+        </tr>
+        <tr>
+            <td>Onderbreking</td>
+            <td>
+                geen meting langer dan <code>properties.gapThreshold</code>, bv. <code>PT5M</code>
+            </td>
+        </tr>
+        <tr>
+            <td>Laatst bijgewerkt</td>
+            <td>
+                het laatste einde van <code>phenomenonTime</code> van de Datastreams, voor
+                <code>show-last-updated</code> op het panel
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+De `metadataId` is de UUID van de record in de [metadatacatalogus](https://metadata.omgeving.vlaanderen.be), niet die
+van de dataset. De grafiek haalt er de titel, de eigenaar en de licentie uit.
+
+## Varianten
+
+### Eén meetreeks per grafiek
+
+Heeft een meetpunt meetreeksen met een andere eenheid, kies dan met `stream` op elke grafiek één meetreeks, op haar
+`name`. Witruimte telt als één spatie: breekt je editor een lange naam af over meer regels, dan werkt `stream` nog.
+De bron wordt één keer opgehaald; de periode geldt voor alle grafieken. Een grafiek zonder `stream` toont
+hoogstens zes meetreeksen samen: heeft het meetpunt er meer, kies er dan één met `stream`.
+
+```html
+<vl-datavis src="https://frost.example/v1.1/Things(1)">
+    <vl-datavis-time-range></vl-datavis-time-range>
+    <vl-datavis-panel>
+        <vl-title type="h3" slot="title">Magnetische fluxdichtheid</vl-title>
+        <vl-chart-line stream="Magnetische fluxdichtheid — SENS-269"></vl-chart-line>
+    </vl-datavis-panel>
+    <vl-datavis-panel>
+        <vl-title type="h3" slot="title">Elektrische veldsterkte</vl-title>
+        <vl-chart-line stream="Elektrische veldsterkte — SENS-269"></vl-chart-line>
+    </vl-datavis-panel>
+</vl-datavis>
+```
+
+## Gedrag
+
+- De component haalt de meetreeksen van `src` één keer op, ook als de server ze over meer pagina's verdeelt
+  (`@iot.nextLink`). Per periode haalt ze enkel de metingen op van de meetreeksen die een grafiek toont.
+- Zonder `end` eindigt de periode op de dag van de laatste meting van de getoonde meetreeksen, nooit na vandaag.
+- Tijdens het laden houden de grafiek en de controls hun plaats, zodat de pagina niet verspringt.
+- Is de bron niet bereikbaar, of hebben de meetreeksen een andere eenheid, dan toont de grafiek een melding.
+- Bestaat de meetreeks van `stream` niet, dan noemt de melding in de console de meetreeksen die er wel zijn: de eerste
+  tien, en hoeveel andere er nog zijn.

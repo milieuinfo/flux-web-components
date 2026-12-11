@@ -1,0 +1,40 @@
+import { ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as VlTimeRangeStories from './vl-datavis-time-range.stories';
+
+# Time range
+
+<FluxComponentMetaData id="widgets-datavis-panel-time-range" />
+
+## Doel
+
+`vl-datavis-time-range` laat de gebruiker de periode kiezen van de omliggende
+[vl-datavis](/docs/widgets-datavis-datavis--documentatie): 24 uur, 7 dagen, 30 dagen of 1 jaar, met vorige,
+volgende en een datumkiezer voor de laatste dag.
+
+## Voorbeeld
+
+Zet de keuze in een [vl-datavis](/docs/widgets-datavis-datavis--documentatie): ze kiest de periode van alle grafieken erin.
+
+```js
+import { VlDatavisTimeRangeComponent } from '@domg-wc/widgets/datavis';
+```
+
+```html
+<vl-datavis-time-range></vl-datavis-time-range>
+```
+
+<Canvas of={VlTimeRangeStories.DatavisTimeRangeDefault} />
+
+## Configuratie
+
+<ArgTypes of={VlTimeRangeStories.DatavisTimeRangeDefault} />
+
+## Gedrag
+
+- De startperiode zet je op `vl-datavis`, met `period` en `end`.
+- In een `vl-datavis-panel` staat de component onder de kop.
+- "24 uur" is één kalenderdag, van middernacht tot middernacht. Vorige en volgende verschuiven een hele periode, nooit
+  voorbij vandaag.
+- De periodes zijn een radiogroep met de legende "Periode", te doorlopen met de pijltjestoetsen.
+- Na vorige of volgende leest een schermlezer de nieuwe periode voor, bv. "4 nov 2026".
+- Loopt de periode tot vandaag, dan is volgende uitgeschakeld. Had volgende de focus, dan gaat die naar vorige.

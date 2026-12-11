@@ -1,0 +1,36 @@
+import { ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as VlReadingGuideStories from './vl-datavis-reading-guide.stories';
+
+# Reading guide
+
+<FluxComponentMetaData id="widgets-datavis-panel-reading-guide" />
+
+## Doel
+
+`vl-datavis-reading-guide` toont "Hoe lees je deze grafiek?" onder de grafiek van een [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie). Leg uit wat niet
+vanzelfsprekend is, bv. wat een lijn voorstelt of wat een hoge waarde betekent.
+
+## Voorbeeld
+
+Zet de leeswijzer in een [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie).
+
+```js
+import { VlDatavisReadingGuideComponent } from '@domg-wc/widgets/datavis';
+```
+
+```html
+<vl-datavis-reading-guide>
+    <vl-paragraph>Elke lijn is een meetpunt. Hoe hoger de lijn, hoe meer stof er in de lucht zat.</vl-paragraph>
+</vl-datavis-reading-guide>
+```
+
+<Canvas of={VlReadingGuideStories.DatavisReadingGuideDefault} />
+
+## Configuratie
+
+<ArgTypes of={VlReadingGuideStories.DatavisReadingGuideDefault} />
+
+## Gedrag
+
+- Zonder tekst wordt de component niet getoond.
+- Schrijf korte zinnen. Noem een reeks bij haar naam, niet bij haar kleur, en leg uit wat een onderbroken lijn betekent.

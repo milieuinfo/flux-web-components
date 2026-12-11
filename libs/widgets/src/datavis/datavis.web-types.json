@@ -1,0 +1,327 @@
+{
+    "$schema": "https://raw.githubusercontent.com/JetBrains/web-types/master/schema/web-types.json",
+    "name": "flux-web-components",
+    "version": "DOMG-WC-VERSION",
+    "js-types-syntax": "typescript",
+    "description-markup": "markdown",
+    "contributions": {
+        "html": {
+            "elements": [
+                {
+                    "name": "vl-datavis",
+                    "description": "`vl-datavis` haalt de data uit een [SensorThings API](https://docs.ogc.org/is/18-088/18-088.html), zoals FROST, voor\nde panels en grafieken erin, zodat ze dezelfde periode tonen. De component zelf is onzichtbaar. Met een\n[vl-datavis-time-range](/docs/widgets-datavis-panel-time-range--documentatie) kiest de gebruiker een andere periode.\n\nKomt je data niet uit een SensorThings API, geef de grafiek dan zelf een model met `.model`, zonder `vl-datavis`. Zie\n[vl-chart-line](/docs/widgets-datavis-chart-chart-line--documentatie).",
+                    "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/widgets-datavis-datavis--documentatie",
+                    "attributes": [
+                        {
+                            "name": "custom-css",
+                            "description": "Custom CSS string.<br>Wordt toegevoegd aan de adoptedStyleSheets in de shadow DOM van de component.",
+                            "default": ""
+                        },
+                        {
+                            "name": "src",
+                            "description": "Eén meetpunt (`…/v1.1/Things(1)`) of één meetreeks (`…/v1.1/Datastreams(1)`) van een SensorThings API, bv. FROST.",
+                            "default": ""
+                        },
+                        {
+                            "name": "period",
+                            "description": "De periode die standaard getoond wordt bij het laden van de pagina.",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'24h' | '7d' | '30d' | '1y'"
+                            },
+                            "default": "24h"
+                        },
+                        {
+                            "name": "end",
+                            "description": "De laatste dag van de getoonde periode, bv. \"2026-08-28\".<br>Standaard is dit vandaag.",
+                            "default": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "vl-datavis-time-range",
+                    "description": "`vl-datavis-time-range` laat de gebruiker de periode kiezen van de omliggende\n[vl-datavis](/docs/widgets-datavis-datavis--documentatie): 24 uur, 7 dagen, 30 dagen of 1 jaar, met vorige,\nvolgende en een datumkiezer voor de laatste dag.",
+                    "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/widgets-datavis-panel-time-range--documentatie",
+                    "attributes": [
+                        {
+                            "name": "custom-css",
+                            "description": "Custom CSS string.<br>Wordt toegevoegd aan de adoptedStyleSheets in de shadow DOM van de component.",
+                            "default": ""
+                        }
+                    ],
+                    "js": {
+                        "events": [
+                            {
+                                "name": "vl-datavis-time-range-request",
+                                "description": "Afgevuurd als de gebruiker een andere periode kiest. De `data-source` haalt dan de nieuwe data op.<br>Je kan ook zelf naar dit event luisteren, bv. om de periode in de URL te bewaren.",
+                                "type": "{ duration: '24h' | '7d' | '30d' | '1y', end: Date }"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "vl-datavis-key-figures",
+                    "description": "`vl-datavis-key-figures` toont de kerncijfers van een [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie),\ntussen de periode en de grafiek: de hoogste waarde met haar tijdstip en het gemiddelde over de getoonde periode. Een\njaargemiddelde kan erbij, met een vergelijking tegen een referentiewaarde.",
+                    "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/widgets-datavis-panel-key-figures--documentatie",
+                    "attributes": [
+                        {
+                            "name": "custom-css",
+                            "description": "Custom CSS string.<br>Wordt toegevoegd aan de adoptedStyleSheets in de shadow DOM van de component.",
+                            "default": ""
+                        },
+                        {
+                            "name": "appearance",
+                            "description": "`compact`: de kerncijfers op één regel. `tiles`: tegels met grote cijfers.",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'compact' | 'tiles'"
+                            },
+                            "default": "compact"
+                        },
+                        {
+                            "name": "year-average",
+                            "description": "Het gemiddelde over het jaar, in de eenheid van de data. Het panel kent enkel de getoonde periode, dus dit cijfer komt van buiten. Zonder waarde staat het er niet.",
+                            "default": "geen"
+                        },
+                        {
+                            "name": "year-average-label",
+                            "description": "Het begrip bij het jaargemiddelde, bv. \"Jaargemiddelde 2025\".",
+                            "default": "Jaargemiddelde"
+                        },
+                        {
+                            "name": "hide-maximum",
+                            "description": "Verbergt de hoogste waarde.",
+                            "default": "false"
+                        },
+                        {
+                            "name": "hide-average",
+                            "description": "Verbergt het gemiddelde over de getoonde periode.",
+                            "default": "false"
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "[default]",
+                            "description": "Een `vl-chart-reference`, bv. een streefwaarde: het jaargemiddelde zegt of het eronder of erboven ligt.",
+                            "default": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "vl-datavis-panel",
+                    "description": "`vl-datavis-panel` zet rond één grafiek een kop, controls, een tabel en uitleg, altijd in dezelfde volgorde.",
+                    "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/widgets-datavis-panel-panel--documentatie",
+                    "attributes": [
+                        {
+                            "name": "custom-css",
+                            "description": "Custom CSS string.<br>Wordt toegevoegd aan de adoptedStyleSheets in de shadow DOM van de component.",
+                            "default": ""
+                        },
+                        {
+                            "name": "show-last-updated",
+                            "description": "Toont onder de grafiek wanneer de bron het laatst gemeten heeft, ook buiten de getoonde periode, bv. \"Laatst bijgewerkt: 7 dec 2026, 12:36 CET\". Ook op de PNG.<br>Enkel als de data het zegt: `meta.lastUpdated`, bij een SensorThings-bron het einde van `phenomenonTime` van de Datastreams.",
+                            "default": "false"
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "title",
+                            "description": "De kop: wat de lezer in de grafiek moet zien, bv. een `vl-title`. Kies het niveau met `type`, het uitzicht met `appearance`.<br>Ook de bestandsnaam van de PNG en CSV, en de titel op de PNG.",
+                            "default": ""
+                        },
+                        {
+                            "name": "subtitle",
+                            "description": "Wat, waar en wanneer, bv. een `vl-text annotation` met \"Jaargemiddelde, 2018-2024\". Leeg in een `vl-datavis`: het meetpunt en de periode van de bron, bv. \"Meetpunt Beringen, 1 dec 2025\".",
+                            "default": ""
+                        },
+                        {
+                            "name": "controls",
+                            "description": "Extra controls naast de kop. Ze worden vóór de standaardknoppen getoond.",
+                            "default": ""
+                        },
+                        {
+                            "name": "filters",
+                            "description": "De componenten die bepalen welke data de grafiek toont, bv. `vl-datavis-time-range`.<br>Ze worden onder de kop getoond.",
+                            "default": ""
+                        },
+                        {
+                            "name": "[default]",
+                            "description": "De grafiek.",
+                            "default": ""
+                        },
+                        {
+                            "name": "footnote",
+                            "description": "Een voetnoot onder de bron, bv. een `vl-text annotation small` met \"* In vergelijking met het jaargemiddelde\". Ook op de PNG.",
+                            "default": ""
+                        },
+                        {
+                            "name": "explanations",
+                            "description": "De uitleg onder de tabel, bv. `vl-datavis-reading-guide` of `vl-datavis-about`.",
+                            "default": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "vl-datavis-control-bar",
+                    "description": "`vl-datavis-control-bar` vervangt de standaardknoppen naast de kop van een [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie): bewaren als PNG en schermvullend. Gebruik\nhet enkel voor andere knoppen of een andere volgorde.",
+                    "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/widgets-datavis-panel-control-bar--documentatie",
+                    "attributes": [
+                        {
+                            "name": "custom-css",
+                            "description": "Custom CSS string.<br>Wordt toegevoegd aan de adoptedStyleSheets in de shadow DOM van de component.",
+                            "default": ""
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "[default]",
+                            "description": "De knoppen, bv. `vl-datavis-download-button` en `vl-datavis-fullscreen-button`.<br>Ze worden getoond in de volgorde van de HTML.",
+                            "default": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "vl-datavis-download-button",
+                    "description": "`vl-datavis-download-button` bewaart een [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie) als bestand: `png` (de grafiek met kop, eenheid en bron, om te delen) of `csv`\n(de cijfers zonder afronding, om mee te rekenen). Elk panel toont standaard een PNG-knop naast de kop en een CSV-knop\nbij de tabel.",
+                    "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/widgets-datavis-panel-download-button--documentatie",
+                    "attributes": [
+                        {
+                            "name": "custom-css",
+                            "description": "Custom CSS string.<br>Wordt toegevoegd aan de adoptedStyleSheets in de shadow DOM van de component.",
+                            "default": ""
+                        },
+                        {
+                            "name": "format",
+                            "description": "Het formaat van het bestand.<br>`png`: de grafiek met de titel, de ondertitel, de eenheid, de legende als die er staat, en de bron.<br>`csv`: de cijfers zonder afronding.",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'png' | 'csv'"
+                            },
+                            "default": "png"
+                        },
+                        {
+                            "name": "show-label",
+                            "description": "Toont de naam van de knop naast het icoon.",
+                            "default": "false"
+                        }
+                    ]
+                },
+                {
+                    "name": "vl-datavis-fullscreen-button",
+                    "description": "`vl-datavis-fullscreen-button` toont een [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie) schermvullend, handig bij veel meetpunten of op een klein scherm. Elk panel\ntoont deze knop standaard.",
+                    "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/widgets-datavis-panel-fullscreen-button--documentatie",
+                    "attributes": [
+                        {
+                            "name": "custom-css",
+                            "description": "Custom CSS string.<br>Wordt toegevoegd aan de adoptedStyleSheets in de shadow DOM van de component.",
+                            "default": ""
+                        },
+                        {
+                            "name": "show-label",
+                            "description": "Toont de naam van de knop naast het icoon.",
+                            "default": "false"
+                        }
+                    ]
+                },
+                {
+                    "name": "vl-datavis-reading-guide",
+                    "description": "`vl-datavis-reading-guide` toont \"Hoe lees je deze grafiek?\" onder de grafiek van een [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie). Leg uit wat niet\nvanzelfsprekend is, bv. wat een lijn voorstelt of wat een hoge waarde betekent.",
+                    "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/widgets-datavis-panel-reading-guide--documentatie",
+                    "attributes": [
+                        {
+                            "name": "custom-css",
+                            "description": "Custom CSS string.<br>Wordt toegevoegd aan de adoptedStyleSheets in de shadow DOM van de component.",
+                            "default": ""
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "[default]",
+                            "description": "De uitleg bij de grafiek, in HTML.<br>Zonder tekst wordt de component niet getoond.",
+                            "default": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "vl-datavis-about",
+                    "description": "`vl-datavis-about` toont \"Over deze data\" onder de grafiek van een [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie): de bron, de eenheid en open data, uit `meta`.\nEigen tekst in de component staat eronder.",
+                    "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/widgets-datavis-panel-about--documentatie",
+                    "attributes": [
+                        {
+                            "name": "custom-css",
+                            "description": "Custom CSS string.<br>Wordt toegevoegd aan de adoptedStyleSheets in de shadow DOM van de component.",
+                            "default": ""
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "[default]",
+                            "description": "Eigen uitleg over de data, bv. hoe of waar er gemeten werd.",
+                            "default": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "vl-chart-line",
+                    "description": "`vl-chart-line` toont hoe een waarde verandert, bv. de concentratie per jaar op een aantal meetpunten: één lijn per\nreeks, met de naam en de laatste waarde aan het einde van de lijn. Zet de grafiek in een [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie) voor een kop, tabel en\nuitleg.",
+                    "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/widgets-datavis-chart-chart-line--documentatie",
+                    "attributes": [
+                        {
+                            "name": "custom-css",
+                            "description": "Custom CSS string.<br>Wordt toegevoegd aan de adoptedStyleSheets in de shadow DOM van de component.",
+                            "default": ""
+                        },
+                        {
+                            "name": "stream",
+                            "description": "De naam van één meetreeks uit de bron van `vl-datavis`, bv. de `name` van een SensorThings-Datastream. Witruimte telt als één spatie: een afgebroken attribuut werkt ook.<br>Zonder `stream` toont de grafiek alle meetreeksen samen.",
+                            "default": ""
+                        }
+                    ],
+                    "js": {
+                        "properties": [
+                            {
+                                "name": "model",
+                                "description": "De data die de grafiek toont. Een object met `meta` (de bronnen, de assen en de eenheid) en `series` (per reeks een naam en de x- en y-waarden).<br>Deze property kan je enkel via JavaScript instellen, niet als attribuut.",
+                                "type": "ChartModel"
+                            }
+                        ],
+                        "events": [
+                            {
+                                "name": "vl-chart-change",
+                                "description": "Afgevuurd als de toestand van de grafiek verandert: bij het laden, bij nieuwe data, als er geen data is of bij een fout.",
+                                "type": "{ status: 'loading' | 'data' | 'partial' | 'empty' | 'error' }"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "vl-chart-reference",
+                    "description": "`vl-chart-reference` tekent een referentielijn in de grafiek, bv. een norm of streefwaarde, zodat de lezer ziet of de\nmetingen erboven of eronder liggen.",
+                    "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/widgets-datavis-chart-chart-reference--documentatie",
+                    "attributes": [
+                        {
+                            "name": "custom-css",
+                            "description": "Custom CSS string.<br>Wordt toegevoegd aan de adoptedStyleSheets in de shadow DOM van de component.",
+                            "default": ""
+                        },
+                        {
+                            "name": "value",
+                            "description": "De waarde op de waarde-as, in de eenheid van de data, bv. `0.4` voor 0,4 µT.<br>Zonder geldige waarde wordt er geen lijn getekend en verschijnt er een waarschuwing in de console.",
+                            "default": ""
+                        },
+                        {
+                            "name": "label",
+                            "description": "Beschrijft wat de waarde betekent, bv. \"Vlaamse streefwaarde\".<br>Het label wordt linksboven de lijn getoond, samen met de waarde.",
+                            "default": ""
+                        },
+                        {
+                            "name": "extend-axis",
+                            "description": "Verlengt de waarde-as tot de referentielijn zichtbaar is.<br>Indien niet aanwezig en de lijn ligt buiten de data, wordt ze als notitie boven de grafiek getoond, bv. \"↑ EU-referentieniveau: 100 µT\".",
+                            "default": "false"
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}

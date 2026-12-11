@@ -1,0 +1,145 @@
+{
+    "widgets-datavis-chart-chart-line": {
+        "name": "chart-line",
+        "docs": "widgets-datavis-chart-chart-line--documentatie",
+        "condition": {
+            "base": "LitElement",
+            "generation": "v3-next",
+            "css": "Flux",
+            "tests": ["Jest", "Component"],
+            "documentation": "uitgebreid",
+            "wcag": "TODO",
+            "jiraMeta": "geen"
+        }
+    },
+    "widgets-datavis-chart-chart-reference": {
+        "name": "chart-reference",
+        "docs": "widgets-datavis-chart-chart-reference--documentatie",
+        "condition": {
+            "base": "LitElement",
+            "generation": "v3-next",
+            "css": "Flux",
+            "tests": ["Jest", "Component"],
+            "documentation": "uitgebreid",
+            "wcag": "TODO",
+            "jiraMeta": "geen"
+        }
+    },
+    "widgets-datavis-panel-panel": {
+        "name": "panel",
+        "docs": "widgets-datavis-panel-panel--documentatie",
+        "condition": {
+            "base": "LitElement",
+            "generation": "v3-next",
+            "css": "Flux",
+            "tests": ["Component"],
+            "documentation": "uitgebreid",
+            "wcag": "TODO",
+            "jiraMeta": "geen"
+        }
+    },
+    "widgets-datavis-panel-control-bar": {
+        "name": "control-bar",
+        "docs": "widgets-datavis-panel-control-bar--documentatie",
+        "condition": {
+            "base": "LitElement",
+            "generation": "v3-next",
+            "css": "Flux",
+            "tests": ["Jest", "Component"],
+            "documentation": "uitgebreid",
+            "wcag": "TODO",
+            "jiraMeta": "geen"
+        }
+    },
+    "widgets-datavis-panel-download-button": {
+        "name": "download-button",
+        "docs": "widgets-datavis-panel-download-button--documentatie",
+        "condition": {
+            "base": "LitElement",
+            "generation": "v3-next",
+            "css": "Flux",
+            "tests": ["Jest", "Component"],
+            "documentation": "uitgebreid",
+            "wcag": "TODO",
+            "jiraMeta": "geen"
+        }
+    },
+    "widgets-datavis-panel-fullscreen-button": {
+        "name": "fullscreen-button",
+        "docs": "widgets-datavis-panel-fullscreen-button--documentatie",
+        "condition": {
+            "base": "LitElement",
+            "generation": "v3-next",
+            "css": "Flux",
+            "tests": ["Component"],
+            "documentation": "uitgebreid",
+            "wcag": "TODO",
+            "jiraMeta": "geen"
+        }
+    },
+    "widgets-datavis-panel-about": {
+        "name": "about",
+        "docs": "widgets-datavis-panel-about--documentatie",
+        "condition": {
+            "base": "LitElement",
+            "generation": "v3-next",
+            "css": "Flux",
+            "tests": ["Jest", "Component"],
+            "documentation": "uitgebreid",
+            "wcag": "TODO",
+            "jiraMeta": "geen"
+        }
+    },
+    "widgets-datavis-panel-key-figures": {
+        "name": "key-figures",
+        "docs": "widgets-datavis-panel-key-figures--documentatie",
+        "condition": {
+            "base": "LitElement",
+            "generation": "v3-next",
+            "css": "Flux",
+            "tests": ["Jest", "Component", "Storybook"],
+            "documentation": "uitgebreid",
+            "wcag": "TODO",
+            "jiraMeta": "geen"
+        }
+    },
+    "widgets-datavis-panel-reading-guide": {
+        "name": "reading-guide",
+        "docs": "widgets-datavis-panel-reading-guide--documentatie",
+        "condition": {
+            "base": "LitElement",
+            "generation": "v3-next",
+            "css": "Flux",
+            "tests": ["Component"],
+            "documentation": "uitgebreid",
+            "wcag": "TODO",
+            "jiraMeta": "geen"
+        }
+    },
+    "widgets-datavis-datavis": {
+        "name": "datavis",
+        "docs": "widgets-datavis-datavis--documentatie",
+        "condition": {
+            "base": "LitElement",
+            "generation": "v3-next",
+            "css": "Flux",
+            "tests": ["Jest", "Component"],
+            "documentation": "uitgebreid",
+            "wcag": "TODO",
+            "jiraMeta": "geen"
+        }
+    },
+    "widgets-datavis-panel-time-range": {
+        "name": "time-range",
+        "docs": "widgets-datavis-panel-time-range--documentatie",
+        "condition": {
+            "base": "LitElement",
+            "generation": "v3-next",
+            "css": "Flux",
+            "tests": ["Jest", "Component"],
+            "documentation": "uitgebreid",
+            "wcag": "TODO",
+            "jiraMeta": "geen"
+        }
+    }
+}
