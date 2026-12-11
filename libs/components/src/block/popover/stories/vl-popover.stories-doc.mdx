@@ -75,6 +75,9 @@ Het gebruik van het vl-popover component als tooltip is **deprecated**. Gebruik 
 Je kan een lijst van acties toevoegen aan de popover en een actie markeren als het huidige item met `selected`, bv. de
 huidige pagina of de laatst gekozen weergave. Een schermlezer leest dat via `aria-current`.
 
+Een destructieve actie, zoals Verwijderen, duid je aan met `error`: label en icoon worden dan rood, maar het label moet
+zelf zeggen wat de actie doet, want een schermlezer meldt de kleur niet.
+
 <Canvas of={VlPopoverStories.PopoverActions} />
 
 Hieronder vind je een voorbeeld implementatie met LitElement:
@@ -128,7 +131,7 @@ Een lijst van acties kan visueel opgesplitst worden adhv de horizontale regel: `
     <vl-popover-action icon="pin">Vind locatie</vl-popover-action>
     <hr class="vl-separator" />
     <vl-popover-action icon="save">Bewaren</vl-popover-action>
-    <vl-popover-action icon="trash">Verwijderen</vl-popover-action>
+    <vl-popover-action icon="trash" error>Verwijderen</vl-popover-action>
 </vl-popover-action-list>`}
 />
 <Canvas of={VlPopoverStories.PopoverActionsDivider} />
