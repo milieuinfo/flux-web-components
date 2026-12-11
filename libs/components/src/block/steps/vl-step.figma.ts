@@ -2,7 +2,7 @@
 // source=libs/components/src/block/steps/vl-step.component.ts
 // component=VlStepComponent
 // code-only vl-duration-step: selected
-// code-only vl-step: heading-level, icon-aria-label, last-step-no-line, timeline-aria-label
+// code-only vl-step: heading-id, heading-level, icon-aria-label, last-step-no-line, timeline-aria-label
 import figma from 'figma';
 import { booleanProperty } from '../../../../../resources/code-connect/boolean-property';
 import { escapeHtml } from '../../../../../resources/code-connect/escape-html';
@@ -15,7 +15,8 @@ const instance = figma.selectedInstance;
 // datzelfde element met het attribuut `interactive`.
 // `size` (M/S) heeft geen code-equivalent. `toggle-opened` (INSTANCE_SWAP) is het interne accordion-icoon.
 // `open` mapt op `default-open` (enkel zinvol samen met `toggleable`).
-// `heading-level`, `icon-aria-label`, `timeline-aria-label` en `last-step-no-line` hebben geen Figma-equivalent.
+// `heading-id`, `heading-level`, `icon-aria-label`, `timeline-aria-label` en `last-step-no-line` hebben geen
+// Figma-equivalent.
 // Een bestand met een oudere versie van de library kan properties missen. De getters geven dan een foutobject terug
 // in plaats van `undefined`, en dat object heeft zelf een veld `type` ("ERROR"); daarom eerst de controle op
 // `instance.properties`, en de vergelijkingen met `true`.

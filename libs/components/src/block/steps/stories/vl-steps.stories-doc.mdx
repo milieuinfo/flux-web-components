@@ -68,7 +68,7 @@ element te staan. Plaats hem daarvoor in de `<vl-step>` met het slot "duration".
 ```
 <Canvas of={VlStepsStories.StepsTimeline} />
 
-##### Interactieve tijdlijn
+##### Interactieve duration steps
 
 Standaard heeft elke `<vl-duration-step>` een zwarte stip. Zijn de stappen navigeerbaar (bijvoorbeeld
 links naar een eerdere toestand), markeer ze dan met het `interactive`-attribuut: hun stip krijgt de
@@ -113,12 +113,38 @@ of de volledige datum bevatten.
 Om de logische volgorde van de pagina headings te respecteren kan je een `heading-level` meegeven. Hiermee kan je ipv
 de standaard `<h3>`-heading, `<h1>` tot `<h6>` laten renderen.
 
+### heading-id
+
+Geef een `heading-id` mee om een stap op te nemen in de automatische inhoudstafel van
+[vl-side-navigation-next](/docs/components-block-next-side-navigation--documentatie): die scant de pagina op
+headings met een `id`, en de heading van een stap heeft er standaard geen.
+
+```html
+<vl-step heading-id="stap-1">
+    <span slot="title">Stap 1: eerste actie</span>
+</vl-step>
+```
+
+Zet dus geen eigen `<h3 slot="title" id="stap-1">` in het `title` slot: dat geeft een heading in een heading,
+en bij `toggleable` ook een heading in een knop.
+
+De `id` komt in de shadow DOM van de stap. De inhoudstafel scrollt met JavaScript en werkt dus wel, maar
+navigatie via de URL (`pagina#stap-1`) bereikt de stap niet: een browser zoekt het fragment enkel in het
+hoofddocument.
+
+Zie het voorbeeld
+[side navigation layout met steps](/story/components-block-next-side-navigation-layout--side-navigation-layout-with-steps).
+
 ### aria-current
 
 Een `<vl-duration-step>` met het `selected`-attribuut krijgt `aria-current="true"`, zodat een screenreader de
 geselecteerde toestand herkent.
 
 ### toggleable
+
+Bij een `toggleable` stap is de volledige header klikbaar: de knop ligt over de titel, de subtitel en het icoon. Zet
+daarom geen links of andere interactieve elementen in de `title`, `title-annotation` of `subtitle` slot: een klik
+erop opent of sluit de stap, in plaats van de link te volgen.
 
 De inhoud van een gesloten `toggleable` step blijft vindbaar via de zoekfunctie van de browser (Ctrl+F of Cmd+F).
 Vindt de browser een resultaat in die inhoud, dan klapt de step open en wordt het `vl-on-toggle` event afgevuurd.

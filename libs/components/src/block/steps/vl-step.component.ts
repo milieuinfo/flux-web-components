@@ -16,6 +16,7 @@ export class VlStepComponent extends BaseLitElement {
     private toggleable = false;
     private defaultOpen = false;
     headingLevel: string = '3';
+    private headingId: string = '';
     private iconAriaLabel: string = '';
     private timelineAriaLabel: string = '';
     public line = false;
@@ -51,6 +52,7 @@ export class VlStepComponent extends BaseLitElement {
             toggleable: { type: Boolean, reflect: true },
             defaultOpen: { type: Boolean, attribute: 'default-open', reflect: true },
             headingLevel: headingLevelProperty,
+            headingId: { type: String, attribute: 'heading-id' },
             iconAriaLabel: { type: String, attribute: 'icon-aria-label', reflect: true },
             timelineAriaLabel: { type: String, attribute: 'timeline-aria-label', reflect: true },
             open: { type: Boolean, reflect: true, attribute: false },
@@ -181,18 +183,24 @@ export class VlStepComponent extends BaseLitElement {
     private getAccordionStepHeaderTemplate(): TemplateResult {
         const stepHeaderTitleTemplate = this.getStepHeaderTitleTemplate();
 
+        // De kop staat buiten de knop, zodat hij als kop in de structuur van de pagina meetelt. De knop rekt zich via
+        // CSS uit over de volledige header-box, zodat de klikzone gelijk blijft.
         return html`
-            <button
-                class="vl-step__header js-vl-accordion__toggle"
-                aria-expanded="${this.accordion.isExpanded}"
-                aria-controls="content"
-                @click=${() => this.accordion.toggle()}
-            >
+            <div class="vl-step__header">
                 ${stepHeaderTitleTemplate}
-                <div class="vl-step__header__info" aria-hidden="true">
-                    <vl-icon class="vl-step__accordion-toggle" icon="nav-down"></vl-icon>
-                </div>
-            </button>
+                <button
+                    class="vl-step__toggle js-vl-accordion__toggle"
+                    aria-expanded="${this.accordion.isExpanded}"
+                    aria-controls="content"
+                    aria-labelledby="vl-step-title"
+                    aria-describedby="vl-step-subtitle"
+                    @click=${() => this.accordion.toggle()}
+                >
+                    <div class="vl-step__header__info" aria-hidden="true">
+                        <vl-icon class="vl-step__accordion-toggle" icon="nav-down"></vl-icon>
+                    </div>
+                </button>
+            </div>
         `;
     }
 
@@ -209,12 +217,12 @@ export class VlStepComponent extends BaseLitElement {
         `;
 
         const tag = this.heading.tag;
-        const headingTemplate = staticHtml`<${tag} class="vl-step__title">${titleContent}</${tag}>`;
+        const headingTemplate = staticHtml`<${tag} class="vl-step__title" id=${ifDefined(this.headingId || undefined)}><span id="vl-step-title">${titleContent}</span></${tag}>`;
 
         return html`
             <div class="vl-step__header__titles">
                 ${headingTemplate}
-                <p class="vl-step__subtitle">
+                <p class="vl-step__subtitle" id="vl-step-subtitle">
                     <slot name="subtitle"></slot>
                 </p>
             </div>
