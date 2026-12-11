@@ -153,6 +153,17 @@ const calendarSnapshotOptions = {
     customDiffConfig: { threshold: 0.15 },
 };
 
+const realPressKey = (key: string) => {
+    (['keyDown', 'keyUp'] as const).forEach((type) => {
+        cy.then(() =>
+            Cypress.automation('remote:debugger:protocol', {
+                command: 'Input.dispatchKeyEvent',
+                params: { type, key, text: type === 'keyDown' ? key : undefined },
+            }),
+        );
+    });
+};
+
 const shouldOpenCalendar = () => {
     cy.get('vl-datepicker').shadow().find('button#toggle-calendar').click();
     cy.get('vl-datepicker').shadow().find('.flatpickr-calendar').should('be.visible');
@@ -1866,6 +1877,18 @@ describe('cypress-component - form components - vl-datepicker - keyboard navigat
         cy.get('vl-datepicker').shadow().find('input.vl-input-field').first().focus().type('15042024');
         cy.get('vl-datepicker').should('have.value', '2024-04-15');
         cy.checkA11y('vl-datepicker');
+    });
+
+    // `.type()` simuleert events vanuit JavaScript: de update van Lit loopt dan pas na alle input-listeners. Bij echte
+    // browser-input (hier via het Chrome DevTools Protocol) loopt ze tussen twee listeners in.
+    it('should keep the first typed digit as typed when format is set', () => {
+        cy.mount(html`<vl-datepicker format="d.m.Y" inline-positioning label="date"></vl-datepicker>`);
+
+        cy.get('vl-datepicker').shadow().find('input.vl-input-field').focus();
+        realPressKey('1');
+
+        cy.get('vl-datepicker').shadow().find('input.vl-input-field').should('have.value', '1');
+        cy.get('vl-datepicker').should('have.value', '1');
     });
 
     it('should close calendar with Escape key', () => {
