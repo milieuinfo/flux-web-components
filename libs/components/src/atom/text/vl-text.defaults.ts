@@ -7,4 +7,5 @@ export const textDefaults = {
     error: false as boolean,
     annotation: false as boolean,
     small: false as boolean,
+    maxLines: undefined as number | undefined,
 } as const;
