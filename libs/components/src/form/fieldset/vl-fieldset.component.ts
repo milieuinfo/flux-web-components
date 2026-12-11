@@ -15,7 +15,7 @@ export class VlFieldsetComponent extends BaseLitElement {
     private legendText = '';
 
     static get styles(): CSSResult[] {
-        return [...vlLayoutStyles, fieldsetStyles, vlFormLabelComponentStyles];
+        return [...vlLayoutStyles, vlFormLabelComponentStyles, fieldsetStyles];
     }
 
     static get properties(): PropertyDeclarations {
