@@ -70,7 +70,7 @@ export const vlButtonStyles = (element: VlButtonElementType = 'button', selector
 
             &.secondary {
                 color: var(--vl-color--action);
-                background-color: transparent;
+                background-color: var(--vl-button-secondary-background-color, transparent);
                 border: ${unsafeCSS(borderWidth)} solid currentColor;
                 transition: color 0.2s, border-color 0.2s;
 
@@ -142,7 +142,7 @@ export const vlButtonStyles = (element: VlButtonElementType = 'button', selector
 
                 &.secondary {
                     color: var(--vl-color--error);
-                    background-color: transparent;
+                    background-color: var(--vl-button-secondary-background-color, transparent);
 
                     &:visited {
                         color: var(--vl-color--error);

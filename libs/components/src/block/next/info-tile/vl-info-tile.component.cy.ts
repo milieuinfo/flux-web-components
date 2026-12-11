@@ -1,9 +1,10 @@
 import { registerWebComponents } from '@domg-wc/common';
 import { html } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
+import { VlButtonComponent } from '../../../atom/button';
 import { VlInfoTileComponent } from './vl-info-tile.component';
 
-registerWebComponents([VlInfoTileComponent]);
+registerWebComponents([VlInfoTileComponent, VlButtonComponent]);
 
 const slots = `
     <span slot="trigger">Broos Deprez</span>
@@ -277,6 +278,15 @@ describe('cypress-component - block components - vl-info-tile-next - toetsenbord
 
             shadow().find('[part~="base"]').should('have.class', className);
         });
+    });
+
+    it('should give a secondary button in an alt info tile a white background', () => {
+        mountInfoTile('type="alt"', '<div slot="content"><vl-button secondary>Annuleren</vl-button></div>');
+
+        cy.get('vl-info-tile-next vl-button')
+            .shadow()
+            .find('button')
+            .should('have.css', 'background-color', 'rgb(255, 255, 255)');
     });
 
     it('should not fire events on the first render', () => {

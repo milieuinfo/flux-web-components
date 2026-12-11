@@ -18,6 +18,7 @@ export const vlAccordionFluxStyles: CSSResult = css`
     :host(.vl-accordion--alt-background) {
         display: block;
         background-color: var(--vl-color--background-alt, #f7f9fc);
+        --vl-button-secondary-background-color: var(--vl-color--white);
     }
 
     .vl-accordion:not(.js-vl-accordion--open) .vl-accordion__content {
