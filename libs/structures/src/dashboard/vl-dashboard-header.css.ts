@@ -7,7 +7,7 @@ export const vlDashboardHeaderStyles: CSSResult = css`
         display: block;
         position: sticky;
         top: var(--vl-dashboard-header-sticky-top, 0);
-        z-index: 1;
+        z-index: var(--vl-z-layer--dashboard-header, 1000);
         background-color: var(--vl-color--background-default);
     }
 
