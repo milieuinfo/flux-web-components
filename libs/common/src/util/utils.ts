@@ -41,14 +41,26 @@ export const defineWebComponent = (constructor: Function, tagName: string, optio
     }
 };
 
+// Een script-element heeft geen betrouwbare "al geladen"-vlag: zonder deze cache beschouwt een tweede aanroep voor
+// hetzelfde id een nog ladend script als klaar, en loopt de aanroeper verder op een script dat nog niets gezet heeft.
+const awaitedScripts = new Map<string, { element: HTMLScriptElement; loaded: Promise<void> }>();
+
 /**
- * Asynchroon een script downloaden maar synchroon in volgorde uitvoeren.
+ * Asynchroon een script downloaden maar synchroon in volgorde uitvoeren. Een tweede aanroep met hetzelfde id wacht
+ * hetzelfde script af in plaats van opnieuw te laden.
  *
  * @param {String} id - script id
  * @param {String} src - script src path
- * @return {void}
+ * @return {Promise} resolved zodra het script geladen is
  */
 export const awaitScript = (id: string, src: string): Promise<void> => {
+    const awaited = awaitedScripts.get(id);
+
+    // de cache geldt enkel zolang het script in het document staat, zodat een verwijderde tag opnieuw geladen wordt
+    if (awaited?.element.isConnected) {
+        return awaited.loaded;
+    }
+
     if (document.head.querySelector(`script#${id}`)) {
         console.warn(`script with id '${id}' is already loaded`);
         return Promise.resolve();
@@ -68,6 +80,7 @@ export const awaitScript = (id: string, src: string): Promise<void> => {
         };
     });
 
+    awaitedScripts.set(id, { element: script, loaded: promise });
     document.head.appendChild(script);
     return promise;
 };

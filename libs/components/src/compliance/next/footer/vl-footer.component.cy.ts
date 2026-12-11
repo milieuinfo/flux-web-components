@@ -50,6 +50,9 @@ afterEach(() => {
     document.querySelector('#footer__container')?.remove();
     // Weg met de client van deze test, anders is de wachtvoorwaarde in mountDefault meteen voldaan.
     delete (window as unknown as Record<string, unknown>).globalFooterClient;
+    // Een regressie mount zonder doelelement: de widget hangt dan onderaan body en overleeft de opkuis van de
+    // container, waardoor de volgende test een landmark te veel ziet.
+    document.querySelector('body > .vlw__footer')?.remove();
 });
 
 describe('cypress-component - compliance components - vl-footer-next - default', () => {
@@ -130,17 +133,175 @@ describe('cypress-component - compliance components - vl-footer-next - sticky fo
     });
 });
 
+describe('cypress-component - compliance components - vl-footer-next - contentinfo landmark', () => {
+    const WIDGET_IN_CONTAINER = '#footer__container #footer > .vlw__footer';
+
+    it('should mount the widget in the footer container', () => {
+        mountDefault(props);
+
+        cy.get(WIDGET_IN_CONTAINER).should('have.length', 1);
+        shouldHaveSingleFooterLandmark();
+    });
+
+    it('should keep one footer landmark when the component is removed and added again after loading', () => {
+        mountDefault(props);
+        cy.get(WIDGET_IN_CONTAINER).should('exist');
+
+        remountFooter();
+
+        cy.get(WIDGET_IN_CONTAINER).should('have.length', 1);
+        shouldHaveSingleFooterLandmark();
+    });
+
+    it('should keep the widget mounted when the unmount of a removal after loading finishes after adding it again', () => {
+        mountDefault(props);
+        cy.get(WIDGET_IN_CONTAINER).should('exist');
+
+        remountFooter();
+        cy.window().its('globalFooterClient.unmountedCount').should('eq', 1);
+
+        cy.get(WIDGET_IN_CONTAINER).should('have.length', 1);
+        shouldHaveSingleFooterLandmark();
+    });
+
+    it('should keep the widget mounted when the unmount of a removal after loading finishes after adding a new component', () => {
+        mountDefault(props);
+        cy.get(WIDGET_IN_CONTAINER).should('exist');
+
+        replaceFooter();
+        cy.window().its('globalFooterClient.unmountedCount').should('eq', 1);
+
+        cy.get(WIDGET_IN_CONTAINER).should('have.length', 1);
+        shouldHaveSingleFooterLandmark();
+    });
+
+    it('should not mount the widget when the component is removed while the script is loading', () => {
+        interceptSlowWidgetScript();
+        cy.mount(footerTemplate());
+        cy.get('vl-footer-next').then(($footer) => $footer[0].remove());
+
+        cy.wait('@slowWidgetScript');
+        cy.window().its('globalFooterClient').should('exist');
+
+        cy.get('.vlw__footer').should('not.exist');
+        cy.get('#footer__container').should('not.exist');
+        cy.get('[role="contentinfo"]').should('not.exist');
+    });
+
+    it('should keep one footer landmark when the component is removed and added again while the script is loading', () => {
+        interceptSlowWidgetScript();
+        cy.mount(footerTemplate());
+        remountFooter();
+
+        cy.wait('@slowWidgetScript');
+
+        cy.get(WIDGET_IN_CONTAINER).should('have.length', 1);
+        shouldHaveSingleFooterLandmark();
+    });
+});
+
+const footerTemplate = () => html`
+    <body>
+        <vl-footer-next identifier=${props.identifier}></vl-footer-next>
+    </body>
+`;
+
+/**
+ * Vertraagt het widget-script zodat een test het component kan verwijderen terwijl het laden nog bezig is. Cypress
+ * matcht de laatst geregistreerde route eerst, dus dit overschrijft de intercept van de root-beforeEach.
+ */
+const interceptSlowWidgetScript = () => {
+    const slowWidgetScript = { ...stubWidgetScript(), delay: 1000 };
+
+    return cy.intercept('GET', /widgets.*vlaanderen\.be.*entry/, slowWidgetScript).as('slowWidgetScript');
+};
+
+/** Verwijdert het component en zet het daarna terug op dezelfde plaats, zoals een host die zijn template her-rendert. */
+const remountFooter = () =>
+    cy.get('vl-footer-next').then(($footer) => {
+        const footer = $footer[0];
+        const parent = footer.parentElement as HTMLElement;
+
+        footer.remove();
+        parent.append(footer);
+    });
+
+/** Vervangt het component door een nieuw element op dezelfde plaats, zoals een router-outlet of *ngIf. */
+const replaceFooter = () =>
+    cy.get('vl-footer-next').then(($footer) => {
+        const footer = $footer[0];
+        const parent = footer.parentElement as HTMLElement;
+        const newFooter = document.createElement('vl-footer-next');
+
+        newFooter.setAttribute('identifier', props.identifier);
+        footer.remove();
+        parent.append(newFooter);
+    });
+
+const shouldHaveSingleFooterLandmark = () => {
+    cy.get('#footer__container').should('have.length', 1);
+    cy.get('body > footer').should('have.length', 1);
+    cy.get('[role="contentinfo"]').should('not.exist');
+
+    cy.injectAxe();
+    cy.checkA11y('#footer__container');
+};
+
 /**
  * Vervangt het widget-script: het echte script zet window.globalFooterClient klaar en meldt via een window-event dat de
- * widget gemount is. Meer heeft de component niet nodig.
+ * widget gemount is.
+ *
+ * mount() volgt de gedocumenteerde widget-API: met een doelelement rendert de widget daarin zonder eigen landmark,
+ * zonder doelelement onderaan body met een eigen role="contentinfo". Zo valt aan de DOM af te lezen waarmee er gemount
+ * is, en faalt een regressie die opnieuw zonder doelelement mount op de landmark-checks.
+ *
+ * unmount() is async zoals de echte client: hij ruimt de dan gemounte widget pas op bij het resolven en telt daarna in
+ * unmountedCount, zodat een test kan wachten tot de unmount afgerond is.
+ *
+ * Alles staat in een IIFE met var-declaraties: elke test voert dit script opnieuw uit in hetzelfde window, en een
+ * let/const op het hoogste niveau geeft dan een 'already declared'-fout.
  */
 const stubWidgetScript = () => ({
     statusCode: 200,
     headers: { 'Content-Type': 'application/javascript' },
     body: `
-        window.globalFooterClient = {
-            mount: () => Promise.resolve(),
-        };
-        window.dispatchEvent(new Event('widget.global_footer.mounted'));
+        (function () {
+            var widgetRoot = null;
+
+            window.globalFooterClient = {
+                mount: function (element) {
+                    widgetRoot = document.createElement(element ? 'div' : 'footer');
+                    widgetRoot.className = 'vlw__footer';
+                    widgetRoot.innerHTML = '<a href="https://www.vlaanderen.be">Vlaanderen</a>';
+
+                    if (element) {
+                        element.append(widgetRoot);
+                    } else {
+                        widgetRoot.setAttribute('role', 'contentinfo');
+                        document.body.append(widgetRoot);
+                    }
+
+                    return Promise.resolve(true);
+                },
+                unmount: function () {
+                    var client = this;
+
+                    return new Promise(function (resolve) {
+                        setTimeout(function () {
+                            if (widgetRoot) {
+                                widgetRoot.remove();
+                                widgetRoot = null;
+                            }
+
+                            client.unmountedCount += 1;
+                            resolve(true);
+                        }, 100);
+                    });
+                },
+                unmountedCount: 0,
+            };
+
+            window.dispatchEvent(new Event('widget.global_footer.mounted'));
+        })();
     `,
 });
