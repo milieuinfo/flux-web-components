@@ -9,7 +9,7 @@ import * as VlCookieConsentStories from './vl-cookie-consent.stories';
 ## Doel
 
 De cookie consent kan gebruikt worden om de gebruiker te informeren over al de cookies die gebruikt worden.
-Daarnaast kunnen er mits toestemming van de gebruiker analytics worden toegepast.
+Daarnaast kiest de gebruiker hoeveel statistieken de toepassing over zijn bezoek mag bijhouden.
 
 
 ## Voorbeeld
@@ -23,6 +23,171 @@ import { VlCookieConsent } from '@domg-wc/components/compliance';
 ```
 
 <Canvas of={VlCookieConsentStories.CookieConsentDefault} />
+
+
+## Statistieken
+
+Met `analytics-level` biedt de toepassing de gebruiker een keuze voor statistieken aan. Er zijn 3 niveaus:
+
+<table>
+    <thead>
+        <tr>
+            <th scope="col">Niveau</th>
+            <th scope="col">Waarde</th>
+            <th scope="col">Wat Matomo meet</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Geen statistieken</td>
+            <td><code>none</code></td>
+            <td>Niets: Matomo laadt niet.</td>
+        </tr>
+        <tr>
+            <td>Anonieme statistieken</td>
+            <td><code>minimal</code></td>
+            <td>1 pageview per geladen pagina, zonder cookies.</td>
+        </tr>
+        <tr>
+            <td>Uitgebreide statistieken</td>
+            <td><code>detailed</code></td>
+            <td>
+                Pageviews, ook bij elk <code>hashchange</code> event, klikken op uitgaande links en downloads (ook in de
+                shadow DOM van web-componenten) en de cookies <code>_pk_id</code>, <code>_pk_ses</code> en
+                <code>_pk_ref</code>, die de browser herkennen bij een volgend bezoek.
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+```html
+<vl-cookie-consent
+    analytics-level="detailed"
+    matomo-id="1"
+    matomo-url="https://stats.example.com/"
+></vl-cookie-consent>
+```
+
+- `analytics-level` is het hoogste niveau dat de toepassing aanbiedt: `minimal` of `detailed`. De gebruiker kiest in de
+  modal een niveau tot en met dat niveau. Zonder `analytics-level` is er geen keuze en laadt Matomo niet, ook niet met
+  `matomo-id` en `matomo-url`.
+- `analytics-default-level` is het niveau dat vooraf aangevinkt is en geldt zolang de gebruiker geen keuze bewaarde.
+  Zonder dit attribuut is dat `analytics-level`. Stem het standaardniveau af met de functionaris voor
+  gegevensbescherming (DPO): met `detailed` zet Matomo al cookies voor de gebruiker een keuze maakte.
+- `matomo-id` en `matomo-url` zijn het site-id en de URL van de Matomo-omgeving, met een `/` op het einde. Matomo volgt
+  dan het niveau dat de gebruiker kiest, ook als die zijn keuze later wijzigt.
+- De keuze wordt bewaard in de cookie `vl-cookie-consent-analytics-level`. Biedt de toepassing statistieken aan en is
+  er nog geen keuze bewaard, dan opent de modal, ook als de gebruiker eerder al toestemming gaf.
+- De gebruiker wijzigt zijn keuze via `open()`, bv. vanuit een link "Cookie-instellingen" in de footer. `reset()`
+  verwijdert de keuze: dan geldt opnieuw het standaardniveau.
+- `vl-cookie-consent` leest de attributen wanneer het aan de pagina toegevoegd wordt: zet ze dus meteen.
+
+<Canvas of={VlCookieConsentStories.CookieConsentAnalytics} />
+
+### Het niveau in de toepassing
+
+Het niveau dat nu geldt, staat in de property `analyticsLevel`. Bij elke wijziging, na "Bewaar keuze" of `reset()`,
+vuurt het event `vl-analytics-level-change`, met het nieuwe niveau in `event.detail.level`. Zo stemt de toepassing haar
+eigen metingen af op de keuze, bv. een Matomo event enkel bij `detailed`:
+
+```js
+const cookieConsent = document.querySelector('vl-cookie-consent');
+
+if (cookieConsent.analyticsLevel === 'detailed') {
+    window._paq.push(['trackEvent', 'Aanvraag', 'Aanvraag ingediend']);
+}
+
+cookieConsent.addEventListener('vl-analytics-level-change', (event) => {
+    console.log('Nieuw niveau:', event.detail.level);
+});
+```
+
+Laadt de toepassing Matomo zelf, laat dan `matomo-id` en `matomo-url` weg en stem Matomo op dezelfde manier af op het
+niveau.
+
+### Een andere keuze tijdens het bezoek
+
+Wijzigt de gebruiker zijn keuze, dan volgt Matomo meteen:
+
+- naar `none`: Matomo verstuurt niets meer en verwijdert zijn cookies. Kiest de gebruiker tijdens hetzelfde bezoek
+  opnieuw statistieken, dan verstuurt Matomo ook de metingen die het intussen bijhield, zoals klikken op links.
+- van `detailed` naar `minimal`: Matomo verwijdert zijn cookies en de pageviews bij een `hashchange` event stoppen. Matomo
+  logt klikken op links in de light DOM wel nog, zonder cookies, tot de pagina herladen wordt.
+
+
+## Matomo link tracking in web-componenten
+
+Matomo vindt links enkel in de light DOM: een klik op een link in de shadow DOM van een web-component, zoals bij
+`vl-spotlight`, `vl-document` of `vl-link`, logt Matomo zelf niet. Bij het niveau `detailed` logt `vl-cookie-consent`
+ook die klikken.
+
+Laadt de toepassing Matomo zelf, activeer de optie dan met `enableMatomoShadowDomLinkTracking()`:
+
+```js
+import { enableMatomoShadowDomLinkTracking } from '@domg-wc/components/compliance';
+
+enableMatomoShadowDomLinkTracking();
+```
+
+Dat werkt als de toepassing Matomo via `window._paq` configureert, zoals in de standaard snippet van Matomo. Het werkt
+niet met een tracker die de toepassing zelf aanmaakt met `Matomo.getTracker()`. De optie blijft actief tot de pagina
+herladen wordt.
+
+De optie geldt voor elke link in een open shadow DOM op de pagina: de links in Flux-componenten, maar ook die in de
+eigen web-componenten van de toepassing.
+
+### Wat wordt gelogd
+
+Voor een link zonder Matomo class beslist Matomo zelf of het om een uitgaande link of een download gaat. De instellingen
+`setDomains` en `setDownloadExtensions` van de toepassing blijven dus gelden, en een link met een `download` attribuut,
+zoals in `vl-document`, wordt gelogd als download.
+
+De optie logt een gewone klik, een klik met de middelste muisknop en het openen van het contextmenu op de link, zoals
+Matomo dat standaard voor links in de light DOM doet. Ze staat los van `enableLinkTracking`: roept de toepassing
+`enableLinkTracking` niet aan, of met `false` als argument, dan logt de optie die klikken toch.
+
+### Matomo classes op een component
+
+Matomo leest de classes `matomo_ignore`, `matomo_link` en `matomo_download` enkel op de link zelf, en die is in de
+shadow DOM niet bereikbaar. Daarom mogen ze op de component staan:
+
+- `matomo_ignore`: de klik wordt niet gelogd
+- `matomo_link`: de klik wordt gelogd als uitgaande link, ook bij een interne link
+- `matomo_download`: de klik wordt gelogd als download, ook zonder bestandsextensie in de URL
+
+```html
+<vl-spotlight
+    class="matomo_download"
+    link="https://www.omgevingvlaanderen.be/document/123"
+    link-label="Jaarverslag 2025 (opent in een nieuw venster)"
+    external
+>
+    <span slot="title">Jaarverslag 2025</span>
+</vl-spotlight>
+<vl-link class="matomo_ignore" href="https://www.vlaanderen.be">Vlaanderen</vl-link>
+```
+
+De class geldt voor alle links die de component zelf toont, ook voor links in componenten binnen haar shadow DOM. Zet
+de class op de component die de link toont: bij `vl-breadcrumb` is dat elk `vl-breadcrumb-item` en niet `vl-breadcrumb`
+zelf. Een class op een gewoon element rond de component telt niet mee. Ook de varianten met `piwik` of met een `-`
+worden herkend, eigen class-namen via `setIgnoreClasses`, `setLinkClasses` of `setDownloadClasses` niet.
+
+**Opgelet:** stuurt de toepassing vandaag zelf `trackLink` bij een klik op een component, verwijder dat dan bij het
+activeren van deze optie. Een link die Matomo zelf als uitgaande link of download herkent, wordt anders 2 keer gelogd.
+Logde je zo een link anders dan Matomo het zelf doet, bv. een document zonder bestandsextensie in de URL als download,
+zet dan eerst `matomo_download` of `matomo_link` op de component. Zonder die class logt Matomo zo'n document als
+uitgaande link (externe URL) of helemaal niet (interne URL).
+
+### Gekende beperkingen
+
+- Een link in een gesloten shadow DOM (`mode: 'closed'`) wordt niet gelogd. Alle Flux-componenten hebben een open
+  shadow DOM.
+- Activeer de optie vanuit 1 exemplaar van de library. Staat de library 2 keer op de pagina, bv. de CDN bundel naast
+  een npm-import, en activeren beide de optie, dan wordt elke klik 2 keer gelogd.
+- De CDN bundel (fat-lib) biedt `enableMatomoShadowDomLinkTracking()` niet aan: daar werkt de optie enkel via
+  `analytics-level="detailed"` op `vl-cookie-consent`.
+- De optie steunt op de manier waarop Matomo zijn link tracking aan een element koppelt (`addListener`). Kijk na een
+  upgrade van Matomo na of een klik op een link in een component nog precies 1 keer gelogd wordt.
 
 
 ## Configuratie

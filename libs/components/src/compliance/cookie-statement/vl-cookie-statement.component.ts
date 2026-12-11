@@ -16,6 +16,7 @@ import './cookie/vl-cookie.component';
 import './cookie/vl-header-authentication-cookie.component';
 import './cookie/vl-header-cookie.component';
 import './cookie/vl-jsessionid-cookie.component';
+import './cookie/vl-matomo-cookie.component';
 import './cookie/vl-sticky-session-cookie.component';
 import { vlCookieStatementFluxStyles } from './vl-cookie-statement.flux-css';
 
