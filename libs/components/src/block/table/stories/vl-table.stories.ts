@@ -454,6 +454,12 @@ export const TableRowStyling = story(
                         <td>9438</td>
                         <td>Trichiaceae</td>
                     </tr>
+                    <tr aria-current="true">
+                        <th>Geselecteerde rij</th>
+                        <td>De Wildeman É.</td>
+                        <td>1210</td>
+                        <td>Rubiaceae</td>
+                    </tr>
                     <tr>
                         <th>Individuele cellen</th>
                         <td class="vl-table--success">Success</td>

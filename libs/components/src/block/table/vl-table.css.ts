@@ -1,6 +1,24 @@
 import { vlMediaScreenExtraSmall, vlMediaScreenMedium, vlMediaScreenSmall, vlFocusOutlineMixin } from '@domg-wc/styles';
 import { css } from 'lit';
 
+// ARIA behandelt een lege aria-current als false.
+const selectedRow = css`tbody tr[aria-current]:not([aria-current='false'], [aria-current=''])`;
+const selectedRowBar = css`inset 4px 0 0 var(--vl-color--action)`;
+// Zonder deze uitsluiting wint de selectiekleur door haar specificiteit van de statusregel van de cel.
+const selectedRowCell = css`:is(
+    th,
+    td:not(
+        .vl-table__element--error,
+        .vl-table--error,
+        .vl-table__element--warning,
+        .vl-table--warning,
+        .vl-table__element--success,
+        .vl-table--success,
+        .vl-table__element--disabled,
+        .vl-table--disabled
+    )
+)`;
+
 export const tableStyles = css`
     vl-table {
         display: block;
@@ -94,6 +112,34 @@ export const tableStyles = css`
             &.vl-table--success {
                 background: #e6f5ed;
                 border-bottom: 1px solid #009e47;
+            }
+        }
+
+        /* De achtergrond staat op de cellen: zo dekt ze de hover- en zebratint van de tr af. */
+        ${selectedRow} {
+            > ${selectedRowCell} {
+                background: var(--vl-color--action-hover-background);
+            }
+
+            /* De kleuren van de statusregels hierboven: op de tr zelf wijkt de statusachtergrond bij hover. */
+            &:is(.vl-table__element--error, .vl-table--error) > ${selectedRowCell} {
+                background: #fbebec;
+            }
+
+            &:is(.vl-table__element--warning, .vl-table--warning) > ${selectedRowCell} {
+                background: #fff6e7;
+            }
+
+            &:is(.vl-table__element--success, .vl-table--success) > ${selectedRowCell} {
+                background: #e6f5ed;
+            }
+
+            &:is(.vl-table__element--disabled, .vl-table--disabled) > ${selectedRowCell} {
+                background: #cbd2d9;
+            }
+
+            > :first-child {
+                box-shadow: ${selectedRowBar};
             }
         }
 
@@ -388,6 +434,10 @@ export const tableStyles = css`
                 text-align: left;
                 font-weight: 500;
             }
+
+            ${selectedRow} > * {
+                box-shadow: ${selectedRowBar};
+            }
         }
     }
 
@@ -432,6 +482,10 @@ export const tableStyles = css`
                 text-align: left;
                 font-weight: 500;
             }
+
+            ${selectedRow} > * {
+                box-shadow: ${selectedRowBar};
+            }
         }
     }
 
@@ -475,6 +529,10 @@ export const tableStyles = css`
                 overflow: hidden;
                 text-align: left;
                 font-weight: 500;
+            }
+
+            ${selectedRow} > * {
+                box-shadow: ${selectedRowBar};
             }
         }
     }
