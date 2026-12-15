@@ -24,7 +24,7 @@ export const navLinkArgTypes: ArgTypes = {
     collapsed: {
         name: 'collapsed',
         description:
-            'Toont enkel het icoon, voor een ingeklapte navigatie van `vl-dashboard`.<br>Verbergt ook de `link-action`.',
+            'Toont enkel het icoon, voor een ingeklapte navigatie van `vl-dashboard`.<br>Verbergt ook de `link-action`. Bij hover en focus toont een tooltip de tekst van de link.',
         table: {
             type: { summary: TYPES.BOOLEAN },
             category: CATEGORIES.ATTRIBUTES,
@@ -61,7 +61,7 @@ export const navLinkArgTypes: ArgTypes = {
     icon: {
         name: 'icon',
         description:
-            'Het icoon van de link. Gebruik in een navigatie ofwel iconen voor alle links, ofwel geen iconen.<br>Zonder icoon heeft een ingeklapte link geen zichtbare inhoud.',
+            'Het icoon van de link. Gebruik in een navigatie ofwel iconen voor alle links, ofwel geen iconen.<br>Zonder icoon toont een ingeklapte link het icoon `file`.',
         table: {
             type: { summary: TYPES.STRING },
             category: CATEGORIES.ATTRIBUTES,

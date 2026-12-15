@@ -1,4 +1,4 @@
-import { ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import { ArgTypes } from '@storybook/addon-docs/blocks';
 import * as VlDashboardStories from './vl-dashboard.stories';
 
 # Dashboard
@@ -41,7 +41,7 @@ Gebruik in de navigatie [vl-nav-link](/docs/structures-dashboard-nav-link--docum
 Klik in het voorbeeld op een link: die wordt actief, en de pagina met haar header wisselt mee, zie
 [Pagina's](#paginas).
 
-<Canvas of={VlDashboardStories.DashboardDefault} />
+<FluxDesktopCanvas of={VlDashboardStories.DashboardDefault} />
 
 
 ## Configuratie
@@ -56,7 +56,7 @@ Klik in het voorbeeld op een link: die wordt actief, en de pagina met haar heade
 Zonder `user-name`, `user-img` en `user-icon` heeft de navigatie geen header. Zonder `vl-dashboard-header` heeft de
 inhoud geen header.
 
-<Canvas of={VlDashboardStories.DashboardWithoutUserAndTitle} />
+<FluxDesktopCanvas of={VlDashboardStories.DashboardWithoutUserAndTitle} />
 
 ### collapsed
 
@@ -64,15 +64,16 @@ Met `collapsed` start de navigatie ingeklapt, ook als de gebruiker ze bij een vo
 van de toestand in `localStorage`. Zonder het attribuut geldt de toestand uit `localStorage`. Geef `collapsed` ook zelf
 door aan de `vl-nav-link` en `vl-nav-sub` componenten, zie [Navigatie](#navigatie).
 
-<Canvas of={VlDashboardStories.DashboardCollapsed} />
+<FluxDesktopCanvas of={VlDashboardStories.DashboardCollapsed} />
 
 ### not-collapsible
 
-Inklappen heeft enkel zin als alle links een icoon hebben: een ingeklapte link toont enkel zijn icoon. Hebben de links
-geen iconen, zet dan `not-collapsible`. De knop om in te klappen verdwijnt, `collapsed` is altijd `false`, en een
+Inklappen heeft enkel zin als alle links een icoon hebben: een ingeklapte link toont enkel zijn icoon, met zijn tekst in
+een tooltip. Een link zonder icoon toont ingeklapt het icoon `file`, maar dan zijn de links niet meer van elkaar te
+onderscheiden. Hebben de links geen iconen, zet dan `not-collapsible`. De knop om in te klappen verdwijnt, `collapsed` is altijd `false`, en een
 ingeklapte toestand uit een vorig bezoek wordt niet overgenomen.
 
-<Canvas of={VlDashboardStories.DashboardNotCollapsible} />
+<FluxDesktopCanvas of={VlDashboardStories.DashboardNotCollapsible} />
 
 
 ## Pagina's
@@ -137,7 +138,8 @@ tegelijk. Verplaats `active` bij elke navigatie, samen met de pagina die je rend
 ## Navigatie
 
 De navigatie neemt de volledige hoogte tussen de header en de footer in. Met de knop onderaan klapt de gebruiker ze in
-tot de breedte van een icoon; `vl-dashboard` onthoudt die keuze in `localStorage`. Op een scherm tot 1023px verdwijnt
+tot de breedte van een icoon; `vl-dashboard` onthoudt die keuze in `localStorage`. De knop toont enkel een icoon, met
+"Paneel inklappen" of "Paneel uitklappen" in een tooltip. Op een scherm tot 1023px verdwijnt
 de navigatie achter een menuknop, in een eigen balk boven de inhoud, en neemt ze opengeklapt de plaats van de inhoud
 in, minstens zo hoog als het scherm onder de header.
 

@@ -710,6 +710,63 @@ describe('cypress-component - structures - vl-dashboard', () => {
 
             getNavigation().should('have.class', 'vl-dashboard__navigation--collapsed');
         });
+
+        describe('toggle button tooltip', () => {
+            const getToggleTooltip = () => getDashboard().find('vl-tooltip[for="toggle-navigation-button"]');
+            // trigger() vuurt op de shadow host; de tooltip luistert op de knop in de shadow root van vl-button
+            const hoverToggleButton = () =>
+                getToggleButton()
+                    .shadow()
+                    .find('button')
+                    .then(([button]) => {
+                        button.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, composed: true }));
+                    });
+
+            it('should show the label of the toggle button in a tooltip on hover', () => {
+                mountDashboard();
+
+                hoverToggleButton();
+                getToggleTooltip().should('be.visible').and('have.text', 'Paneel inklappen');
+
+                getToggleButton().click();
+                getToggleTooltip().should('have.text', 'Paneel uitklappen');
+            });
+
+            it('should position the tooltip to the right of the collapsed toggle button', () => {
+                mountDashboard({ collapsed: true });
+
+                hoverToggleButton();
+
+                getToggleTooltip().should('be.visible');
+                getToggleTooltip().then(([tooltip]) => {
+                    getToggleButton().then(([button]) => {
+                        const buttonRect = button.getBoundingClientRect();
+                        const tooltipRect = tooltip.getBoundingClientRect();
+                        expect(tooltipRect.left).to.be.at.least(buttonRect.right);
+                        expect(tooltipRect.top + tooltipRect.height / 2).to.be.closeTo(
+                            buttonRect.top + buttonRect.height / 2,
+                            1,
+                        );
+                    });
+                });
+            });
+
+            it('should not describe the toggle button with the tooltip', () => {
+                mountDashboard();
+
+                getToggleTooltip().should('have.attr', 'aria-hidden', 'true');
+                getToggleButton().should('not.have.attr', 'aria-describedby');
+                getToggleButton()
+                    .shadow()
+                    .find('button')
+                    .should(([button]) => {
+                        const describedBy = (button as HTMLElement & { ariaDescribedByElements?: Element[] | null })
+                            .ariaDescribedByElements;
+                        expect(describedBy ?? []).to.have.length(0);
+                        expect(button).not.to.have.attr('aria-description');
+                    });
+            });
+        });
     });
 
     describe('mobile', () => {
@@ -995,6 +1052,21 @@ describe('cypress-component - structures - vl-dashboard', () => {
 
             getNavigation().should('not.have.class', 'vl-dashboard__navigation--mobile');
             shadowActiveElementId().should('equal', 'open-mobile-navigation-button');
+        });
+
+        [false, true].forEach((collapsed) => {
+            it(`should close the mobile navigation with Escape when a${collapsed ? ' collapsed' : ''} nav-link has focus`, () => {
+                mountDashboard();
+                if (collapsed) {
+                    cy.get('[data-cy="nav-link-overzicht"]').invoke('attr', 'collapsed', '');
+                }
+                getOpenMobileButton().click();
+                getInnerLink('nav-link-overzicht').focus();
+
+                cy.press(Cypress.Keyboard.Keys.ESC);
+
+                getNavigation().should('not.have.class', 'vl-dashboard__navigation--mobile');
+            });
         });
 
         it('should reset the mobile navigation when the viewport becomes wider than the medium breakpoint', () => {

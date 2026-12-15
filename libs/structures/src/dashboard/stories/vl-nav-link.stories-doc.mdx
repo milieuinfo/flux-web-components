@@ -78,9 +78,13 @@ hier "Notificaties, 3", en volgt ook een gewijzigde teller. De badge zelf wordt 
 ### collapsed
 
 Met `collapsed` toont de link enkel zijn icoon en verbergt hij de `link-action`, zoals in een ingeklapte navigatie van
-`vl-dashboard`. Een `span` wordt dan een kleine stip. Dat geldt vanaf een schermbreedte van 1024px; daaronder
-toont `vl-dashboard` de volledige mobiele navigatie. De stories tonen de link in een container zo breed als de
-ingeklapte navigatie.
+`vl-dashboard`. Een `span` wordt dan een kleine stip. Bij hover en focus toont een tooltip de tekst van de link. Dat
+geldt vanaf een schermbreedte van 1024px; daaronder toont `vl-dashboard` de volledige mobiele navigatie. De stories
+tonen de link in een container zo breed als de ingeklapte navigatie.
+
+Een ingeklapte link zonder `icon` toont het icoon `file`, zodat hij zichtbaar en klikbaar blijft. Alle links krijgen dan
+hetzelfde icoon en zijn enkel nog via de tooltip te onderscheiden. Geef daarom elke link een eigen icoon, of zet
+`not-collapsible` op `vl-dashboard` als de links geen iconen hebben.
 
 <Canvas of={VlNavLinkStories.NavLinkCollapsed} />
 

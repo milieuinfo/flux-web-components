@@ -23,7 +23,7 @@ export const navSubArgTypes: ArgTypes = {
     collapsed: {
         name: 'collapsed',
         description:
-            'Verbergt de tekst van het label, voor een ingeklapte navigatie van `vl-dashboard`.<br>Geeft `collapsed` door aan de `vl-nav-link` componenten in het slot.',
+            'Verbergt de tekst van het label, voor een ingeklapte navigatie van `vl-dashboard`. Bij hover toont een tooltip de tekst van het label.<br>Geeft `collapsed` door aan de `vl-nav-link` componenten in het slot.',
         table: {
             type: { summary: TYPES.BOOLEAN },
             category: CATEGORIES.ATTRIBUTES,
@@ -42,7 +42,7 @@ export const navSubArgTypes: ArgTypes = {
     },
     icon: {
         name: 'icon',
-        description: 'Het icoon naast het label.',
+        description: 'Het icoon naast het label.<br>Zonder icoon toont een ingeklapt label het icoon `file`.',
         table: {
             type: { summary: TYPES.STRING },
             category: CATEGORIES.ATTRIBUTES,

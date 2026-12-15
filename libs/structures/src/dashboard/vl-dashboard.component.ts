@@ -7,6 +7,7 @@ import {
 } from '@domg-wc/common';
 import { VlButtonComponent } from '@domg-wc/components/atom';
 import { VlBadgeComponent } from '@domg-wc/components/block/badge';
+import { VlTooltipComponent } from '@domg-wc/components/block/tooltip';
 import { vlAccessibilityStyles, vlLayoutStyles, vlMediaScreenMedium, vlResetStyles } from '@domg-wc/styles';
 import { CSSResult, html, PropertyValues, TemplateResult } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
@@ -17,7 +18,7 @@ import { DASHBOARD_HEADER_UPDATE_EVENT, DASHBOARD_PAGE_TITLE_ID } from './vl-das
 import { vlDashboardStyles } from './vl-dashboard.css';
 import { dashboardDefaults } from './vl-dashboard.defaults';
 
-registerWebComponents([VlButtonComponent, VlBadgeComponent]);
+registerWebComponents([VlButtonComponent, VlBadgeComponent, VlTooltipComponent]);
 
 const COLLAPSED_STORAGE_KEY = 'vl-dashboard-navigation-collapsed';
 
@@ -431,6 +432,7 @@ export class VlDashboard extends BaseLitElement {
     }
 
     protected render(): TemplateResult {
+        const toggleNavigationLabel = this.collapsed ? 'Paneel uitklappen' : 'Paneel inklappen';
         const navigationClasses = {
             'vl-dashboard__navigation': true,
             'vl-dashboard__navigation--collapsed': this.collapsed,
@@ -483,9 +485,17 @@ export class VlDashboard extends BaseLitElement {
                                     icon="nav-left-double"
                                     ghost
                                     aria-expanded=${this.collapsed ? 'false' : 'true'}
-                                    label=${this.collapsed ? 'Paneel uitklappen' : 'Paneel inklappen'}
+                                    label=${toggleNavigationLabel}
                                     @vl-click=${this.onToggleNavigation}
                                 ></vl-button>
+                                <!-- de knop toont enkel een icoon; zijn naam is dezelfde tekst en wordt niet nog eens voorgelezen -->
+                                <vl-tooltip
+                                    for="toggle-navigation-button"
+                                    placement="right"
+                                    strategy="fixed"
+                                    aria-hidden="true"
+                                    >${toggleNavigationLabel}</vl-tooltip
+                                >
                             </div>
                         `,
                     )}

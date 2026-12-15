@@ -57,7 +57,9 @@ Kies `href` als de groep een eigen landingspagina heeft, en laat het weg als de 
 
 Met `collapsed` verbergt `vl-nav-sub` de tekst van zijn label en geeft het `collapsed` door aan zijn links, zoals in
 een ingeklapte navigatie van `vl-dashboard`. Met `href` wordt het label een klikbaar icoon, zoals de links. Het label
-blijft de toegankelijke naam van de lijst met links. Dat geldt
-vanaf een schermbreedte van 1024px. De story toont de groep in een container zo breed als de ingeklapte navigatie.
+blijft de toegankelijke naam van de lijst met links. Bij hover toont een tooltip de tekst van het label; een label met
+`href` toont ze ook bij focus. Zonder `icon` toont het ingeklapte label het icoon `file`, zoals een `vl-nav-link`. Dat
+geldt vanaf een schermbreedte van 1024px. De story toont de groep in een container zo breed als de ingeklapte
+navigatie.
 
 <Canvas of={VlNavSubStories.NavSubCollapsed} />
