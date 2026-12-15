@@ -52,6 +52,8 @@ export default class FloatingController implements ReactiveController {
     private ignoreFocusIn = false;
     // Met trigger="click hover" opent hover de popover vlak voor de klik; die klik mag hem dan niet meteen sluiten.
     private openedByHover = false;
+    private listenedReference: HTMLElement | undefined = undefined;
+    private listenedTrigger: HTMLElement | undefined = undefined;
 
     constructor(host: FloatingElement, options: FloatingControllerOptions) {
         this.setOptions(options);
@@ -72,7 +74,11 @@ export default class FloatingController implements ReactiveController {
         }
         if (this.isTooltip) {
             this.host.shadowRoot?.querySelector('.popover-content')?.setAttribute('role', 'tooltip');
-            if (this.options.ariaType === POPOVER_ARIA_TYPE.DESCRIPTION) {
+            // een tooltip met aria-hidden herhaalt de naam van zijn trigger: als beschrijving zou die twee keer voorgelezen worden
+            if (
+                this.options.ariaType === POPOVER_ARIA_TYPE.DESCRIPTION &&
+                this.host.getAttribute('aria-hidden') !== 'true'
+            ) {
                 this.addAttributeToTrigger('aria-describedby', this.host.id);
                 this.describeFocusableTrigger();
             } else if (
@@ -141,7 +147,7 @@ export default class FloatingController implements ReactiveController {
         const referenceId = `#${this.options.reference}`;
         const hostRootNode = this.host.getRootNode() as Element;
         const referenceElement =
-            document.querySelector<HTMLElement>(referenceId) || hostRootNode.querySelector<HTMLElement>(referenceId);
+            hostRootNode.querySelector<HTMLElement>(referenceId) || document.querySelector<HTMLElement>(referenceId);
 
         if (!referenceElement) {
             const message = `Het referentie element (#${this.options.reference}) kon niet gevonden worden.`;
@@ -185,8 +191,11 @@ export default class FloatingController implements ReactiveController {
     }
 
     async updatePosition(): Promise<void> {
+        // vóór computePosition: Floating UI leidt het offsetParent af van de position van de popover
+        this.host.style.position = this.options.strategy;
         const { x, y, placement, middlewareData } = await computePosition(this.referenceElement, this.host, {
             placement: this.options.placement,
+            strategy: this.options.strategy,
             middleware: this.buildMiddlewares(),
             platform: {
                 ...platform,
@@ -195,7 +204,6 @@ export default class FloatingController implements ReactiveController {
         });
 
         Object.assign(this.host.style, {
-            position: this.options.strategy,
             left: `${x}px`,
             top: `${y}px`,
         });
@@ -284,18 +292,21 @@ export default class FloatingController implements ReactiveController {
     }
 
     private addEventListeners(): void {
-        this.referenceElement.addEventListener('keydown', this.handleKeyDown);
+        // onthouden: een losgekoppelde popover in een shadow root vindt zijn referentie-element niet meer terug
+        this.listenedReference = this.referenceElement;
+        this.listenedTrigger = this.triggerButton;
+        this.listenedReference.addEventListener('keydown', this.handleKeyDown);
 
         if (this.hasTrigger('click')) {
-            this.triggerButton.addEventListener('click', this.handleClick);
+            this.listenedTrigger.addEventListener('click', this.handleClick);
         }
         if (this.options.hideOnClick) {
             this.host.addEventListener('click', this.handleHideOnClick);
         }
 
         if (this.hasTrigger('hover')) {
-            this.triggerButton.addEventListener('mouseover', this.handleMouseOver);
-            this.triggerButton.addEventListener('mouseout', this.handleMouseOut);
+            this.listenedTrigger.addEventListener('mouseover', this.handleMouseOver);
+            this.listenedTrigger.addEventListener('mouseout', this.handleMouseOut);
         }
 
         this.host.addEventListener('mouseover', this.handleHostMouseOver);
@@ -303,11 +314,11 @@ export default class FloatingController implements ReactiveController {
 
         if (this.hasTrigger('focus')) {
             // Show the popover/tooltip on focus
-            this.triggerButton.addEventListener('focusin', this.handleFocusIn, true);
+            this.listenedTrigger.addEventListener('focusin', this.handleFocusIn, true);
         }
         // Hide the popover/tooltip on focusout (also without the "focus" trigger)
         // This makes sure the popover doesn't stay open when opening another popover
-        this.triggerButton.addEventListener('focusout', this.handleFocusOut, true);
+        this.listenedTrigger.addEventListener('focusout', this.handleFocusOut, true);
 
         this.host.addEventListener('focusout', this.handleHostFocusOut);
         this.host.addEventListener('keydown', this.handleKeyDown);
@@ -316,25 +327,27 @@ export default class FloatingController implements ReactiveController {
     }
 
     private removeEventListeners(): void {
-        this.referenceElement.removeEventListener('keydown', this.handleKeyDown);
+        this.listenedReference?.removeEventListener('keydown', this.handleKeyDown);
 
         if (this.hasTrigger('click')) {
-            this.triggerButton.removeEventListener('click', this.handleClick);
+            this.listenedTrigger?.removeEventListener('click', this.handleClick);
         }
         this.host.removeEventListener('click', this.handleHideOnClick);
 
         if (this.hasTrigger('hover')) {
-            this.triggerButton.removeEventListener('mouseover', this.handleMouseOver);
-            this.triggerButton.removeEventListener('mouseout', this.handleMouseOut);
+            this.listenedTrigger?.removeEventListener('mouseover', this.handleMouseOver);
+            this.listenedTrigger?.removeEventListener('mouseout', this.handleMouseOut);
         }
 
         this.host.removeEventListener('mouseover', this.handleHostMouseOver);
         this.host.removeEventListener('mouseout', this.handleHostMouseOut);
 
         if (this.hasTrigger('focus')) {
-            this.triggerButton.removeEventListener('focusin', this.handleFocusIn, true);
+            this.listenedTrigger?.removeEventListener('focusin', this.handleFocusIn, true);
         }
-        this.triggerButton.removeEventListener('focusout', this.handleFocusOut, true);
+        this.listenedTrigger?.removeEventListener('focusout', this.handleFocusOut, true);
+        this.listenedReference = undefined;
+        this.listenedTrigger = undefined;
 
         this.host.removeEventListener('focusout', this.handleHostFocusOut);
         this.host.removeEventListener('keydown', this.handleKeyDown);
