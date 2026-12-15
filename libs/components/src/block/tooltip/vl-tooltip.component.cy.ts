@@ -116,6 +116,25 @@ describe('cypress-component - block components - vl-tooltip - type', () => {
             });
         });
     });
+
+    it('should not describe the trigger when the tooltip is aria-hidden', () => {
+        cy.mount(html`
+            <vl-button id="btn-described">Beschreven</vl-button>
+            <vl-tooltip id="tooltip-described" for="btn-described">Een uitleg</vl-tooltip>
+            <vl-button id="btn-hidden-tooltip" label="Instellingen" icon="cog"></vl-button>
+            <vl-tooltip id="tooltip-hidden" for="btn-hidden-tooltip" aria-hidden="true">Instellingen</vl-tooltip>
+        `);
+        // de beschrijving komt asynchroon op de knop: wacht tot de gewone tooltip ze gezet heeft
+        triggerButton('btn-described').should(($button) => {
+            expect(($button[0] as AriaDescribedByTarget).ariaDescribedByElements).to.have.length(1);
+        });
+
+        cy.get('#btn-hidden-tooltip').should('not.have.attr', 'aria-describedby');
+        triggerButton('btn-hidden-tooltip').should(($button) => {
+            expect(($button[0] as AriaDescribedByTarget).ariaDescribedByElements ?? []).to.have.length(0);
+            expect($button[0]).not.to.have.attr('aria-description');
+        });
+    });
 });
 
 describe('cypress-component - block components - vl-tooltip - dismiss with Escape', () => {
@@ -180,6 +199,63 @@ describe('cypress-component - block components - vl-tooltip - dismiss with a cli
 
         cy.get('body').click('bottomRight');
         tooltip('tooltip-open').should('not.have.attr', 'open');
+    });
+});
+
+describe('cypress-component - block components - vl-tooltip - strategy', () => {
+    it('should position a fixed tooltip next to its reference inside a positioned container', () => {
+        cy.mount(html`
+            <div style="position: relative; margin: 200px 0 0 100px; width: 200px; overflow: hidden">
+                <vl-button id="btn-fixed">Hover me</vl-button>
+                <vl-tooltip id="tooltip-fixed" for="btn-fixed" placement="right" strategy="fixed"
+                    >Een uitleg</vl-tooltip
+                >
+            </div>
+        `);
+
+        cy.get('#btn-fixed').trigger('mouseover');
+
+        cy.get('vl-tooltip#tooltip-fixed').should('be.visible').and('have.css', 'position', 'fixed');
+        cy.get('vl-tooltip#tooltip-fixed').then(([tooltip]) => {
+            const button = document.querySelector('#btn-fixed')!.getBoundingClientRect();
+            const tooltipRect = tooltip.getBoundingClientRect();
+
+            expect(tooltipRect.left).to.be.at.least(button.right);
+            expect(tooltipRect.top + tooltipRect.height / 2).to.be.closeTo(button.top + button.height / 2, 1);
+        });
+    });
+});
+
+describe('cypress-component - block components - vl-tooltip - shadow root', () => {
+    it('should not throw when a tooltip in a shadow root is removed', () => {
+        cy.mount(html`<div id="shadow-host"></div>`);
+        cy.get('#shadow-host').then(([host]) => {
+            host.attachShadow({ mode: 'open' }).innerHTML = `
+                <button id="btn-shadow">Hover me</button>
+                <vl-tooltip for="btn-shadow">Een uitleg</vl-tooltip>
+            `;
+        });
+        cy.get('#shadow-host').shadow().find('#btn-shadow').should('have.attr', 'aria-describedby');
+
+        cy.get('#shadow-host').then(([host]) => host.shadowRoot!.querySelector('vl-tooltip')!.remove());
+
+        cy.get('#shadow-host').shadow().find('vl-tooltip').should('not.exist');
+    });
+
+    it('should prefer the reference in its own shadow root over an element with the same id in the document', () => {
+        cy.mount(html`
+            <span id="btn-same-id">Ander element</span>
+            <div id="shadow-host"></div>
+        `);
+        cy.get('#shadow-host').then(([host]) => {
+            host.attachShadow({ mode: 'open' }).innerHTML = `
+                <button id="btn-same-id">Hover me</button>
+                <vl-tooltip for="btn-same-id">Een uitleg</vl-tooltip>
+            `;
+        });
+
+        cy.get('#shadow-host').shadow().find('#btn-same-id').should('have.attr', 'aria-describedby');
+        cy.get('span#btn-same-id').should('not.have.attr', 'aria-describedby');
     });
 });
 
