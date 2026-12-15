@@ -1,13 +1,18 @@
 import { BaseLitElement, registerWebComponents, webComponent } from '@domg-wc/common';
 import { VlButtonComponent } from '@domg-wc/components/atom';
-import { vlLayoutStyles, vlResetStyles } from '@domg-wc/styles';
+import { VlTooltipComponent } from '@domg-wc/components/block/tooltip';
+import { vlLayoutStyles, vlMediaScreenMedium, vlResetStyles } from '@domg-wc/styles';
 import { CSSResult, html, TemplateResult } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { when } from 'lit/directives/when.js';
 import { vlNavLinkStyles } from './vl-nav-link.css';
 import { navLinkDefaults } from './vl-nav-link.defaults';
 
-registerWebComponents([VlButtonComponent]);
+registerWebComponents([VlButtonComponent, VlTooltipComponent]);
+
+// ingeklapt toont een link enkel zijn icoon: zonder eigen icoon krijgt hij dit, zodat hij zichtbaar en klikbaar blijft
+export const COLLAPSED_FALLBACK_ICON = 'file';
 
 /**
  * Navigatie-item in de slots nav-main en nav-utils van vl-dashboard, of in een vl-nav-sub.
@@ -46,6 +51,16 @@ export class VlNavLink extends BaseLitElement {
     @state()
     private linkContent = '';
 
+    // de ingeklapte stijl geldt enkel boven het medium breakpoint; daaronder toont vl-dashboard de volledige navigatie
+    @state()
+    private desktop = false;
+
+    private desktopMediaQuery: MediaQueryList | undefined = undefined;
+
+    private readonly onDesktopMediaQueryChange = (e: MediaQueryListEvent) => {
+        this.desktop = e.matches;
+    };
+
     // ook een gewijzigde text node (bv. een binding in een framework) vuurt geen slotchange: volg daarom de light DOM
     private readonly contentObserver = new MutationObserver(() => this.updateContent());
 
@@ -71,6 +86,9 @@ export class VlNavLink extends BaseLitElement {
         if (e.target !== this) return;
         const button = this.shadowRoot?.querySelector('vl-button');
         if (!button || e.composedPath().includes(button)) return;
+        // de tooltip staat naast de link, buiten zijn padding
+        const tooltip = this.shadowRoot?.querySelector('vl-tooltip');
+        if (tooltip && e.composedPath().includes(tooltip)) return;
         button.shadowRoot?.querySelector<HTMLElement>('a, button')?.click();
     };
 
@@ -86,6 +104,9 @@ export class VlNavLink extends BaseLitElement {
             attributeFilter: ['slot'],
         });
         this.addEventListener('click', this.onClick);
+        this.desktopMediaQuery = globalThis.matchMedia(`(min-width: ${vlMediaScreenMedium + 1}px)`);
+        this.desktopMediaQuery.addEventListener('change', this.onDesktopMediaQueryChange);
+        this.desktop = this.desktopMediaQuery.matches;
     }
 
     protected firstUpdated(): void {
@@ -99,15 +120,20 @@ export class VlNavLink extends BaseLitElement {
         super.disconnectedCallback();
         this.contentObserver.disconnect();
         this.removeEventListener('click', this.onClick);
+        this.desktopMediaQuery?.removeEventListener('change', this.onDesktopMediaQueryChange);
+        this.desktopMediaQuery = undefined;
     }
 
     protected render(): TemplateResult {
         const combinedLabel = [this.linkContent, this.badgeContent].filter(Boolean).join(', ');
+        const collapsed = this.collapsed && this.desktop;
+        const fallbackIcon = collapsed && !this.icon;
 
         return html`
             <div class="vl-group vl-group--align-center">
                 <vl-button
-                    icon=${ifDefined(this.icon)}
+                    id="vl-nav-link-button"
+                    icon=${ifDefined(fallbackIcon ? COLLAPSED_FALLBACK_ICON : this.icon)}
                     ghost
                     aria-current=${ifDefined(this.active ? 'page' : undefined)}
                     block
@@ -124,6 +150,16 @@ export class VlNavLink extends BaseLitElement {
                 <!-- de tekst van de badge zit al in de naam van de link -->
                 <span class="vl-nav-link__badge" aria-hidden="true"><slot name="link-badge"></slot></span>
             </div>
+            <!-- enkel bij een ingeklapte link, want een open tooltip vangt Escape op;
+                 de tekst zit al in de naam van de link en wordt niet nog eens voorgelezen -->
+            ${when(
+                collapsed,
+                () => html`
+                    <vl-tooltip for="vl-nav-link-button" placement="right" strategy="fixed" aria-hidden="true"
+                        >${this.linkContent}</vl-tooltip
+                    >
+                `,
+            )}
         `;
     }
 }

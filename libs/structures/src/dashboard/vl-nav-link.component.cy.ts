@@ -7,7 +7,7 @@ registerWebComponents([VlNavLink, VlButtonComponent]);
 
 type MountOptions = {
     href?: string | null;
-    icon?: string;
+    icon?: string | null;
     active?: boolean;
     collapsed?: boolean;
     external?: boolean;
@@ -59,6 +59,13 @@ const mountNavLink = ({
 
 const getButton = () => cy.get('vl-nav-link').shadow().find('vl-button');
 const getLink = () => getButton().shadow().find('a');
+const getTooltip = () => cy.get('vl-nav-link').shadow().find('vl-tooltip');
+// trigger() vuurt het event af op het element dat document.elementFromPoint geeft, en dat is de host van vl-nav-link:
+// de tooltip luistert op de vl-button in de shadow root, daar komt een muis wel
+const hoverButton = () =>
+    getButton().then(([button]) =>
+        button.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, composed: true })),
+    );
 
 describe('cypress-component - structures - vl-nav-link', () => {
     beforeEach(() => {
@@ -401,6 +408,173 @@ describe('cypress-component - structures - vl-nav-link', () => {
 
         getLink().should('not.have.css', 'font-size', '0px');
         cy.get('[data-cy="link-action"]').should('be.visible');
+    });
+
+    describe('tooltip', () => {
+        it('should show the link text in a tooltip on hover when collapsed', () => {
+            mountNavLink({ collapsed: true, badge: '3' });
+
+            hoverButton();
+
+            getTooltip().should('be.visible').and('have.text', 'Overzicht');
+        });
+
+        it('should show the tooltip on keyboard focus when collapsed', () => {
+            mountNavLink({ collapsed: true });
+
+            getLink().focus();
+
+            getTooltip().should('be.visible').and('have.text', 'Overzicht');
+        });
+
+        it('should place the tooltip to the right of the link, outside the collapsed navigation', () => {
+            cy.mount(html`
+                <div role="list" style="width: 66px; margin-top: 200px; overflow: hidden">
+                    <vl-nav-link href="#overzicht" icon="places-home" collapsed>Overzicht</vl-nav-link>
+                </div>
+            `);
+
+            hoverButton();
+
+            getTooltip().should('be.visible');
+            cy.get('vl-nav-link').then(([link]) => {
+                const linkRect = link.getBoundingClientRect();
+                const tooltip = link.shadowRoot!.querySelector('vl-tooltip')!.getBoundingClientRect();
+                expect(tooltip.left).to.be.at.least(linkRect.right);
+                expect(tooltip.top + tooltip.height / 2).to.be.closeTo(linkRect.top + linkRect.height / 2, 1);
+            });
+        });
+
+        it('should not render a tooltip when not collapsed', () => {
+            mountNavLink();
+
+            getTooltip().should('not.exist');
+        });
+
+        it('should not render a tooltip at the medium breakpoint', () => {
+            cy.viewport(1023, 800);
+            mountNavLink({ collapsed: true });
+
+            getTooltip().should('not.exist');
+        });
+
+        it('should render the tooltip when the viewport becomes wider than the medium breakpoint', () => {
+            cy.viewport(1023, 800);
+            mountNavLink({ collapsed: true });
+            getTooltip().should('not.exist');
+
+            cy.viewport(1280, 800);
+            getTooltip().should('exist');
+            hoverButton();
+
+            getTooltip().should('be.visible').and('have.text', 'Overzicht');
+        });
+
+        it('should remove the tooltip and stay accessible when the link expands', () => {
+            mountNavLink({ collapsed: true });
+            hoverButton();
+            getTooltip().should('be.visible');
+
+            cy.get('vl-nav-link').then(([link]) => {
+                (link as VlNavLink).collapsed = false;
+            });
+
+            getTooltip().should('not.exist');
+            cy.injectAxe();
+            cy.checkA11y('vl-nav-link');
+        });
+
+        it('should hide the tooltip from assistive technology because its text is the name of the link', () => {
+            mountNavLink({ collapsed: true });
+
+            getTooltip().should('have.attr', 'aria-hidden', 'true');
+            getLink().should('have.attr', 'aria-label', 'Overzicht');
+        });
+
+        it('should let Escape bubble when the link is not collapsed', () => {
+            mountNavLink();
+            cy.document().then((document) => document.addEventListener('keydown', cy.stub().as('keydown')));
+            getLink().focus();
+
+            cy.press(Cypress.Keyboard.Keys.ESC);
+
+            cy.get('@keydown').should('have.been.calledOnce');
+        });
+
+        it('should not follow the link when the tooltip is clicked', () => {
+            cy.window().then((window) =>
+                window.history.replaceState(null, '', window.location.pathname + window.location.search),
+            );
+            mountNavLink({ href: '#items', collapsed: true });
+            hoverButton();
+
+            // click() van Cypress komt, net als trigger(), op de host van vl-nav-link; een muis klikt in de tooltip zelf
+            getTooltip()
+                .should('be.visible')
+                .then(([tooltip]) => tooltip.click());
+
+            cy.location('hash').should('not.equal', '#items');
+        });
+
+        it('should follow a change of the link text', () => {
+            mountNavLink({ collapsed: true });
+
+            cy.get('vl-nav-link').then(([link]) => {
+                const linkText = [...link.childNodes].find(
+                    (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.includes('Overzicht'),
+                ) as Text;
+                linkText.data = 'Mijn overzicht';
+            });
+            hoverButton();
+
+            getTooltip().should('be.visible').and('have.text', 'Mijn overzicht');
+        });
+    });
+
+    describe('fallback icon', () => {
+        it('should show the file icon when collapsed without an icon', () => {
+            mountNavLink({ collapsed: true, icon: null });
+
+            getButton().should('have.attr', 'icon', 'file');
+            getLink().find('[part="icon"]').should('be.visible');
+        });
+
+        it('should be accessible when collapsed without an icon', () => {
+            mountNavLink({ collapsed: true, icon: null });
+
+            cy.injectAxe();
+            cy.checkA11y('vl-nav-link');
+        });
+
+        it('should keep its own icon when collapsed', () => {
+            mountNavLink({ collapsed: true, icon: 'list' });
+
+            getButton().should('have.attr', 'icon', 'list');
+        });
+
+        it('should not show an icon when not collapsed and without an icon', () => {
+            mountNavLink({ icon: null });
+
+            getButton().should('not.have.attr', 'icon');
+        });
+
+        it('should remove the file icon when the link expands', () => {
+            mountNavLink({ collapsed: true, icon: null });
+            getButton().should('have.attr', 'icon', 'file');
+
+            cy.get('vl-nav-link').then(([link]) => {
+                (link as VlNavLink).collapsed = false;
+            });
+
+            getButton().should('not.have.attr', 'icon');
+        });
+
+        it('should not show the file icon at the medium breakpoint', () => {
+            cy.viewport(1023, 800);
+            mountNavLink({ collapsed: true, icon: null });
+
+            getButton().should('not.have.attr', 'icon');
+        });
     });
 
     it('should apply custom-css', () => {

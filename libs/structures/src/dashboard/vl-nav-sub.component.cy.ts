@@ -10,7 +10,7 @@ const INDENT_REM = 2.4;
 
 type MountOptions = {
     label?: string | null;
-    icon?: string;
+    icon?: string | null;
     href?: string;
     active?: boolean;
     collapsed?: boolean;
@@ -45,6 +45,13 @@ const mountNavSub = ({
 };
 
 const getNavSub = () => cy.get('vl-nav-sub').shadow();
+const getLabelTooltip = () => getNavSub().find('vl-tooltip');
+// trigger() vuurt het event af op het element dat document.elementFromPoint geeft, en dat is de host van vl-nav-sub:
+// de tooltip luistert op het label in de shadow root, daar komt een muis wel
+const hoverLabel = () =>
+    getNavSub()
+        .find('#label')
+        .then(([label]) => label.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, composed: true })));
 
 describe('cypress-component - structures - vl-nav-sub', () => {
     beforeEach(() => {
@@ -253,6 +260,104 @@ describe('cypress-component - structures - vl-nav-sub', () => {
             cy.injectAxe();
             cy.checkA11y('vl-nav-sub');
         });
+    });
+
+    describe('collapsed label without href', () => {
+        it('should show the label text in a tooltip on hover', () => {
+            mountNavSub({ collapsed: true });
+
+            hoverLabel();
+
+            getLabelTooltip().should('be.visible').and('have.text', 'Sub navigatie');
+        });
+
+        it('should place the tooltip to the right of the label', () => {
+            mountNavSub({ collapsed: true });
+
+            hoverLabel();
+
+            getLabelTooltip().should('be.visible');
+            getNavSub()
+                .find('#label')
+                .then(([label]) => {
+                    const labelRect = label.getBoundingClientRect();
+                    const root = label.getRootNode() as ShadowRoot;
+                    const tooltipRect = root.querySelector('vl-tooltip')!.getBoundingClientRect();
+                    expect(tooltipRect.left).to.be.at.least(labelRect.right);
+                    expect(tooltipRect.top + tooltipRect.height / 2).to.be.closeTo(
+                        labelRect.top + labelRect.height / 2,
+                        1,
+                    );
+                });
+        });
+
+        it('should hide the tooltip from assistive technology because the label names the list', () => {
+            mountNavSub({ collapsed: true });
+
+            getLabelTooltip().should('have.attr', 'aria-hidden', 'true');
+            getNavSub().find('.vl-nav-sub__items').should('have.attr', 'aria-labelledby', 'label');
+        });
+
+        it('should not render a tooltip when not collapsed', () => {
+            mountNavSub();
+
+            getLabelTooltip().should('not.exist');
+        });
+
+        it('should not render a tooltip at the medium breakpoint', () => {
+            cy.viewport(1023, 800);
+            mountNavSub({ collapsed: true });
+
+            getLabelTooltip().should('not.exist');
+        });
+
+        it('should remove the tooltip when the group expands', () => {
+            mountNavSub({ collapsed: true });
+            getLabelTooltip().should('exist');
+
+            cy.get('vl-nav-sub').then(([navSub]) => navSub.removeAttribute('collapsed'));
+
+            getLabelTooltip().should('not.exist');
+        });
+
+        it('should show the file icon without an icon', () => {
+            mountNavSub({ collapsed: true, icon: null });
+
+            getNavSub().find('#label vl-icon').should('have.attr', 'icon', 'file').and('be.visible');
+        });
+
+        it('should be accessible without an icon', () => {
+            mountNavSub({ collapsed: true, icon: null });
+
+            cy.injectAxe();
+            cy.checkA11y('vl-nav-sub');
+        });
+
+        it('should keep its own icon', () => {
+            mountNavSub({ collapsed: true });
+
+            getNavSub().find('#label vl-icon').should('have.attr', 'icon', 'paperplane');
+        });
+
+        it('should not show an icon without an icon when not collapsed', () => {
+            mountNavSub({ icon: null });
+
+            getNavSub().find('#label vl-icon').should('not.exist');
+        });
+
+        it('should not show the file icon at the medium breakpoint', () => {
+            cy.viewport(1023, 800);
+            mountNavSub({ collapsed: true, icon: null });
+
+            getNavSub().find('#label vl-icon').should('not.exist');
+        });
+    });
+
+    it('should show the tooltip and the file icon of a collapsed label with href', () => {
+        mountNavSub({ href: '#dossier-x', collapsed: true, icon: null });
+
+        getNavSub().find('vl-nav-link#label').shadow().find('vl-button').should('have.attr', 'icon', 'file');
+        getNavSub().find('vl-nav-link#label').shadow().find('vl-tooltip').should('have.text', 'Sub navigatie');
     });
 
     it('should hide the label text when collapsed', () => {

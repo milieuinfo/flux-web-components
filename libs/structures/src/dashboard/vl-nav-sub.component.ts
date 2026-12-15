@@ -1,15 +1,16 @@
 import { BaseLitElement, registerWebComponents, webComponent } from '@domg-wc/common';
 import { VlIconComponent } from '@domg-wc/components/atom';
-import { vlLayoutStyles, vlResetStyles } from '@domg-wc/styles';
+import { VlTooltipComponent } from '@domg-wc/components/block/tooltip';
+import { vlLayoutStyles, vlMediaScreenMedium, vlResetStyles } from '@domg-wc/styles';
 import { CSSResult, html, TemplateResult } from 'lit';
-import { property } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { when } from 'lit/directives/when.js';
-import { VlNavLink } from './vl-nav-link.component';
+import { COLLAPSED_FALLBACK_ICON, VlNavLink } from './vl-nav-link.component';
 import { vlNavSubStyles } from './vl-nav-sub.css';
 import { navSubDefaults } from './vl-nav-sub.defaults';
 
-registerWebComponents([VlIconComponent, VlNavLink]);
+registerWebComponents([VlIconComponent, VlNavLink, VlTooltipComponent]);
 
 /**
  * Groepeert een set van vl-nav-link componenten onder een gedeeld label binnen de nav-main slot van vl-dashboard.
@@ -49,6 +50,29 @@ export class VlNavSub extends BaseLitElement {
     @property({ type: Boolean, attribute: 'collapsed', reflect: true })
     collapsed = navSubDefaults.collapsed;
 
+    // de ingeklapte stijl geldt enkel boven het medium breakpoint; daaronder toont vl-dashboard de volledige navigatie
+    @state()
+    private desktop = false;
+
+    private desktopMediaQuery: MediaQueryList | undefined = undefined;
+
+    private readonly onDesktopMediaQueryChange = (e: MediaQueryListEvent) => {
+        this.desktop = e.matches;
+    };
+
+    connectedCallback(): void {
+        super.connectedCallback();
+        this.desktopMediaQuery = globalThis.matchMedia(`(min-width: ${vlMediaScreenMedium + 1}px)`);
+        this.desktopMediaQuery.addEventListener('change', this.onDesktopMediaQueryChange);
+        this.desktop = this.desktopMediaQuery.matches;
+    }
+
+    disconnectedCallback(): void {
+        super.disconnectedCallback();
+        this.desktopMediaQuery?.removeEventListener('change', this.onDesktopMediaQueryChange);
+        this.desktopMediaQuery = undefined;
+    }
+
     protected firstUpdated(): void {
         this.setAttribute('role', 'listitem');
     }
@@ -83,11 +107,22 @@ export class VlNavSub extends BaseLitElement {
                 >
             `;
         }
+        // ingeklapt toont het label enkel zijn icoon, met zijn tekst in een tooltip, zoals een vl-nav-link
+        const collapsed = this.collapsed && this.desktop;
+        const icon = this.icon || (collapsed ? COLLAPSED_FALLBACK_ICON : undefined);
         return html`
             <span id="label" class="vl-nav-sub__label" aria-hidden="true">
-                ${when(this.icon, () => html`<vl-icon icon=${this.icon!}></vl-icon>`)}
+                ${when(icon, () => html`<vl-icon icon=${icon!}></vl-icon>`)}
                 <span class="vl-nav-sub__label-text">${this.label}</span>
             </span>
+            ${when(
+                collapsed,
+                () => html`
+                    <vl-tooltip for="label" placement="right" strategy="fixed" aria-hidden="true"
+                        >${this.label}</vl-tooltip
+                    >
+                `,
+            )}
         `;
     }
 

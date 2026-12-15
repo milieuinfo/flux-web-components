@@ -10,6 +10,7 @@ import FluxDocument from './flux-document/flux-document.template.mdx';
 import { FluxComponentEvolution } from './flux-meta-data/flux-component-evolution.component';
 import { initialize, mswLoader } from 'msw-storybook-addon';
 import { FluxCanvasIframe } from './flux-canvas-iframe/flux-canvas-iframe';
+import { FluxDesktopCanvas } from './flux-desktop-canvas/flux-desktop-canvas';
 import { STORY_CHANGED } from 'storybook/internal/core-events';
 import { FluxComponentCondition } from './flux-meta-data/flux-component-condition.component';
 import { FluxComponentMetaData } from './flux-meta-data/flux-component-meta-data.component';
@@ -28,7 +29,7 @@ export const parameters = {
         sort: 'alpha',
     },
     docs: {
-        components: { FluxAlert, FluxComponentOverview, FluxComponentMetaData, FluxComponentEvolution, FluxComponentCondition, FluxCanvasIframe },
+        components: { FluxAlert, FluxComponentOverview, FluxComponentMetaData, FluxComponentEvolution, FluxComponentCondition, FluxCanvasIframe, FluxDesktopCanvas },
         page: FluxDocument,
     },
 };
