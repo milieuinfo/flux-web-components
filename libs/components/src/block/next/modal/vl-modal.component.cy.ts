@@ -456,16 +456,16 @@ describe('cypress-component - block components - vl-modal-next', () => {
         cy.getDataCy('modal').shadow().find('#modal-toggle-title').should('have.text', 'Modal met titel');
     });
 
-    it('should add vl-u-no-overflow to the body while the modal is open', () => {
+    it('should stop the page behind the modal from scrolling while the modal is open', () => {
         cy.mount(html`${renderOpenButton()} ${renderModal({})}`);
 
-        cy.get('body').should('not.have.class', 'vl-u-no-overflow');
+        cy.get('body').should('not.have.class', 'vl-u-no-overflow').and('have.css', 'overflow', 'visible');
         openModal();
         isDialogVisible();
-        cy.get('body').should('have.class', 'vl-u-no-overflow');
+        cy.get('body').should('have.class', 'vl-u-no-overflow').and('have.css', 'overflow', 'hidden');
         closeWithCancelButton();
         isDialogHidden();
-        cy.get('body').should('not.have.class', 'vl-u-no-overflow');
+        cy.get('body').should('not.have.class', 'vl-u-no-overflow').and('have.css', 'overflow', 'visible');
     });
 
 });
@@ -1370,6 +1370,68 @@ describe('cypress-component - block components - vl-modal-next - reflow', () => 
                     expect(buttonRect.left).to.be.at.least(0);
                     expect(buttonRect.right).to.be.at.most(320);
                 });
+        });
+    });
+});
+
+describe('cypress-component - block components - vl-modal-next - left and right on a narrow viewport', () => {
+    const renderLongModal = (position: 'left' | 'right', allowOverflow = false) =>
+        html`${renderOpenButton()}
+        ${renderModal({
+            title: 'Een titel die tot onder de sluitknop loopt',
+            closable: true,
+            allowOverflow,
+            position,
+            content: html`${Array.from({ length: 40 }, () => html`<p>Lorem ipsum dolor sit amet.</p>`)}
+                <input data-cy="last-input" />`,
+        })}`;
+
+    const getTitle = () => cy.getDataCy('modal').shadow().find('#modal-toggle-title');
+
+    beforeEach(() => {
+        cy.viewport(375, 667);
+    });
+
+    (['left', 'right'] as const).forEach((position) => {
+        [false, true].forEach((allowOverflow) => {
+            const variant = `${position} modal${allowOverflow ? ' with allow-overflow' : ''}`;
+
+            it(`should open a ${variant} at the top and scroll its content to the last element`, () => {
+                cy.mount(renderLongModal(position, allowOverflow));
+
+                openModal();
+                isDialogVisible();
+                getDialog().should(($dialog) => {
+                    expect($dialog[0].getBoundingClientRect().top).to.equal(0);
+                });
+                getTitle().should(($title) => {
+                    expect($title[0].getBoundingClientRect().top).to.be.at.least(0);
+                });
+                // Cypress' scrollIntoView zoekt de scrollcontainer in de light DOM en vindt de wrapper niet.
+                cy.getDataCy('last-input').then(($input) => $input[0].scrollIntoView());
+                cy.getDataCy('last-input').should(($input) => {
+                    expect($input[0].getBoundingClientRect().bottom).to.be.at.most(667);
+                });
+            });
+        });
+
+        it(`should show the close button of a closable ${position} modal above the title and close with it`, () => {
+            cy.mount(renderLongModal(position));
+
+            openModal();
+            isDialogVisible();
+            cy.getDataCy('modal')
+                .shadow()
+                .find('#close')
+                .should('be.visible')
+                .then(($close) => {
+                    const closeBottom = $close[0].getBoundingClientRect().bottom;
+                    getTitle().should(($title) => {
+                        expect($title[0].getBoundingClientRect().top).to.be.at.least(closeBottom);
+                    });
+                });
+            closeWithCloseButton();
+            isDialogHidden();
         });
     });
 });

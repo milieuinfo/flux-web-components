@@ -154,6 +154,14 @@ export class VlModalComponent extends BaseHTMLElement {
     disconnectedCallback() {
         this._openObserver?.disconnect();
         this._shadow?.host?.removeEventListener('keyup', this._onEscape);
+        // Een open modal die uit de pagina verdwijnt, sluit hier: anders blijft vl-u-no-overflow de pagina blokkeren.
+        // Pas na een microtask, zodat een modal die enkel verplaatst wordt open blijft.
+        queueMicrotask(() => {
+            if (!this.isConnected && this.isOpen()) {
+                vl.modal.toggle(this._dialogElement, true);
+                this.removeAttribute('open');
+            }
+        });
     }
 
     /**

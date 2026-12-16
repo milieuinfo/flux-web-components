@@ -418,6 +418,14 @@ describe('cypress-component - block components - vl-side-navigation - mobile', (
         cy.get('vl-side-navigation').should('be.visible');
     });
 
+    it('should let the page scroll again when the side navigation is removed while the mobile menu is open', () => {
+        cy.get('vl-side-navigation-reference').find('button.vl-button.js-vl-scrollspy__toggle').click({ force: true });
+        cy.get('vl-side-navigation').should('be.visible');
+        cy.get('body').should('have.css', 'overflow', 'hidden');
+        cy.get('vl-side-navigation').then(($navigation) => $navigation[0].remove());
+        cy.get('body').should('not.have.class', 'vl-u-no-overflow').and('have.css', 'overflow', 'visible');
+    });
+
     it('should switch between mobile & desktop', () => {
         cy.viewport(960, 1440);
         cy.get('vl-side-navigation').find('button.vl-button.js-vl-scrollspy__toggle').should('not.exist');

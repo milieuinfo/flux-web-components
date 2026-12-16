@@ -7,7 +7,7 @@ import * as VlModalStories from './vl-modal.stories';
 
 ## Doel
 
-Gebruik de `modal` component om een modal te tonen.
+Gebruik de `modal` component om een modal te tonen. Zolang een modal open is, scrolt de pagina erachter niet.
 
 
 ## Wanneer gebruik je een modal?
@@ -133,6 +133,9 @@ scherm.
 ### Right
 
 <Canvas of={VlModalStories.modalRight} />
+
+Op een smal scherm (tot 767px) vult een modal links of rechts het scherm vanaf bovenaan, scrolt de inhoud, ook met
+`allow-overflow`, en toont een closable modal de sluitknop.
 
 ### Focus op modal
 

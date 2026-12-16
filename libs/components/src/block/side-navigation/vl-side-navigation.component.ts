@@ -27,6 +27,8 @@ export class VlSideNavigationComponent extends BaseLitElement {
     static initializedSideNavigationId = '';
 
     private hashSync = sideNavigationDefaults.hashSync;
+    // Verdwijnt dit element zelf uit de pagina, dan vindt closest() het mobiele menu errond niet meer.
+    private mobileMenu: Element | null = null;
 
     constructor() {
         super();
@@ -57,6 +59,7 @@ export class VlSideNavigationComponent extends BaseLitElement {
 
     connectedCallback(): void {
         super.connectedCallback();
+        this.mobileMenu = this.closest('.js-vl-scrollspy-placeholder');
 
         // Gezien dit component geen shadow dom heeft, moeten de styles van de children toegevoegd worden
         // aan de adoptedStyleSheets van de omliggende shadow dom, anders zullen de styles niet toegepast worden
@@ -85,6 +88,16 @@ export class VlSideNavigationComponent extends BaseLitElement {
 
         this.closest<VlHeader | VlHeaderNext>('vl-header, vl-header-next')?.addEventListener('ready', () => {
             this.processAttributes();
+        });
+    }
+
+    disconnectedCallback(): void {
+        super.disconnectedCallback();
+        // Verdwijnt het open mobiele menu uit de pagina, dan blijft vl-u-no-overflow anders de pagina blokkeren.
+        queueMicrotask(() => {
+            if (!this.isConnected && this.mobileMenu?.classList.contains('js-vl-scrollspy-mobile--active')) {
+                vl.util.removeClass(document.body, vl.ns + 'u-no-overflow');
+            }
         });
     }
 

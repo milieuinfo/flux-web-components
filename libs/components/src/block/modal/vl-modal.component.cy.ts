@@ -789,6 +789,19 @@ describe('cypress-component - block components - vl-modal - stacked modals', () 
         isDialogHidden('modal-top');
         isDialogVisible();
     });
+
+    it('should stop the page behind from scrolling until the last open modal is closed', () => {
+        cy.mount(renderStackedModals({ bottomClosable: true, topClosable: true }));
+
+        openTopModal();
+        cy.get('body').should('have.css', 'overflow', 'hidden');
+        realClickBackdrop();
+        isDialogHidden('modal-top');
+        cy.get('body').should('have.class', 'vl-u-no-overflow').and('have.css', 'overflow', 'hidden');
+        realClickBackdrop();
+        isDialogHidden();
+        cy.get('body').should('not.have.class', 'vl-u-no-overflow').and('have.css', 'overflow', 'visible');
+    });
 });
 
 describe('cypress-component - block components - vl-modal - listeners', () => {
@@ -825,6 +838,20 @@ describe('cypress-component - block components - vl-modal - listeners', () => {
         cy.get('vl-modal').should('not.exist');
         cy.get('body').should('not.have.class', 'vl-u-no-overflow');
         cy.getDataCy('native-button-modal-toggle').should('have.focus');
+    });
+
+    it('should close the open modal and let the page scroll again when the modal is removed', () => {
+        cy.mount(html`${renderNativeOpenButton()} ${renderModal({})}`);
+
+        openModalWithNativeButton();
+        isDialogVisible();
+        cy.get('vl-modal').should('have.attr', 'open');
+        cy.get('body').should('have.css', 'overflow', 'hidden');
+        cy.get('vl-modal').then(($modal) => {
+            $modal[0].remove();
+            cy.document().should(() => expect($modal[0].hasAttribute('open')).to.equal(false));
+        });
+        cy.get('body').should('not.have.class', 'vl-u-no-overflow').and('have.css', 'overflow', 'visible');
     });
 
     it('should still open and close after the modal is moved in the DOM', () => {
