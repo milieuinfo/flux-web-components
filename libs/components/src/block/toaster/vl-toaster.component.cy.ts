@@ -52,15 +52,32 @@ const realMouseMove = (x: number, y: number) => {
     );
 };
 
-const realHover = ($element: JQuery<HTMLElement>) => {
-    const element = $element[0];
+const centerOf = (element: Element) => {
     const autWindow = element.ownerDocument.defaultView!;
     const frameRect = autWindow.frameElement!.getBoundingClientRect();
     const scale = frameRect.width / autWindow.innerWidth;
     const elementRect = element.getBoundingClientRect();
-    realMouseMove(
-        frameRect.left + (elementRect.left + elementRect.width / 2) * scale,
-        frameRect.top + (elementRect.top + elementRect.height / 2) * scale,
+    return {
+        x: frameRect.left + (elementRect.left + elementRect.width / 2) * scale,
+        y: frameRect.top + (elementRect.top + elementRect.height / 2) * scale,
+    };
+};
+
+const realHover = ($element: JQuery<HTMLElement>) => {
+    const { x, y } = centerOf($element[0]);
+    realMouseMove(x, y);
+};
+
+// eerst bewegen: anders kent de browser de plaats van de muis niet en blijft :hover na realMouseLeave hangen
+const realClick = ($element: JQuery<HTMLElement>) => {
+    realHover($element);
+    ['mousePressed', 'mouseReleased'].forEach((type) =>
+        cy.then(() =>
+            Cypress.automation('remote:debugger:protocol', {
+                command: 'Input.dispatchMouseEvent',
+                params: { type, ...centerOf($element[0]), button: 'left', clickCount: 1 },
+            }),
+        ),
     );
 };
 
@@ -201,6 +218,39 @@ describe('cypress-component - block components - vl-toaster', () => {
 
         cy.get('main vl-toaster').shouldHaveComputedStyle({ style: 'width', value: '300px' });
         cy.get('aside vl-toaster').shouldHaveComputedStyle({ style: 'width', value: '500px' });
+    });
+
+    it('should leave the announcement to the toast instead of nesting it in a second live region', () => {
+        cy.mount(html`<vl-toaster></vl-toaster>`);
+
+        cy.get('vl-toaster').then(($toaster) => {
+            $toaster[0].showAlert({ type: 'error', title: 'Niet bewaard' });
+            $toaster[0].show(document.createElement('p'));
+            $toaster[0].showAlert({ title: 'Bewaard', 'alert-role': ALERT_ROLE.NO_ROLE });
+            // als property: die staat niet als attribuut op de vl-alert
+            const dialog = document.createElement('vl-alert');
+            dialog.alertRole = ALERT_ROLE.ALERT_DIALOG;
+            dialog.id = 'dialog';
+            $toaster[0].show(dialog);
+            const group = document.createElement('span');
+            group.setAttribute('role', 'group');
+            $toaster[0].show(group);
+            $toaster[0].show(document.createElement('ul'));
+            // ook de tekst naast de vl-alert moet aangekondigd worden
+            const wrapper = document.createElement('div');
+            wrapper.append('Bewaard', document.createElement('vl-alert'));
+            $toaster[0].show(wrapper);
+        });
+
+        cy.get('vl-toaster').shadow().find('output').should('have.attr', 'role', 'group');
+        getToast('output > vl-alert[type="error"]').should('not.have.attr', 'role');
+        getToast('output > vl-alert[type="error"]').shadow().find('#alert').should('have.attr', 'role', 'alert');
+        getToast('p').should('have.attr', 'role', 'alert');
+        getToast('vl-alert[alert-role="no-role"]').should('have.attr', 'role', 'alert');
+        getToast('#dialog').should('have.attr', 'role', 'alert');
+        getToast('span').should('have.attr', 'role', 'group').and('have.attr', 'aria-live', 'polite');
+        getToast('ul').should('have.attr', 'aria-live', 'polite').and('not.have.attr', 'role');
+        getToast('div').should('have.attr', 'role', 'alert');
     });
 
     it('should show a toast', () => {
@@ -449,6 +499,153 @@ describe('cypress-component - block components - vl-toaster', () => {
         cy.get('vl-button#button-error').shadow().find('button').click({ force: true });
 
         cy.get('vl-toaster').shadow().find('vl-alert').should('exist');
+    });
+});
+
+describe('cypress-component - block components - vl-toaster - more toasts than fit on the screen', () => {
+    const getOutput = () => cy.get('vl-toaster').shadow().find('output');
+
+    const showToast = (title: string) =>
+        cy
+            .get('vl-toaster')
+            .then(($toaster) =>
+                $toaster[0].showAlert({ type: 'info', title, message: 'Uw wijzigingen zijn bewaard.', closable: true }),
+            );
+
+    const showToasts = () => {
+        for (let number = 1; number <= 8; number++) {
+            showToast(`Melding ${number}`);
+        }
+        getToast().should('have.length', 8);
+    };
+
+    // marge van 1px: door afrondingen valt de onderste toast na het scrollen soms een fractie van een pixel weg
+    const expectInView = ($toast: JQuery<HTMLElement>) => {
+        const { top, bottom, height } = $toast[0].getBoundingClientRect();
+        expect(height, 'height once rendered').to.be.greaterThan(0);
+        expect(top, 'top').to.be.greaterThan(-1);
+        expect(bottom, 'bottom').to.be.lessThan($toast[0].ownerDocument.defaultView!.innerHeight + 1);
+    };
+
+    const shouldBeInView = (title: string) => getToast(`vl-alert[title-label="${title}"]`).should(expectInView);
+
+    beforeEach(() => cy.viewport(1000, 400));
+
+    it('should be keyboard scrollable only while the toasts do not fit on the screen', () => {
+        cy.mount(html` <vl-toaster></vl-toaster>`);
+
+        showToasts();
+        getOutput().should('have.attr', 'tabindex', '0');
+        getOutput().then(($output) => $output[0].scrollTo(0, $output[0].scrollHeight));
+        shouldBeInView('Melding 1');
+
+        getToast().then(($toasts) => $toasts.slice(1).remove());
+        // een toaster die niet scrollt, snijdt een popover in een toast niet af
+        getOutput().should('have.css', 'overflow', 'visible').and('not.have.attr', 'tabindex');
+    });
+
+    it('should start scrolling at the newest toast in a smaller window, without a ResizeObserver error', () => {
+        cy.viewport(1000, 1400);
+        cy.mount(html` <vl-toaster placement="bottom-right"></vl-toaster>`);
+        // een scrollbar die plaats inneemt, zoals op Windows: enkel dan versmalt de inhoud
+        cy.get('vl-toaster').then(($toaster) => {
+            const style = document.createElement('style');
+            style.textContent = 'output::-webkit-scrollbar { width: 15px; }';
+            $toaster[0].shadowRoot!.append(style);
+        });
+        showToasts();
+        getOutput().should('not.have.attr', 'tabindex');
+
+        cy.viewport(1000, 400);
+
+        // een fout op window laat de test falen
+        getOutput().should('have.attr', 'tabindex', '0');
+        shouldBeInView('Melding 8');
+    });
+
+    it('should announce a new toast in the default slot and show it in view', () => {
+        cy.mount(html`
+            <vl-toaster placement="bottom-right">
+                ${Array.from({ length: 8 }, () => html`<vl-alert title="Melding" alert-role="no-role"></vl-alert>`)}
+            </vl-toaster>
+        `);
+        getOutput().should('have.attr', 'tabindex', '0');
+
+        cy.get('vl-toaster').then(($toaster) => {
+            const toast = document.createElement('p');
+            toast.textContent = 'Nieuw';
+            $toaster[0].append(toast);
+        });
+
+        cy.get('vl-toaster > p').should('have.attr', 'role', 'alert').and(expectInView);
+        // een melding die er bij het laden al stond, onderbreekt de schermlezer niet
+        cy.get('vl-toaster > vl-alert').should('have.attr', 'aria-live', 'polite').and('not.have.attr', 'role');
+        // toont de eerste melding uit het slot opnieuw: dan is ze wel nieuw
+        cy.get('vl-toaster').then(($toaster) => $toaster[0].show());
+        getToast('vl-alert').should('have.attr', 'role', 'alert');
+    });
+
+    [TOASTER_PLACEMENT.TOP_RIGHT, TOASTER_PLACEMENT.BOTTOM_RIGHT].forEach((placement) => {
+        it(`should show a new toast in view after the user scrolled the toaster - placement: ${placement}`, () => {
+            cy.mount(html` <vl-toaster placement=${placement}></vl-toaster>`);
+            showToasts();
+            shouldBeInView('Melding 8');
+
+            getOutput().then(($output) => $output[0].scrollTo(0, $output[0].scrollTop ? 0 : $output[0].scrollHeight));
+            showToast('Nieuw');
+
+            shouldBeInView('Nieuw');
+        });
+    });
+
+    it('should keep the focused toast in view when a new toast is shown', () => {
+        cy.mount(html` <vl-toaster></vl-toaster>`);
+        showToasts();
+
+        // Melding 7 staat zonder scrollen in beeld, net boven de plaats waar een nieuwe melding hem uit beeld duwt
+        getToast('vl-alert[title-label="Melding 7"]').shadow().find('button#close').focus();
+        showToast('Nieuw');
+
+        getToast('vl-alert[title-label="Nieuw"]').shadow().find('#title').should('contain.text', 'Nieuw');
+        shouldBeInView('Melding 7');
+    });
+
+    it('should keep the focused toast in the default slot in view when a new toast is shown', () => {
+        cy.mount(html`<vl-toaster placement="bottom-right"><button>Melding in het slot</button></vl-toaster>`);
+        showToasts();
+        getOutput().should('have.attr', 'tabindex', '0');
+
+        cy.get('vl-toaster > button').focus();
+        showToast('Nieuw');
+
+        // de toaster scrollt pas in het volgende frame
+        cy.wait(100);
+        cy.get('vl-toaster > button').should(expectInView);
+    });
+
+    // een focus die zonder scrollen in beeld blijft, mag de nieuwe toast niet tegenhouden
+    it('should show a new toast in view while the focus is in the toaster', () => {
+        cy.mount(html` <vl-toaster placement="bottom-right"></vl-toaster>`);
+        showToasts();
+
+        getToast('vl-alert[title-label="Melding 8"]').shadow().find('button#close').focus();
+        showToast('Nieuw');
+
+        shouldBeInView('Nieuw');
+    });
+
+    it('should keep fading out after a click on a toast', () => {
+        cy.mount(html` <vl-toaster fade-out></vl-toaster>`);
+        showToasts();
+        getOutput().should('have.attr', 'tabindex', '0');
+
+        getToast('vl-alert[title-label="Melding 8"]').then(realClick);
+        getOutput().should('have.focus');
+        realMouseLeave();
+
+        getToast('vl-alert[title-label="Melding 8"]').should(($toast) =>
+            expect(fadeOutAnimation($toast[0])?.playState).to.equal('running'),
+        );
     });
 });
 

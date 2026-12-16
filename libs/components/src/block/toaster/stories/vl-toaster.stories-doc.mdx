@@ -89,6 +89,8 @@ Je kan hiervoor de `--vl-toaster-width` custom variabele aanpassen, bv.:
       }
 ```
 
+Er is geen maximum aantal meldingen: passen ze niet meer op het scherm, dan scrollt de toaster, ook met het toetsenbord.
+
 ### Fade out
 
 We bieden de mogelijkheid aan om meldingen automatisch te laten verdwijnen met het `fade-out` attribuut op de
@@ -210,6 +212,11 @@ Hou rekening met het volgende:
 
 
 ## Toegankelijkheid
+
+Een schermlezer kondigt een nieuwe `vl-alert` in de toaster aan. Een `vl-alert` met `alert-role="no-role"` of een
+`<div>` krijgt daarvoor `role="alert"`. Zet een element met een andere rol, zoals een link of een lijst, in een `<div>`:
+anders kondigt niet elke schermlezer het aan. Stel je zelf een melding samen met een `vl-alert` erin, zet dan
+`alert-role="no-role"` op die `vl-alert`: zo wordt ze maar één keer aangekondigd.
 
 ### Meldingen bij een open modal
 
