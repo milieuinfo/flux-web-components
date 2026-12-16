@@ -18,11 +18,13 @@ export interface Pagination {
     totalItems: number;
 }
 
+const DEFAULT_LABEL = 'Paginering';
+
 @webComponent('vl-pager')
 export class VlPagerComponent extends BaseHTMLElement implements Pagination {
     constructor() {
         const html = `
-          <div class="vl-pager">
+          <nav class="vl-pager" aria-label="${DEFAULT_LABEL}">
             <div id="bounds"></div>
             <div class="vl-pager__list">
                 <a id="page-back-link" class="vl-pager__control vl-link bold" href="#" tabindex="0">
@@ -36,7 +38,7 @@ export class VlPagerComponent extends BaseHTMLElement implements Pagination {
                 </a>
             </div>
             <span class="vl-visually-hidden" aria-live="polite" id="sr-current-page"></span>
-          </div>
+          </nav>
         `;
         const styleSheets = [
             vlResetStyles.styleSheet!,
@@ -52,7 +54,7 @@ export class VlPagerComponent extends BaseHTMLElement implements Pagination {
     }
 
     static get _observedAttributes() {
-        return ['total-items', 'items-per-page', 'current-page', 'pagination-disabled'];
+        return ['total-items', 'items-per-page', 'current-page', 'pagination-disabled', 'label'];
     }
 
     static get _observedChildClassAttributes() {
@@ -171,7 +173,10 @@ export class VlPagerComponent extends BaseHTMLElement implements Pagination {
     __getSkippedPageTemplate() {
         return this._template(`
       <li data-pager-page-skipped class="vl-pager__element">
-        <div class="vl-pager__element-cta">...</div>
+        <div class="vl-pager__element-cta">
+          <span aria-hidden="true">...</span>
+          <span class="vl-visually-hidden">Tussenliggende pagina's weggelaten</span>
+        </div>
       </li>
     `);
     }
@@ -191,7 +196,7 @@ export class VlPagerComponent extends BaseHTMLElement implements Pagination {
     __getPageTemplate(number: string) {
         const template = this._template(`
       <li data-pager-page=${number} class="vl-pager__element">
-        <a href="#" class="vl-pager__element-cta vl-link bold">${number}</a>
+        <a href="#" class="vl-pager__element-cta vl-link bold" aria-label="Pagina ${number}">${number}</a>
       </li>
     `);
         template?.firstElementChild?.addEventListener('click', (e: Event) => {
@@ -204,6 +209,10 @@ export class VlPagerComponent extends BaseHTMLElement implements Pagination {
 
     _getItemsPerPageContentTemplate() {
         return `${this.itemsPerPage} rijen`;
+    }
+
+    _labelChangedCallback(oldValue: string, newValue: string) {
+        this._element.setAttribute('aria-label', newValue || DEFAULT_LABEL);
     }
 
     _itemsPerPageChangedCallback() {
