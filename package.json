@@ -105,6 +105,7 @@
         "playwright-webkit": "1.58.2",
         "react": "18.2.0",
         "react-dom": "18.2.0",
+        "remark-gfm": "4.0.1",
         "resize-observer-polyfill": "1.5.1",
         "sass": "1.97.3",
         "sass-loader": "16.0.1",

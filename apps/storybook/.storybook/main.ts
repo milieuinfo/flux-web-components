@@ -1,6 +1,7 @@
 import type { StorybookConfig } from '@storybook/web-components-vite';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import remarkGfm from 'remark-gfm';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const r = (...p: string[]) => path.resolve(__dirname, ...p);
@@ -23,7 +24,18 @@ const config: StorybookConfig = {
         '../../../libs/map/src/**/*.stories.@(js|jsx|ts|tsx)',
         '../../../libs/styles/src/**/*.stories.@(js|jsx|ts|tsx)',
     ],
-    addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
+    addons: [
+        {
+            name: '@storybook/addon-docs',
+            options: {
+                // GitHub Flavored Markdown (tabellen) zit sinds MDX 2 niet meer standaard in Storybook
+                mdxPluginOptions: {
+                    mdxCompileOptions: { remarkPlugins: [remarkGfm] },
+                },
+            },
+        },
+        '@storybook/addon-a11y',
+    ],
     docs: {
         defaultName: 'documentatie',
     },
