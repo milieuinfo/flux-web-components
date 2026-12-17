@@ -18,6 +18,7 @@ export {
     webComponentCustom,
     webComponentPromised,
 } from './decorator/decorators';
+export { FluxFetch, type FluxFetchRequest, type FluxFetchResult } from './fetch/fetch';
 export {
     formatCurrency,
     formatDate,

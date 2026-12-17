@@ -1,0 +1,151 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Recepten/Fetch" />
+
+# Fetch (Common)
+
+Met `FluxFetch` doe je HTTP calls waarbij geen enkele fout stil verloren gaat. Een HTTP-fout gaat naar een handler op
+de request, anders naar een globale handler, en anders naar de console.
+
+-   [Een request versturen](#een-request-versturen)
+-   [Fouten afhandelen op de request](#fouten-afhandelen-op-de-request)
+-   [Globale handlers](#globale-handlers)
+-   [Elke request aanpassen](#elke-request-aanpassen)
+-   [Wat send() teruggeeft](#wat-send-teruggeeft)
+-   [Een request afbreken](#een-request-afbreken)
+
+## Een request versturen
+
+```ts
+import { FluxFetch } from '@domg-wc/common';
+
+const resultaat = await FluxFetch.get('api/aanvragen').query({ status: 'open' }).send<Aanvraag[]>();
+if (resultaat.ok) toonAanvragen(resultaat.data);
+
+await FluxFetch.post('api/aanvragen').json({ naam: 'Jan' }).headers({ 'X-Bron': 'loket' }).send();
+```
+
+Start met `get()`, `post()`, `put()`, `patch()` of `delete()`, of met `request('HEAD', url)` voor een andere method.
+`send()` verstuurt de request, zie [Wat send() teruggeeft](#wat-send-teruggeeft).
+
+-   `query()` voegt query parameters toe aan de URL. Een parameter met de waarde `undefined` of `null` wordt overgeslagen.
+-   `json()` zet de body als JSON, met `Content-Type: application/json` als je die header niet zelf opgeeft.
+-   `headers()` voegt headers toe.
+-   `signal()` koppelt een abort signal, zie [Een request afbreken](#een-request-afbreken).
+
+## Fouten afhandelen op de request
+
+```ts
+const resultaat = await FluxFetch.put('api/aanvragen/1')
+    .json({ naam: '' })
+    .on422(async (response) => toonFouten(await response.json()))
+    .on((response) => response.status >= 500, () => toonMelding('Probeer het later opnieuw.'))
+    .send<Aanvraag>();
+
+if (resultaat.ok) toonAanvraag(resultaat.data);
+```
+
+-   `on401()`, `on403()`, `on404()`, `on409()` en `on422()` handelen een fout met die status af.
+-   `on(predicate, handler)` handelt elke fout af waarvoor de predicate `true` geeft.
+-   `ignore404()` negeert een 404.
+
+De eerste handler die past, handelt de fout af. Geeft een handler `false` terug, dan gaat de fout naar de volgende
+handler die past, en daarna naar de globale handlers.
+
+## Globale handlers
+
+Registreer de globale handlers één keer, bij de start van de applicatie. Ze krijgen elke fout die niet op de request
+zelf afgehandeld is, en elke netwerkfout.
+
+```ts
+FluxFetch.global
+    .on401(() => location.assign('/login'))
+    .onNetworkError(() => toonMelding('Er is geen verbinding. Probeer het later opnieuw.'));
+```
+
+`FluxFetch.global` heeft dezelfde handlers als een request, en daarnaast `onNetworkError()` voor een request die geen
+antwoord krijgt, bv. omdat de verbinding wegvalt of door een time-out. Een fout die geen enkele handler afhandelt, ook
+een 401, komt enkel in de console.
+
+Roep in je testen na elke test `FluxFetch.global.clear()` op. Dat verwijdert alle globale handlers.
+
+## Elke request aanpassen
+
+Met `FluxFetch.global.beforeSend()` pas je elke request aan vlak voor die verstuurd wordt, bv. om een token mee te
+sturen. De handler krijgt een `Request`, met de volledige URL in `request.url`, en mag async zijn.
+
+```ts
+FluxFetch.global.beforeSend(async (request) => {
+    if (new URL(request.url).origin === location.origin) {
+        request.headers.set('Authorization', `Bearer ${await haalToken()}`);
+    }
+});
+```
+
+Zet een token enkel op requests naar je eigen API, zoals hier met de check op de origin. Anders gaat het mee naar elke
+andere server die je aanroept.
+
+Gooit een handler een fout, dan wordt de request niet verstuurd en gooit `send()` die fout. `FluxFetch.global.clear()`
+verwijdert ook deze handlers.
+
+## Wat send() teruggeeft
+
+`send()` geeft een `FluxFetchResult` terug. Heb je het type zelf nodig, bv. als returntype van een functie, importeer
+het dan uit `@domg-wc/common`.
+
+```ts
+type FluxFetchResult<T> = { ok: true; status: number; data: T } | { ok: false; status: number };
+```
+
+-   **Geslaagd:** `ok` is `true` en `data` bevat de JSON, met het type dat je aan `send<T>()` meegeeft. Zonder body (bv.
+    204) is `data` `undefined`.
+-   **HTTP-fout**, afgehandeld of niet: `ok` is `false` en er is geen `data`.
+-   **Geslaagd, maar de body is geen JSON** (bv. een HTML-pagina): `ok` is `false`, met de status van de response. De
+    response gaat naar de handlers zoals een HTTP-fout. Vang ze op met `on((response) => response.ok, handler)`:
+    `on401()` en de andere handlers voor een status passen er niet op.
+-   **Netwerkfout of time-out:** `ok` is `false` en `status` is `0`. De fout gaat naar de globale handlers, of anders
+    naar de console.
+-   **Afgebroken:** `send()` gooit een fout, zie [Een request afbreken](#een-request-afbreken).
+
+Check altijd eerst `ok`: pas daarna laat TypeScript je `data` lezen.
+
+Na een fout loopt de code na `await send()` dus gewoon door. Kijk naar `ok` om te weten of de request gelukt is,
+ook als je geen body verwacht, bv. bij een DELETE.
+
+```ts
+const { ok } = await FluxFetch.delete('api/aanvragen/1').send();
+
+if (ok) verwijderUitLijst(1);
+```
+
+## Een request afbreken
+
+```ts
+let controller: AbortController | undefined;
+
+const zoek = async (term: string) => {
+    controller?.abort();
+    controller = new AbortController();
+    const { signal } = controller;
+
+    try {
+        const resultaat = await FluxFetch.get('api/zoeken').query({ term }).signal(signal).send<Zoekresultaat[]>();
+        if (resultaat.ok) toonZoekresultaten(resultaat.data);
+    } catch (error) {
+        if (!signal.aborted) throw error;
+    }
+};
+```
+
+Een nieuwe zoekopdracht breekt hier de vorige af. Een afgebroken request is geen netwerkfout: `send()` gooit de fout
+enkel naar wie hem opriep, zonder globale handlers en zonder `console.error`. Vang ze daar op, zoals in het voorbeeld.
+
+Een time-out met `AbortSignal.timeout()` is wel een netwerkfout: niemand brak de request bewust af. `send()` geeft dan
+`{ ok: false, status: 0 }`, en de globale `onNetworkError()` krijgt een `TimeoutError`.
+
+```ts
+const resultaat = await FluxFetch.get('api/aanvragen').signal(AbortSignal.timeout(10_000)).send<Aanvraag[]>();
+```
+
+Wil je een time-out en zelf kunnen afbreken, combineer de signals dan met
+`AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)])`. Ook dan is een time-out een netwerkfout.
