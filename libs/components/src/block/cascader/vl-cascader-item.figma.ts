@@ -17,7 +17,7 @@ const arrow = booleanProperty(instance, 'arrow', false);
 
 // Bewust niet gemapt:
 // - `last` (nee/ja): puur visueel (onderrand van het laatste item), geen code-equivalent.
-// - `template-type` en de slots `label` en `content` hebben geen Figma-tegenhanger.
+// - `template-type` en de slot `label` hebben geen Figma-tegenhanger.
 
 // Het label is in Figma een geneste vl-link met tekstlaag "↳ link"; in code is het het `label`-attribuut.
 const labelLayer = instance.findText('↳ link', { traverseInstances: true });
@@ -33,11 +33,15 @@ if (annotationInstance && annotationInstance.type === 'INSTANCE') {
     annotation = annotationLayer && annotationLayer.type === 'TEXT' ? escapeHtml(annotationLayer.textContent) : '';
 }
 
+// De slot `content` (bv. een vl-pill onder de annotatie) is in code de slot `content`. Een lege slot schrijft niets uit.
+// Bestanden met een oudere library hebben de slot nog niet, en `getSlot` faalt op een ontbrekende property.
+const content = 'content' in instance.properties ? instance.getSlot('content') : undefined;
+const hasContent = Boolean(content && content.connectedInstances.length);
+
 export default {
     example: figma.code`<vl-cascader-item label="${label}"${annotation ? ` annotation="${annotation}"` : ''}>${
         arrow ? '\n    <vl-cascader-item label=""></vl-cascader-item>\n' : ''
-    }</vl-cascader-item>`,
+    }${hasContent ? '<div slot="content">' : ''}${content}${hasContent ? '</div>' : ''}</vl-cascader-item>`,
     id: 'vl-cascader-item',
-    // label en annotation worden doorgegeven aan het vl-cascader-template
-    metadata: { nestable: true, props: { label, annotation } },
+    metadata: { nestable: true },
 };

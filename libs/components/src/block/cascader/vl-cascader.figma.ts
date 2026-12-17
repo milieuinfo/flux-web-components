@@ -17,21 +17,14 @@ const instance = figma.selectedInstance;
 const showBreadcrumb = booleanProperty(instance, 'breadcrumb', false);
 const showHeader = booleanProperty(instance, 'header', false);
 
-// De items zijn geneste vl-cascader-item-instances zonder slot-property. Label en annotatie komen uit de metadata van
-// het vl-cascader-item-template.
-const items = instance
-    .findConnectedInstances((node) => node.codeConnectId() === 'vl-cascader-item')
-    .map((node) => {
-        const props = node.executeTemplate().metadata?.props ?? {};
-        const annotation = props.annotation ? ` annotation="${props.annotation}"` : '';
-        return `<vl-cascader-item label="${props.label ?? ''}"${annotation}></vl-cascader-item>`;
-    })
-    .join('');
+// De slot `content` bevat de vl-cascader-items en eventuele eigen inhoud (alerts, titels); elk levert zijn eigen snippet.
+// Bestanden met een oudere library hebben de slot nog niet, en `getSlot` faalt op een ontbrekende property.
+const content = 'content' in instance.properties ? instance.getSlot('content') : '';
 
 export default {
     example: figma.code`<vl-cascader${showBreadcrumb ? '' : ' hide-breadcrumb'}>${
         showHeader ? '<span slot="header"></span>' : ''
-    }${items}</vl-cascader>`,
+    }${content}</vl-cascader>`,
     id: 'vl-cascader',
     metadata: { nestable: true },
 };
