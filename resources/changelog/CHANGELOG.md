@@ -1,3 +1,60 @@
+# [2.24.0](https://github.com/milieuinfo/flux-web-components/compare/v2.23.0...v2.24.0) (2026-12-17)
+
+### Bug Fixes
+
+* FLUX-221 - vl-doormat - externe link meldt nieuw venster ([9e4f52d](https://github.com/milieuinfo/flux-web-components/commit/9e4f52d3e5199e374f50613274e2a00b880e0d5c))
+* FLUX-221 - vl-doormat - link enkel op titel, kaart blijft klikbaar ([267a1bb](https://github.com/milieuinfo/flux-web-components/commit/267a1bb84232a8d78068fbc105748e820e1b9fdb))
+* FLUX-731 - vl-info-tile - WCAG verbeteringen - footer geen landmark meer, richtlijnen status, icoon en clickable ([4359174](https://github.com/milieuinfo/flux-web-components/commit/4359174971454f9b2e5475cff5649bed0ab7cca4))
+* FLUX-731 - vl-info-tile-next - WCAG verbeteringen - richtlijnen status, icoon en clickable, unieke menu-id's ([9c1baf5](https://github.com/milieuinfo/flux-web-components/commit/9c1baf58db360bca1706ce6656dfcf15834af33f))
+* FLUX-734 - vl-infotext - WCAG verbeteringen - melding nieuw venster bij externe link en label in name ([c6050e1](https://github.com/milieuinfo/flux-web-components/commit/c6050e1eb65f814ab6dc8514d9aa35a11c00c286))
+* FLUX-737 - vl-side-navigation-next - WCAG verbeteringen - sectietitel in de naam van de uitklapknoppen, consistente uitklapknoppen en focus naar de heading na een link ([e797eb0](https://github.com/milieuinfo/flux-web-components/commit/e797eb04fa91d37bf9b53b181c73bfa9f07398b0))
+* FLUX-739 - vl-tabs-next - WCAG verbeteringen - mobiele horizontale navigatie als disclosure met de echte links ([e20c2be](https://github.com/milieuinfo/flux-web-components/commit/e20c2be889402fcd5600673c18d412d37f4acff6))
+* FLUX-741 - vl-pill - WCAG verbeteringen - naam verwijderknop en richtlijnen voor disabled en kleuren ([0eafcd9](https://github.com/milieuinfo/flux-web-components/commit/0eafcd91a5bca0cee6c15ddf5a7ed1889ced41de))
+* FLUX-758 - vl-fieldset - WCAG verbeteringen - autocomplete in de voorbeelden ([f62a1ea](https://github.com/milieuinfo/flux-web-components/commit/f62a1eaba2426890b47763ce3e138dcc46a3a10b))
+* FLUX-827 - vl-datepicker - geen TypeError meer na verwijderen uit de DOM ([19c52ba](https://github.com/milieuinfo/flux-web-components/commit/19c52bac08a7e53b2a84be3abbdc4a180f8112cb))
+* FLUX-832 - vl-pill, vl-link - klikgedrag gecorrigeerd ([e47b3c2](https://github.com/milieuinfo/flux-web-components/commit/e47b3c2cd54fdbca4fcca6d0d6e4738896ab6ec4))
+* FLUX-833 - vl-alert - vl-alert-closed event bubbelt tot bij parents, ook over shadow roots heen ([6c40b62](https://github.com/milieuinfo/flux-web-components/commit/6c40b628c8d41d9de849193bfeb9f2d64d85b70f))
+* FLUX-886 - vl-tooltip, vl-popover - WCAG verbeteringen - sluiten met Escape, blijven staan bij focus, beschrijving op de knop in de trigger en klik na hover ([a8b7bda](https://github.com/milieuinfo/flux-web-components/commit/a8b7bda2c3f96b5a93ea5a3355b6b3a038d95126))
+* FLUX-887 - vl-progress-bar - WCAG verbeteringen - toegankelijke naam en statustekst ([bacacde](https://github.com/milieuinfo/flux-web-components/commit/bacacde9dda6f85c65751925b93192024014a34a))
+* FLUX-888 - vl-autocomplete - toetsenbord en meldingen blijven werken na een verplaatsing in de DOM ([a61e4c6](https://github.com/milieuinfo/flux-web-components/commit/a61e4c6bab877df1cf5fa0e2a0ef18795e4b346f))
+* FLUX-888 - vl-autocomplete - WCAG verbeteringen - wis-knop bereikbaar met toetsenbord en statusmelding met vertraging ([bc60c79](https://github.com/milieuinfo/flux-web-components/commit/bc60c791d08bc31c24e8ac689cddf7cc5d087c5f))
+* FLUX-892 - vl-map - meet-tooltip opgeruimd bij afbreken en binnen de kaart gehouden ([4e58315](https://github.com/milieuinfo/flux-web-components/commit/4e5831573658ca8702a6029c496728fa54a99ad7))
+* FLUX-905 - vl-select-rich - disabled multiple: padding rechts van de pill hersteld ([381f1b5](https://github.com/milieuinfo/flux-web-components/commit/381f1b51296098624e8cbb0a51c420da3c278f5a))
+* FLUX-906 - vl-pill - checkable pill aan te vinken met een gewone klik op de pill ([e6b1bc4](https://github.com/milieuinfo/flux-web-components/commit/e6b1bc4443e9e81288728264ccff4ae3a9e81d5f))
+* FLUX-907 - vl-select-rich - geselecteerde disabled optie niet meer te verwijderen ([16edb8a](https://github.com/milieuinfo/flux-web-components/commit/16edb8a2b12f3ef46647f4b9c507605783014622))
+* FLUX-917 - enter verstuurt het formulier niet bij geblokkeerde submitknoppen ([e8d17a0](https://github.com/milieuinfo/flux-web-components/commit/e8d17a0252c0ae3a31b699b7321b7effffa78f2b))
+* FLUX-920 - vlProza - bericht blijft staan na een re-render van de host ([45059ee](https://github.com/milieuinfo/flux-web-components/commit/45059ee99314aa710553d401e4b239f8f160db3e))
+* FLUX-922 - vl-footer-next, vl-header-next - geen dubbele contentinfo-landmarks meer bij hergebruik ([338b989](https://github.com/milieuinfo/flux-web-components/commit/338b989281a0841dc7a1de8fee83b2cfee28accc))
+* FLUX-926 - vl-button - ghost en tertiary button verspringen niet meer bij hover ([a4f6c56](https://github.com/milieuinfo/flux-web-components/commit/a4f6c56c2b6db847e9d3e51ff5b3a0c851d21722))
+* FLUX-934 - vl-nav-sub - links springen in ten opzichte van het label ([e68cce3](https://github.com/milieuinfo/flux-web-components/commit/e68cce3c0dbf181d63adf797d586cd83b266ccae))
+* FLUX-944 - vl-step, vl-side-navigation-next - heading-id attribuut en kop buiten de knop bij toggleable ([64ffc85](https://github.com/milieuinfo/flux-web-components/commit/64ffc8553309c084cd6b97b60b0e5987169d3359))
+* FLUX-944 - vl-steps - dubbele side navigation-story verwijderd ([c9f69c7](https://github.com/milieuinfo/flux-web-components/commit/c9f69c762a5f3d6799522af7bc3fa03577a87b15))
+* FLUX-944 - vl-steps - story en documentatie van de interactieve duration steps ([7b8e189](https://github.com/milieuinfo/flux-web-components/commit/7b8e1896d39a4a4849c7bfd161735f5a099e99d7))
+* FLUX-950 - vl-datepicker - eerste getypte cijfer wordt geen datum of tijd meer ([6c8052a](https://github.com/milieuinfo/flux-web-components/commit/6c8052ae11d848f255345830de3a89efe0ae65c3))
+* FLUX-952 - vl-fieldset - inhoud krijgt de lettergrootte van de tekst rond de fieldset ([6378cee](https://github.com/milieuinfo/flux-web-components/commit/6378ceeee42289d973fe8cb51ec82d6d7b39408e))
+* FLUX-959 - vl-popover, vl-tooltip - juiste positie met strategy fixed en betrouwbaar referentie-element in een shadow root ([9090d3d](https://github.com/milieuinfo/flux-web-components/commit/9090d3d6e913cbffd0965053c7a9fa6e48454cf6))
+* FLUX-961 - vl-header-next, vl-footer-next - geregistreerd in de fat-lib ([d86a772](https://github.com/milieuinfo/flux-web-components/commit/d86a772e33b738e8817fcdbc947325daaf76a084))
+* FLUX-967 - Storybook docs - Markdown-tabellen renderen als tabel ([7a9de02](https://github.com/milieuinfo/flux-web-components/commit/7a9de02e99924c03e567674e60b9befdf2788255))
+
+### Features
+
+* FLUX-786 - vl-cookie-consent - Matomo link tracking in de shadow DOM van web-componenten ([61f3762](https://github.com/milieuinfo/flux-web-components/commit/61f3762344abf5c6f7c1bb4de1e6f5647b6c30e7))
+* FLUX-892 - vl-map-draw-line-action - measure-attribuut toont lengte tijdens tekenen ([0172f8b](https://github.com/milieuinfo/flux-web-components/commit/0172f8b986f11ac47acee2856e6e92de265222fb))
+* FLUX-896 - vl-map - Lambert 72 naar Lambert 2008 nauwkeuriger omzetten met NTv2-grid ([4933a6c](https://github.com/milieuinfo/flux-web-components/commit/4933a6cf221384f4e303af7607b453a1a50a4014))
+* FLUX-938 - vl-modal-next - open() wordt show(), open als property ([2a79340](https://github.com/milieuinfo/flux-web-components/commit/2a793403f0848a17b90cef82935d08ac0685c76f))
+* FLUX-948 - vl-cookie-consent - keuze voor statistieken in 3 niveaus, Matomo volgt die keuze ([7fcc10d](https://github.com/milieuinfo/flux-web-components/commit/7fcc10d5400f126074dffa8a2e41c0307969edb2))
+* FLUX-948 - vl-cookie-statement - vl-matomo-cookie voor de cookies van Matomo ([5813d7c](https://github.com/milieuinfo/flux-web-components/commit/5813d7ce78ed670dbc6fa49e8304999abae218ce))
+* FLUX-953 - vl-popover-action - error attribuut voor een destructieve actie ([fe0875f](https://github.com/milieuinfo/flux-web-components/commit/fe0875ff6b2bdfece345c5200ae347b3371c7825))
+* FLUX-959 - vl-dashboard, vl-nav-link, vl-nav-sub - tooltip en standaardicoon in een ingeklapte dashboard-navigatie ([97fac23](https://github.com/milieuinfo/flux-web-components/commit/97fac2342b3735671e69b0c11a50c2543c9d9a2b))
+* FLUX-960 - FluxFetch - fetch-utility met foutafhandeling per request en globaal ([85cd6ce](https://github.com/milieuinfo/flux-web-components/commit/85cd6cefd83303f40b758a072cfdacc380457ed7))
+
+### Documentation
+
+* FLUX-575 - richtlijnen voor Matomo tracking ([dea2f25](https://github.com/milieuinfo/flux-web-components/commit/dea2f25cb9825d734083db271e69b157d1bcbeb0))
+* FLUX-767 - vl-form-label - voorbeeld als placeholder of annotation onder het veld ([ff5710a](https://github.com/milieuinfo/flux-web-components/commit/ff5710a18eeae7e899120e4b3487ff47450a0df8))
+* FLUX-883 - storybook - dode links, verouderde melding en voorbeelden in de documentatie rechtgezet ([dd60395](https://github.com/milieuinfo/flux-web-components/commit/dd603959559ea15d1c4ac8a85dba2094503bbd7f))
+* FLUX-961 - fat-lib - CDN-pad en bestandsgroottes gecorrigeerd ([c9e7517](https://github.com/milieuinfo/flux-web-components/commit/c9e751724e8f3c031149676236613641dec51f99))
+
 # [2.23.0](https://github.com/milieuinfo/flux-web-components/compare/v2.22.0...v2.23.0) (2026-11-25)
 
 ### Bug Fixes

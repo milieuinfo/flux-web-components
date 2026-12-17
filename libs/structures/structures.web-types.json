@@ -125,7 +125,7 @@
                         },
                         {
                             "name": "collapsed",
-                            "description": "Toont enkel het icoon, voor een ingeklapte navigatie van `vl-dashboard`.<br>Verbergt ook de `link-action`.",
+                            "description": "Toont enkel het icoon, voor een ingeklapte navigatie van `vl-dashboard`.<br>Verbergt ook de `link-action`. Bij hover en focus toont een tooltip de tekst van de link.",
                             "default": "false"
                         },
                         {
@@ -145,7 +145,7 @@
                         },
                         {
                             "name": "icon",
-                            "description": "Het icoon van de link. Gebruik in een navigatie ofwel iconen voor alle links, ofwel geen iconen.<br>Zonder icoon heeft een ingeklapte link geen zichtbare inhoud.",
+                            "description": "Het icoon van de link. Gebruik in een navigatie ofwel iconen voor alle links, ofwel geen iconen.<br>Zonder icoon toont een ingeklapte link het icoon `file`.",
                             "default": "undefined"
                         }
                     ],
@@ -166,7 +166,7 @@
                 },
                 {
                     "name": "vl-nav-sub",
-                    "description": "`vl-nav-sub` groepeert `vl-nav-link` componenten onder een gedeeld label in het slot `nav-main` van `vl-dashboard`.",
+                    "description": "`vl-nav-sub` groepeert `vl-nav-link` componenten onder een gedeeld label in het slot `nav-main` van `vl-dashboard`.\nDe links springen een icoonbreedte plus de tussenruimte in ten opzichte van het label, zodat ze visueel bij het label\nhoren. In een ingeklapte navigatie (vanaf 1024px) is er geen inspringing.",
                     "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/structures-dashboard-nav-sub--documentatie",
                     "attributes": [
                         {
@@ -181,7 +181,7 @@
                         },
                         {
                             "name": "collapsed",
-                            "description": "Verbergt de tekst van het label, voor een ingeklapte navigatie van `vl-dashboard`.<br>Geeft `collapsed` door aan de `vl-nav-link` componenten in het slot.",
+                            "description": "Verbergt de tekst van het label, voor een ingeklapte navigatie van `vl-dashboard`. Bij hover toont een tooltip de tekst van het label.<br>Geeft `collapsed` door aan de `vl-nav-link` componenten in het slot.",
                             "default": "false"
                         },
                         {
@@ -191,7 +191,7 @@
                         },
                         {
                             "name": "icon",
-                            "description": "Het icoon naast het label.",
+                            "description": "Het icoon naast het label.<br>Zonder icoon toont een ingeklapt label het icoon `file`.",
                             "default": "undefined"
                         },
                         {

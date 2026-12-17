@@ -114,6 +114,11 @@
                             "name": "snapping-pixel-tolerance",
                             "description": "Binnen de hoeveel pixel van een feature er gesnapt mag worden.<br>Dit attribuut is niet reactief.",
                             "default": "10"
+                        },
+                        {
+                            "name": "measure",
+                            "description": "Toont tijdens het tekenen een tooltip met de gevraagde metingen in meter, gescheiden door een spatie: <code>segment</code> (het lijnstuk dat getekend wordt) en <code>total</code> (de hele lijn). Zonder waarde toont de tooltip <code>segment</code>.<br>Dit attribuut is niet reactief.",
+                            "default": ""
                         }
                     ],
                     "js": {
@@ -791,7 +796,7 @@
                         },
                         {
                             "name": "projection-code",
-                            "description": "Indien je Lambert 72 coördinaten gebruikt op een Lambert 2008 kaart, moet je de projectie code EPSG:31370 meegeven als projection-code. Geef je dit niet mee, dan zal de kaartlaag de projectie code van de kaart overnemen.<br>Dit attribuut is niet reactief.",
+                            "description": "Indien je Lambert 72 coördinaten gebruikt op een Lambert 2008 kaart, moet je de projectie code EPSG:31370 meegeven als projection-code. Geef je dit niet mee, dan zal de kaartlaag de projectie code van de kaart overnemen.<br>Heeft de kaart <code>ntv2-grid</code>, dan wijzigen de features pas nadat het NTv2-grid geladen of mislukt is (zie de docs pagina van vl-map).<br>Dit attribuut is niet reactief.",
                             "default": ""
                         }
                     ],
@@ -863,7 +868,7 @@
                         },
                         {
                             "name": "projection-code",
-                            "description": "Indien je Lambert 72 coördinaten gebruikt op een Lambert 2008 kaart, moet je de projectie code EPSG:31370 meegeven als projection-code. Geef je dit niet mee, dan zal de kaartlaag de projectie code van de kaart overnemen.<br>Dit attribuut is niet reactief.",
+                            "description": "Indien je Lambert 72 coördinaten gebruikt op een Lambert 2008 kaart, moet je de projectie code EPSG:31370 meegeven als projection-code. Geef je dit niet mee, dan zal de kaartlaag de projectie code van de kaart overnemen.<br>Heeft de kaart <code>ntv2-grid</code>, dan vraagt de kaartlaag haar features pas op nadat het NTv2-grid geladen of mislukt is (zie de docs pagina van vl-map).<br>Dit attribuut is niet reactief.",
                             "default": ""
                         },
                         {
@@ -1598,7 +1603,7 @@
                         "properties": [
                             {
                                 "name": "itemTemplate",
-                                "description": "Bepaalt zelf de inhoud van een optie in de dropdown.<br>Niet reactief en niet aanpasbaar in Storybook.<br>Zie de [documentatie](/docs/components-form-select-rich--documentatie#itemtemplate) voor meer info.",
+                                "description": "Bepaalt zelf de inhoud van een optie in de dropdown.<br>Niet reactief en niet aanpasbaar in Storybook.<br>Zie de [documentatie](./?path=/docs/components-form-select-rich--documentatie#itemtemplate) voor meer info.",
                                 "type": "function",
                                 "default": "undefined"
                             },
@@ -1802,6 +1807,11 @@
                             "default": "false"
                         },
                         {
+                            "name": "ntv2-grid",
+                            "description": "Vector kaartlagen zetten Lambert 72 (EPSG:31370) en Lambert 2008 (EPSG:3812) om met het officiële NTv2-grid (± 1 cm) in plaats van met de Helmert-transformatie (tot ± 33 cm). Het grid wordt pas van de CDN opgehaald als een kaartlaag het nodig heeft, en enkel op de domeinen die de CDN toelaat.<br>Zie de docs pagina voor de CDN-URL, de toegelaten domeinen en het page-globale gedrag.<br>Dit attribuut is niet reactief.",
+                            "default": "false"
+                        },
+                        {
                             "name": "scale-position",
                             "description": "Bepaalt de hoek waarin de schaal (ScaleLine) op de map staat.",
                             "value": {
@@ -1812,6 +1822,14 @@
                         }
                     ],
                     "js": {
+                        "properties": [
+                            {
+                                "name": "lambertTransformation",
+                                "description": "Read-only. Geeft `ntv2` zodra het NTv2-grid op de pagina geladen is, anders `helmert`. Zie het attribuut `ntv2-grid`.",
+                                "type": "'helmert' | 'ntv2'",
+                                "default": "helmert"
+                            }
+                        ],
                         "events": [
                             {
                                 "name": "vl-active-action-changed",

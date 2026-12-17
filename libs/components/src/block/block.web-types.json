@@ -316,7 +316,7 @@
                         "events": [
                             {
                                 "name": "vl-alert-closed",
-                                "description": "Afgevuurd wanneer de alert wordt gesloten.",
+                                "description": "Afgevuurd wanneer de gebruiker de alert sluit met de sluitknop, net voor hij uit de DOM verdwijnt. Het event bubbelt, ook over shadow roots heen, zodat je er op een parent naar kan luisteren.<br/>Luister je buiten de shadow root waarin de alert staat (bv. bij `vl-toaster`), dan is `event.target` de host van die shadow root. De alert zelf vind je via `event.composedPath()[0]`.",
                                 "type": "-"
                             }
                         ]
@@ -392,8 +392,8 @@
                         },
                         {
                             "name": "clear-tooltip",
-                            "description": "Attribuut wordt gebruikt om de tekst te bepalen die getoond wordt bij hover van het clear-icoon.",
-                            "default": "Wissen"
+                            "description": "Attribuut wordt gebruikt om de tekst te bepalen die getoond wordt bij hover van de wis-knop. Diezelfde tekst is de naam van de knop voor hulptechnologie.",
+                            "default": "Invoer wissen"
                         },
                         {
                             "name": "no-matches-text",
@@ -730,7 +730,7 @@
                         },
                         {
                             "name": "skip-to-content-id",
-                            "description": "Aanbevolen voor [toegankelijkheidsrichtlijn 2.4 Blokken omzeilen](/?path=/docs/richtlijnen-toegankelijkheid-aanpak-2-bedienbaar-2-4-navigeerbaar--documentatie#blokken-omzeilen). Vul hier de ID in van de eerste heading van de content.",
+                            "description": "Aanbevolen voor [toegankelijkheidsrichtlijn 2.4 Blokken omzeilen](./?path=/docs/richtlijnen-toegankelijkheid-aanpak-2-bedienbaar-2-4-navigeerbaar--documentatie#blokken-omzeilen). Vul hier de ID in van de eerste heading van de content.<br>Dit attribuut is niet reactief.",
                             "default": ""
                         },
                         {
@@ -887,7 +887,7 @@
                         },
                         {
                             "name": "clickable-label",
-                            "description": "Stelt de aria-label in van de button die de info-tile aanklikbaar maakt. <br>Van belang voor WCAG wanneer het `clickable`-attribuut aanstaat.",
+                            "description": "Stelt de aria-label in van de button die de info-tile aanklikbaar maakt. <br>Van belang voor WCAG wanneer het `clickable`-attribuut aanstaat.<br>Begin met de zichtbare titel, bv. \"Broos Deprez, detailpagina openen\".",
                             "default": ""
                         },
                         {
@@ -916,7 +916,7 @@
                         },
                         {
                             "name": "type",
-                            "description": "Type van de info tile. Dit bepaalt de stijl en het uiterlijk van de tile. Standaard is dit \"default\". De andere opties zijn \"alt\", \"error\", \"success\", en \"warning\".",
+                            "description": "Type van de info tile. Dit bepaalt de stijl en het uiterlijk van de tile. Standaard is dit \"default\". De andere opties zijn \"alt\", \"error\", \"success\", en \"warning\".<br>De kleur alleen zegt de status niet: zeg ze ook in de titel of de inhoud.",
                             "value": {
                                 "kind": "plain",
                                 "type": "'default' | 'alt' | 'warning' | 'error' | 'success'"
@@ -925,7 +925,7 @@
                         },
                         {
                             "name": "icon",
-                            "description": "Beeldt een icoon af in de info tile. Dit werkt niet in combinatie met het \"badge\" slot.",
+                            "description": "Beeldt een icoon af in de info tile. Dit werkt niet in combinatie met het \"badge\" slot.<br>Het icoon is decoratief en wordt niet voorgelezen: zeg de betekenis in de titel of de inhoud.",
                             "default": ""
                         },
                         {
@@ -1002,7 +1002,7 @@
                         },
                         {
                             "name": "clickable-label",
-                            "description": "Toegankelijke naam van een `clickable` info tile. Verplicht samen met `clickable`.",
+                            "description": "Toegankelijke naam van een `clickable` info tile. Verplicht samen met `clickable`.<br>Begin met de zichtbare titel, bv. \"Broos Deprez, detailpagina openen\".",
                             "default": ""
                         },
                         {
@@ -1026,7 +1026,7 @@
                         },
                         {
                             "name": "type",
-                            "description": "Het type van de info tile.",
+                            "description": "Het type van de info tile.<br>De kleur alleen zegt de status niet: zeg ze ook in de titel of de inhoud.",
                             "value": {
                                 "kind": "plain",
                                 "type": "'default' | 'alt' | 'warning' | 'error' | 'success'"
@@ -1035,12 +1035,12 @@
                         },
                         {
                             "name": "icon",
-                            "description": "Icoon naast de titel.<br>Niet combineren met de `badge` slot.",
+                            "description": "Icoon naast de titel.<br>Niet combineren met de `badge` slot.<br>Het icoon is decoratief en wordt niet voorgelezen: zeg de betekenis in de titel of de inhoud.",
                             "default": ""
                         },
                         {
                             "name": "icon-as-badge",
-                            "description": "Toont het icoon in een ronde badge.",
+                            "description": "Toont het icoon in een ronde badge. Ook dan is het icoon decoratief.",
                             "default": "false"
                         },
                         {
@@ -1081,7 +1081,7 @@
                         },
                         {
                             "name": "badge",
-                            "description": "Een eigen badge naast de titel.<br>Niet combineren met `icon`.",
+                            "description": "Een eigen badge naast de titel.<br>Niet combineren met `icon`.<br>Wordt voorgelezen: geef een icoon met betekenis een tekst, verberg een decoratieve badge met `aria-hidden`.",
                             "default": ""
                         },
                         {
@@ -1498,12 +1498,12 @@
                         },
                         {
                             "name": "link-label",
-                            "description": "Aria-label voor de link. Aanbevolen voor toegankelijkheid. Let op: `aria-label` vervangt de volledige linktekst, bv. \"Bouwen, wonen en energie - opent in nieuw venster\" bij external links.",
+                            "description": "Aria-label voor de link. Standaard heeft de link de titel als naam. Let op: `aria-label` vervangt de volledige linktekst, bv. \"Bouwen, wonen en energie - opent in nieuw venster\" bij external links.",
                             "default": ""
                         },
                         {
                             "name": "external",
-                            "description": "Opent de link in een nieuw tabblad.",
+                            "description": "Opent de link in een nieuw tabblad.<br/>Voegt voor schermlezers automatisch de visueel verborgen tekst \"(opent in een nieuw venster)\" toe, tenzij het `link-label`-attribuut gezet is.",
                             "default": "false"
                         },
                         {
@@ -1550,7 +1550,7 @@
                         },
                         {
                             "name": "text",
-                            "description": "De tekst van de doormat.",
+                            "description": "De tekst van de doormat. Zet er geen links of knoppen in: de hele doormat is klikbaar.",
                             "default": ""
                         }
                     ]
@@ -1577,12 +1577,12 @@
                         },
                         {
                             "name": "link-label",
-                            "description": "Aria-label voor de link. Aanbevolen voor toegankelijkheid. Let op: `aria-label` vervangt de volledige linktekst, bv. \"Bezoekers per dag - opent in nieuw venster\" bij external links.",
+                            "description": "Aria-label voor de link. Gebruik dit enkel als de zichtbare waarde en tekst niet volstaan.<br/>Het label vervangt de volledige voorgelezen linktekst: neem de zichtbare waarde én tekst op, bij voorkeur vooraan, bv. \"3200 Bezoekers per dag in Vlaanderen\".<br/>Bij een external link valt de automatische melding \"(opent in een nieuw venster)\" dan weg: neem die zelf op in het label.",
                             "default": ""
                         },
                         {
                             "name": "external",
-                            "description": "Opent de link in een nieuw tabblad.<br/>Te gebruiken in combinatie met het href attribuut.",
+                            "description": "Opent de link in een nieuw tabblad.<br/>Te gebruiken in combinatie met het href attribuut.<br/>Schermlezers horen automatisch \"(opent in een nieuw venster)\" na de linktekst, tenzij het link-label attribuut gezet is.",
                             "default": "false"
                         }
                     ],
@@ -1686,7 +1686,7 @@
                 },
                 {
                     "name": "vl-side-navigation-next",
-                    "description": "<span style=\"color: rgb(25,140,25)\">[next-component]</span><br/>Gebruik de `side-navigation` component om een compact navigatie-element aan een pagina toe te voegen. Het vat de\ninhoud van lange pagina's samen aan de hand van de titels en leidt de gebruiker door de pagina inhoud.\n\n<FluxAlert type=\"info\">\n{`\n    Er bestaat een bijbehorend **Side Navigation Layout** component dat automatisch de grid-layout en een side navigation combineert.\n    Heb je meer controle of maatwerk nodig, gebruik dan \\`vl-side-navigation-next\\` rechtstreeks. Voor de standaard combinatie van layout en inhoudsopgave volstaat het layout-component.\n    Voor meer informatie: [Side Navigation Layout](/docs/components-next-side-navigation-layout--documentatie).\n`}\n</FluxAlert>",
+                    "description": "<span style=\"color: rgb(25,140,25)\">[next-component]</span><br/>Gebruik de `side-navigation` component om een compact navigatie-element aan een pagina toe te voegen. Het vat de\ninhoud van lange pagina's samen aan de hand van de titels en leidt de gebruiker door de pagina inhoud.\n\n<FluxAlert type=\"info\">\n{`\n    Er bestaat een bijbehorend **Side Navigation Layout** component dat automatisch de grid-layout en een side navigation combineert.\n    Heb je meer controle of maatwerk nodig, gebruik dan \\`vl-side-navigation-next\\` rechtstreeks. Voor de standaard combinatie van layout en inhoudsopgave volstaat het layout-component.\n    Voor meer informatie: [Side Navigation Layout](/docs/components-block-next-side-navigation-layout--documentatie).\n`}\n</FluxAlert>",
                     "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/components-block-next-side-navigation--documentatie",
                     "attributes": [
                         {
@@ -1800,7 +1800,7 @@
                 },
                 {
                     "name": "vl-side-navigation-layout-next",
-                    "description": "<span style=\"color: rgb(25,140,25)\">[next-component]</span><br/>De side navigation layout bouwt automatisch een inhoudstafel op voor een gestructureerde tekst met behulp van de\n[side navigation](/docs/components-next-side-navigation-side-navigation--documentatie).",
+                    "description": "<span style=\"color: rgb(25,140,25)\">[next-component]</span><br/>De side navigation layout bouwt automatisch een inhoudstafel op voor een gestructureerde tekst met behulp van de\n[side navigation](/docs/components-block-next-side-navigation--documentatie).",
                     "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/components-block-next-side-navigation-layout--documentatie",
                     "attributes": [
                         {
@@ -1867,7 +1867,7 @@
                         },
                         {
                             "name": "navigation",
-                            "description": "Optioneel. Custom navigatie-component. Dit slot verwacht de [vl-side-navigation-next](/docs/components-next-side-navigation-side-navigation--documentatie). Indien niet gezet, wordt automatisch een `vl-side-navigation-next` gegenereerd op basis van de headings in de content slot.",
+                            "description": "Optioneel. Custom navigatie-component. Dit slot verwacht de [vl-side-navigation-next](./?path=/docs/components-block-next-side-navigation--documentatie). Indien niet gezet, wordt automatisch een `vl-side-navigation-next` gegenereerd op basis van de headings in de content slot.",
                             "default": ""
                         }
                     ]
@@ -2055,6 +2055,11 @@
                             "default": "3"
                         },
                         {
+                            "name": "heading-id",
+                            "description": "De `id` van de heading van de titel.<br>Nodig om de step op te nemen in de automatische inhoudstafel van `vl-side-navigation-next`, zonder een eigen heading in het `title` slot te zetten.",
+                            "default": ""
+                        },
+                        {
                             "name": "icon-aria-label",
                             "description": "Aria label voor de icon container.",
                             "default": ""
@@ -2240,7 +2245,7 @@
                         },
                         {
                             "name": "disabled",
-                            "description": "The attribute that determines whether the pill is disabled or not.",
+                            "description": "The attribute that determines whether the pill is disabled or not. Only use it on a checkable, clickable or closable pill: on a default pill it is only visual and the text does not meet the minimum contrast.",
                             "default": "false"
                         },
                         {
@@ -2269,7 +2274,7 @@
                             },
                             {
                                 "name": "click",
-                                "description": "The custom event that is triggered on click of a pill button. Requires the clickable attribute to be set."
+                                "description": "Native click event. On a clickable pill it fires once per activation (mouse, Enter or Space) and not when the pill is disabled."
                             }
                         ]
                     }
@@ -2378,6 +2383,11 @@
                             "default": ""
                         },
                         {
+                            "name": "error",
+                            "description": "Toont de actie in de error-kleur, voor een destructieve actie zoals Verwijderen. Het label moet zelf zeggen wat de actie doet: een schermlezer meldt de kleur niet.",
+                            "default": "false"
+                        },
+                        {
                             "name": "href",
                             "description": "Maakt van de actie een link naar deze URL. Zonder `href` is de actie een button.",
                             "default": ""
@@ -2432,7 +2442,12 @@
                         },
                         {
                             "name": "labelledby",
-                            "description": "Stelt het `aria-labelledby` attribuut van de progress bar in. Dit moet de ID zijn van het HTML element dat dient als label voor de progress bar.",
+                            "description": "Verwijst naar het HTML element dat dient als label voor de progress bar. Dit moet de ID zijn van een element in dezelfde (shadow) root als de progress bar. Wanneer dat element niet gevonden wordt, valt de naam terug op \"Voortgang\".",
+                            "default": ""
+                        },
+                        {
+                            "name": "status-text",
+                            "description": "Overschrijft de tekst die een screenreader aankondigt bij `error` (\"Mislukt\") of `success` (\"Voltooid\").",
                             "default": ""
                         },
                         {
@@ -2513,7 +2528,7 @@
                 },
                 {
                     "name": "vl-proza-message",
-                    "description": "Gebruik de `proza-message` component om een Proza bericht af te beelden dat achterliggend beheerd kan worden door de\nbusiness.<br/>\nVoor het ophalen van alle Proza berichten voor een domein zie de\n[proza-message-preloader](/docs/components-block-proza-message-preloader--proza-message-preloader-default) component.",
+                    "description": "Gebruik de `proza-message` component om een Proza bericht af te beelden dat achterliggend beheerd kan worden door de\nbusiness.<br/>\nVoor het ophalen van alle Proza berichten voor een domein zie de\n[proza-message-preloader](/docs/components-block-proza-message-proza-message-preloader--documentatie) component.",
                     "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/components-block-proza-message-proza-message--documentatie",
                     "attributes": [
                         {
@@ -2550,7 +2565,7 @@
                 },
                 {
                     "name": "vl-proza-message-preloader",
-                    "description": "Gebruik de `proza-message-preloader` component om alle Proza berichten van een domein in 1 keer op te halen en in\ncache te stoppen.<br/>\nDe [proza-message](/docs/components-block-proza-message--proza-message-default) component gaat eerst kijken of het bericht in\nde cache zit vooraleer een request naar buiten te sturen.<br/>\nDeze component voeg je 1 keer toe in je applicatie per domein, bij voorkeur op het hoogste niveau.",
+                    "description": "Gebruik de `proza-message-preloader` component om alle Proza berichten van een domein in 1 keer op te halen en in\ncache te stoppen.<br/>\nDe [proza-message](/docs/components-block-proza-message-proza-message--documentatie) component gaat eerst kijken of het bericht in\nde cache zit vooraleer een request naar buiten te sturen.<br/>\nDeze component voeg je 1 keer toe in je applicatie per domein, bij voorkeur op het hoogste niveau.",
                     "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/components-block-proza-message-proza-message-preloader--documentatie",
                     "attributes": [
                         {
@@ -2964,7 +2979,7 @@
                         },
                         {
                             "name": "open",
-                            "description": "Reactief attribuut dat de open-staat van de modal stuurt: toevoegen opent de modal, verwijderen sluit hem. Het attribuut blijft in sync met de werkelijke staat (na sluiten via knop, escape of backdrop is het weg).",
+                            "description": "Reactief attribuut dat de open-staat van de modal stuurt: toevoegen opent de modal, verwijderen sluit hem. Het attribuut blijft in sync met de werkelijke staat (na sluiten via knop, escape of backdrop is het weg). Ook als property te zetten en te lezen: `modal.open = true` opent de modal.",
                             "default": "false"
                         },
                         {
@@ -3017,18 +3032,18 @@
                         "events": [
                             {
                                 "name": "vl-open",
-                                "description": "Event dat afgevuurd wordt wanneer de modal opent, ongeacht of dat via het `open`-attribuut, de `open()`-methode of een trigger gebeurt."
+                                "description": "Event dat afgevuurd wordt wanneer de modal opent, ongeacht of dat via het `open`-attribuut, de `open`-property, de `show()`-methode of een trigger gebeurt."
                             },
                             {
                                 "name": "vl-close",
-                                "description": "Event dat afgevuurd wordt wanneer de modal sluit, ongeacht of dat via het `open`-attribuut, de `close()`-methode, de annuleer-/sluit-knop, escape of de backdrop gebeurt."
+                                "description": "Event dat afgevuurd wordt wanneer de modal sluit, ongeacht of dat via het `open`-attribuut, de `open`-property, de `close()`-methode, een knop in de modal, escape, de backdrop of het verwijderen van de open modal uit de pagina gebeurt."
                             }
                         ]
                     }
                 },
                 {
                     "name": "vl-tabs-next",
-                    "description": "<span style=\"color: rgb(25,140,25)\">[next-component]</span><br/>Gebruik deze component om content op te delen in verschillende tabbladen.\n\nDit component heeft twee varianten:\n\n- **Standaard tabs patroon**:\n    - Deze variant wordt best gebruikt als **widget op een pagina** en niet als navigatie element.\n    - Deze implementatie volgt de [ARIA tab patroon richtlijnen](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) voor `role=\"tablist\"`.\n    - De tabs zijn bedienbaar met de pijltjestoetsen.\n    - De tabpanelen worden allemaal gerenderd, maar enkel het selecteerde tabpaneel wordt getoond.\n    - Bij deze variant gebruik je de `<vl-tab-next>` als tab elementen en de `<vl-tab-panel-next>` als tabpanelen.\n- **Horizontale navigatie**:\n    - Deze variant implementeert geen `role=\"tablist\"` maar doet dienst als **navigatie element**.\n    - Bij deze variant gebruik je de `<vl-tab-link-next>` als tab elementen.",
+                    "description": "<span style=\"color: rgb(25,140,25)\">[next-component]</span><br/>Gebruik deze component om content op te delen in verschillende tabbladen.\n\nDit component heeft twee varianten:\n\n- **Standaard tabs patroon**:\n    - Deze variant wordt best gebruikt als **widget op een pagina** en niet als navigatie element.\n    - Deze implementatie volgt de <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/tabs/\" target=\"_blank\" rel=\"noopener noreferrer nofollow\">ARIA tab patroon richtlijnen (opent in nieuw venster)</a> voor `role=\"tablist\"`.\n    - De tabs zijn bedienbaar met de pijltjestoetsen.\n    - De tabpanelen worden allemaal gerenderd, maar enkel het selecteerde tabpaneel wordt getoond.\n    - Bij deze variant gebruik je de `<vl-tab-next>` als tab elementen en de `<vl-tab-panel-next>` als tabpanelen.\n    - Op mobiel worden de tabs een keuzelijst: de knop toont de geselecteerde tab en opent een lijst\n      (`role=\"listbox\"`). Bij het openen krijgt de geselecteerde optie de focus; met de pijltjestoetsen kies je een\n      andere optie, met Enter of spatie toon je het paneel en met Escape sluit je de lijst.\n- **Horizontale navigatie**:\n    - Deze variant implementeert geen `role=\"tablist\"` maar doet dienst als **navigatie element**.\n    - Bij deze variant gebruik je de `<vl-tab-link-next>` als tab elementen.\n    - De links staan in een `<nav>` met als naam het `label`. Geef daarom altijd een `label` mee.\n    - Op mobiel klappen de links weg achter een knop met de naam van de huidige pagina\n      (<a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/\" target=\"_blank\" rel=\"noopener noreferrer nofollow\">disclosure-navigatie (opent in nieuw venster)</a>).\n      De knop staat in de `<nav>` en geeft met `aria-expanded` aan of de lijst open is. De links blijven links: met\n      Tab ga je erdoor, de huidige pagina heeft `aria-current=\"page\"` en een externe link houdt zijn icoon en de\n      aanduiding \"(opent in een nieuw venster)\". Met pijltje omlaag en omhoog, Home en End ga je naar de volgende,\n      vorige, eerste of laatste link; Enter volgt de link en Escape sluit de lijst en zet de focus terug op de knop.\n    - **Waarom geen keuzelijst (listbox of combobox) op mobiel?** De onderdelen zijn links naar een andere pagina.\n      Als opties van een keuzelijst verliezen ze hun rol van link (WCAG 4.1.2), en een keuze die meteen naar een\n      andere pagina of een nieuw venster gaat, is een onverwachte contextwijziging (WCAG 3.2.2). Daarom een\n      uitklapbare lijst met de echte links (FLUX-739). De pijltjestoetsen zijn er omdat de lijst eruitziet als een\n      dropdown en het\n      <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/\" target=\"_blank\" rel=\"noopener noreferrer nofollow\">APG-voorbeeld (opent in nieuw venster)</a>\n      ze toelaat: ze verplaatsen enkel de focus, ze kiezen of navigeren niet.",
                     "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/components-block-next-tabs--documentatie",
                     "attributes": [
                         {
@@ -3068,7 +3083,7 @@
                         "events": [
                             {
                                 "name": "vl-tab-change",
-                                "description": "Cancelable event dat afgevuurd wordt vóór de gebruiker naar een andere tab wisselt, met de muis, het toetsenbord of de dropdown op mobiel. Roep `preventDefault()` aan om de wissel te weigeren: de huidige tab blijft dan geselecteerd en een tab link navigeert niet. Vuurt niet bij een klik op de geselecteerde tab of bij een programmatische selectie.",
+                                "description": "Cancelable event dat afgevuurd wordt vóór de gebruiker naar een andere tab wisselt, met de muis, het toetsenbord of de keuzelijst van de tabs op mobiel. Voor een tab link vuurt het bij een klik of Enter op de link, ook in de uitklapbare lijst op mobiel. Roep `preventDefault()` aan om de wissel te weigeren: de huidige tab blijft dan geselecteerd en een tab link navigeert niet. Vuurt niet bij een klik op de geselecteerde tab of bij een programmatische selectie.",
                                 "type": "{ tab: VlTabComponent | VlTabLinkComponent, previousTab: VlTabComponent | VlTabLinkComponent | undefined }"
                             },
                             {
@@ -3488,7 +3503,8 @@
                         "events": [
                             {
                                 "name": "vl-click-step",
-                                "description": "Afgevuurd wanneer er op een stap geklikt wordt. In het event wordt het nummer en de naam vermeld."
+                                "description": "Afgevuurd wanneer er op een stap geklikt wordt. In het event wordt het nummer en de naam vermeld.",
+                                "type": "{ step: string, number: number }"
                             }
                         ]
                     }

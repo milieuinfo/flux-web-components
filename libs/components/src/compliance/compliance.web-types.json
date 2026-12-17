@@ -83,13 +83,23 @@
                 },
                 {
                     "name": "vl-cookie-consent",
-                    "description": "De cookie consent kan gebruikt worden om de gebruiker te informeren over al de cookies die gebruikt worden.\nDaarnaast kunnen er mits toestemming van de gebruiker analytics worden toegepast.",
+                    "description": "De cookie consent kan gebruikt worden om de gebruiker te informeren over al de cookies die gebruikt worden.\nDaarnaast kiest de gebruiker hoeveel statistieken de toepassing over zijn bezoek mag bijhouden.",
                     "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/components-compliance-cookie-consent--documentatie",
                     "attributes": [
                         {
                             "name": "analytics",
-                            "description": "Attribuut wordt gebruikt om het verwerken van gebruikersstatistieken te activeren.",
+                            "description": "Deprecated: dit attribuut doet niets meer. Gebruik `analytics-level`.",
                             "default": "false"
+                        },
+                        {
+                            "name": "analytics-level",
+                            "description": "Het hoogste niveau van statistieken dat de toepassing aanbiedt: `minimal` (anonieme statistieken, zonder cookies) of `detailed` (uitgebreide statistieken, met cookies). De bezoeker kiest in de modal een niveau tot en met dit niveau. Zonder dit attribuut is er geen keuze en laadt Matomo niet. Wordt gelezen wanneer de component aan de pagina toegevoegd wordt.",
+                            "default": ""
+                        },
+                        {
+                            "name": "analytics-default-level",
+                            "description": "Het niveau van statistieken dat vooraf aangevinkt is en geldt zolang de bezoeker geen keuze bewaarde: `none`, `minimal` of `detailed`. Standaard gelijk aan `analytics-level`, en nooit hoger. Wordt gelezen wanneer de component aan de pagina toegevoegd wordt.",
+                            "default": ""
                         },
                         {
                             "name": "auto-open-disabled",
@@ -113,12 +123,12 @@
                         },
                         {
                             "name": "matomo-id",
-                            "description": "Bepaald matomo id. Dit moet in combinatie met `matomo-url` gebruikt worden. Wanneer deze 2 properties ingesteld zijn, wordt niet meer `window.location.host` gekeken om de matomo id & url te bepalen.",
+                            "description": "Het site-id in de Matomo-omgeving. Matomo laadt enkel samen met `matomo-url` en `analytics-level`, en volgt het niveau van statistieken dat de bezoeker kiest.",
                             "default": ""
                         },
                         {
                             "name": "matomo-url",
-                            "description": "Bepaald matomo url. Dit moet in combinatie met `matomo-id` gebruikt worden. Wanneer deze 2 properties ingesteld zijn, wordt niet meer `window.location.host` gekeken om de matomo id & url te bepalen.",
+                            "description": "De URL van de Matomo-omgeving, met een `/` op het einde. Matomo laadt enkel samen met `matomo-id` en `analytics-level`.",
                             "default": ""
                         }
                     ],
@@ -127,6 +137,10 @@
                             {
                                 "name": "vl-close",
                                 "description": "Afgevuurd nadat het cookie-consent modal gesloten wordt."
+                            },
+                            {
+                                "name": "vl-analytics-level-change",
+                                "description": "Afgevuurd wanneer het niveau van statistieken wijzigt, na \"Bewaar keuze\" of `reset()`. Het nieuwe niveau staat in `event.detail.level`."
                             }
                         ]
                     }
@@ -196,6 +210,10 @@
                 },
                 {
                     "name": "vl-jsessionid-cookie",
+                    "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/components-compliance-cookie-statement--documentatie"
+                },
+                {
+                    "name": "vl-matomo-cookie",
                     "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/components-compliance-cookie-statement--documentatie"
                 },
                 {

@@ -9,7 +9,7 @@
             "elements": [
                 {
                     "name": "vl-checkbox",
-                    "description": "Gebruik de `checkbox` component om de gebruiker de mogelijkheid te geven om 1 of meerdere dingen te selecteren in een\nlijst.<br/>\nZie het [form demo](/docs/patronen-formulier-demo--documentatie) voorbeeld voor het gebruik binnen een form.",
+                    "description": "Gebruik de `checkbox` component om de gebruiker de mogelijkheid te geven om 1 of meerdere dingen te selecteren in een\nlijst.<br/>\nZie het [form demo](/docs/patronen-formulier-demo--documentatie) voorbeeld voor het gebruik binnen een form.\nEnter in de component verstuurt het formulier, behalve als alle submitknoppen van het formulier `disabled` of `loading` zijn.",
                     "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/components-form-checkbox--documentatie",
                     "attributes": [
                         {
@@ -121,7 +121,7 @@
                 },
                 {
                     "name": "vl-datepicker",
-                    "description": "Gebruik de `datepicker` component om de gebruiker op een gebruiksvriendelijke manier een datum of tijd te laten selecteren.<br/>\nZie het [form demo](/docs/patronen-formulier-demo--documentatie) voorbeeld voor het gebruik binnen een form.",
+                    "description": "Gebruik de `datepicker` component om de gebruiker op een gebruiksvriendelijke manier een datum of tijd te laten selecteren.<br/>\nZie het [form demo](/docs/patronen-formulier-demo--documentatie) voorbeeld voor het gebruik binnen een form.\nEnter in de component verstuurt het formulier, behalve als alle submitknoppen van het formulier `disabled` of `loading` zijn.",
                     "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/components-form-datepicker--documentatie",
                     "attributes": [
                         {
@@ -298,7 +298,7 @@
                 },
                 {
                     "name": "vl-fieldset",
-                    "description": "Gebruik de `vl-fieldset` component om een fieldset af te beelden.\n\nFieldsets worden gebruikt om gerelateerde formulierelementen te groeperen binnen een formulier.\n\nIn uitzonderlijke gevallen kan dit gebruikt worden om verschillende input fields te groeperen onder één label. Gebruik\ndit enkel wanneer andere layoutmogelijkheden niet mogelijk zijn.\n\nZie het [form demo](/docs/patronen-formulier-demo--documentatie) voorbeeld voor het gebruik binnen een form.",
+                    "description": "Gebruik de `vl-fieldset` component om een fieldset af te beelden.\n\nFieldsets worden gebruikt om gerelateerde formulierelementen te groeperen binnen een formulier.\nDe inhoud van de fieldset krijgt de lettergrootte van de tekst rond de fieldset.\n\nIn uitzonderlijke gevallen kan dit gebruikt worden om verschillende input fields te groeperen onder één label. Gebruik\ndit enkel wanneer andere layoutmogelijkheden niet mogelijk zijn.\n\nZie het [form demo](/docs/patronen-formulier-demo--documentatie) voorbeeld voor het gebruik binnen een form.",
                     "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/components-form-fieldset--documentatie",
                     "attributes": [
                         {
@@ -405,7 +405,7 @@
                         },
                         {
                             "name": "annotation",
-                            "description": "De annotatie tekst die naast het label getoond wordt (bv. een voorbeeld of extra uitleg).",
+                            "description": "Een korte toevoeging die naast de labeltekst getoond wordt, bv. '(optioneel)'.",
                             "default": ""
                         },
                         {
@@ -429,7 +429,7 @@
                 },
                 {
                     "name": "vl-input-field",
-                    "description": "Gebruik de `input-field` component om een input veld toe te voegen aan een pagina.<br/>\nZie het [form demo](/docs/patronen-formulier-demo--documentatie) voorbeeld voor het gebruik binnen een form.",
+                    "description": "Gebruik de `input-field` component om een input veld toe te voegen aan een pagina.<br/>\nZie het [form demo](/docs/patronen-formulier-demo--documentatie) voorbeeld voor het gebruik binnen een form.\nEnter in de component verstuurt het formulier, behalve als alle submitknoppen van het formulier `disabled` of `loading` zijn.",
                     "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/components-form-input-field--documentatie",
                     "attributes": [
                         {
@@ -587,7 +587,7 @@
                 },
                 {
                     "name": "vl-input-field-masked",
-                    "description": "Gebruik de `input-field-masked` component om een input veld met een mask toe te voegen aan een pagina.<br/>\nZie het [form demo](/docs/patronen-formulier-demo--documentatie) voorbeeld voor het gebruik binnen een form.",
+                    "description": "Gebruik de `input-field-masked` component om een input veld met een mask toe te voegen aan een pagina.<br/>\nZie het [form demo](/docs/patronen-formulier-demo--documentatie) voorbeeld voor het gebruik binnen een form.\nEnter in de component verstuurt het formulier, behalve als alle submitknoppen van het formulier `disabled` of `loading` zijn.",
                     "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/components-form-input-field-masked--documentatie",
                     "attributes": [
                         {
@@ -856,7 +856,7 @@
                 },
                 {
                     "name": "vl-radio-group",
-                    "description": "Gebruik de `radio-group` component om de gebruiker de mogelijkheid te geven om 1 keuze te selecteren in een lijst.<br/>\nWanneer mogelijk, selecteer geen `radio` van vooraf zodat de gebruiker een bewuste keuze kan maken.<br/>\nDe `radio` component is een onderdeel van de `radio-group` component.<br/>\nZie het [form demo](/docs/patronen-formulier-demo--documentatie) voorbeeld voor het gebruik binnen een form.",
+                    "description": "Gebruik de `radio-group` component om de gebruiker de mogelijkheid te geven om 1 keuze te selecteren in een lijst.<br/>\nWanneer mogelijk, selecteer geen `radio` van vooraf zodat de gebruiker een bewuste keuze kan maken.<br/>\nDe `radio` component is een onderdeel van de `radio-group` component.<br/>\nZie het [form demo](/docs/patronen-formulier-demo--documentatie) voorbeeld voor het gebruik binnen een form.\nEnter in de component verstuurt het formulier, behalve als alle submitknoppen van het formulier `disabled` of `loading` zijn.",
                     "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/components-form-radio-group--documentatie",
                     "attributes": [
                         {
@@ -951,7 +951,7 @@
                 },
                 {
                     "name": "vl-select",
-                    "description": "Gebruik de `select` component om een select veld toe te voegen aan een pagina.<br/>\nZie het [form demo](/docs/patronen-formulier-demo--documentatie) voorbeeld voor het gebruik binnen een form.",
+                    "description": "Gebruik de `select` component om een select veld toe te voegen aan een pagina.<br/>\nZie het [form demo](/docs/patronen-formulier-demo--documentatie) voorbeeld voor het gebruik binnen een form.\nEnter in de component verstuurt het formulier, behalve als alle submitknoppen van het formulier `disabled` of `loading` zijn.",
                     "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/components-form-select--documentatie",
                     "attributes": [
                         {
@@ -1186,7 +1186,7 @@
                         "properties": [
                             {
                                 "name": "itemTemplate",
-                                "description": "Bepaalt zelf de inhoud van een optie in de dropdown.<br>Niet reactief en niet aanpasbaar in Storybook.<br>Zie de [documentatie](/docs/components-form-select-rich--documentatie#itemtemplate) voor meer info.",
+                                "description": "Bepaalt zelf de inhoud van een optie in de dropdown.<br>Niet reactief en niet aanpasbaar in Storybook.<br>Zie de [documentatie](./?path=/docs/components-form-select-rich--documentatie#itemtemplate) voor meer info.",
                                 "type": "function",
                                 "default": "undefined"
                             },
@@ -1520,7 +1520,7 @@
                 },
                 {
                     "name": "vl-upload",
-                    "description": "Gebruik de `upload` component om één of meerdere bestanden te selecteren of te slepen naar het upload-veld.\n\nZie het [form demo](/docs/patronen-formulier-demo--documentatie) voorbeeld voor het gebruik binnen een form.",
+                    "description": "Gebruik de `upload` component om één of meerdere bestanden te selecteren of te slepen naar het upload-veld.\n\nZie het [form demo](/docs/patronen-formulier-demo--documentatie) voorbeeld voor het gebruik binnen een form.\nEnter in de component verstuurt het formulier, behalve als alle submitknoppen van het formulier `disabled` of `loading` zijn.",
                     "doc-url": "https://flux.omgeving.vlaanderen.be/release-v2/DOMG-WC-VERSION/storybook/?path=/docs/components-form-upload--documentatie",
                     "attributes": [
                         {
