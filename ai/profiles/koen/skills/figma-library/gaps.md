@@ -22,6 +22,7 @@ Stand 2026-10-29.
 | `vl-fieldset` | horizontale varianten: slot staat niet in auto-layout, vult de breedte niet | root naar auto-layout omzetten |
 | **Vraagt een beslissing** | | |
 | `vl-alert` | `naked` stapelt titel en boodschap, code zet ze inline | samenvoegen breekt tekst-overrides |
+| `vl-breadcrumb` | de Slot wrapt sinds 2026-12-17 (zoals code zonder `ellipsis`), maar een item dat breder is dan de hele breadcrumb loopt over; code breekt de tekst binnen het item af (`overflow-wrap: anywhere`) | die tekstlaag per instance op Fill en `textAutoResize` Height; een `maxWidth` in het main component zou een vaste pixelwaarde zijn |
 | `vl-functional-header` | geen `full-width` bij `size=S` | op mobiel functioneel gelijk |
 | `vl-functional-header` | de laag `actions` heeft een lichtblauwe achtergrond; code heeft er geen | fill op `actions` per instance leegmaken |
 | `vl-functional-header` | `variant=full-width`: laag `actions` op vaste hoogte 39px, een `vl-button` loopt eruit | `actions` per instance op Hug |

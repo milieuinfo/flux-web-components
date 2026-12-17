@@ -52,8 +52,9 @@ reden waarom hij open is en een werkende omweg.
 - **Richtingen heten `horizontal` / `vertical`**, zoals in code (`vl-fieldset`, `Form/Select`,
   `Form/Multiselect`).
 - **`vl-cascader`:** de breadcrumb (boolean `breadcrumb`) is een geneste `vl-breadcrumb`, zoals in code
-  sinds FLUX-800 (`<vl-breadcrumb ellipsis>`). Standaard kapt die lange teksten af. Code breekt eerst af
-  naar een nieuwe regel: zet daarvoor de `Slot` op wrap (zie de Patronen-voorbeelden Niveau 3 en 5).
+  sinds FLUX-800 (`<vl-breadcrumb ellipsis>`). Code zet eerst een item op een nieuwe regel en kapt pas af
+  als één item breder is dan de hele breadcrumb. De `Slot` van `vl-breadcrumb` wrapt sinds 2026-12-17
+  standaard; ervoor stond ze op wrap via een override (Patronen-voorbeelden Niveau 3 en 5).
 - **Sorteerbare tabelkop** (`↳ titelrow.item`, as `Type`): `sortable` is gesorteerd oplopend, `sortable - desc`
   aflopend, `sortable - unsorted` niet gesorteerd. In code komt sorteren enkel van `vl-rich-data-table`: de kop
   is daar altijd onderstreept, en zonder sortering is er geen icoon en geen gereserveerde ruimte. De
@@ -139,6 +140,10 @@ reden waarom hij open is en een werkende omweg.
 - **Overridebaar:** `layoutSizing*`, `visible`, `characters`, `fontName`, `fills`, alle component
   properties, ook diep genest. **Niet:** `appendChild`/`remove` (behalve in een SLOT), `constraints`,
   `resize()` op geneste nodes.
+- **De Plugin API kan meer overriden dan de editor.** `layoutWrap` en `layoutSizingHorizontal` op een
+  native SLOT in een instance lukken via de API (bv. de `Slot` van `vl-breadcrumb` op Fill + Wrap), terwijl
+  de editor die opties uitgrijst. De gebruiker kan zo'n override niet zelf aanpassen, enkel resetten: los
+  het liever in het main component op en gebruik de override hooguit tijdelijk.
 - **Kinderen van een native SLOT zijn wél te resizen** (`layoutSizingHorizontal = 'FIXED'` + `resize()`),
   geneste instances buiten een slot niet: daar faalt `resize()` stil. `minWidth` is op een instance nooit
   overridebaar. Een brede tabel die moet overlopen: rijen in de `table`-SLOT op een vaste breedte, en
@@ -152,13 +157,33 @@ reden waarom hij open is en een werkende omweg.
   met `setFillStyleIdAsync(<stijl van de variant>)`, nooit met een losse fill: een losse kleur is een
   override die elke latere typewissel overleeft. Controle: vergelijk met de `Shape` in het eigen main
   component (`getMainComponentAsync`), zodat `state` (disabled, actief navigatie-item) meetelt.
+- **Een kleur-override op de `Shape` van een geneste icoon-instance houdt een kleurvariant tegen.** Zet je
+  zo'n instance op een variant met een andere icoonkleur (bv. `vl-popover-action` `error=true`), dan volgt
+  het label wel en blijft het icoon in de oude kleur. Check `instance.overrides` op `Shape: fills`.
+  `resetOverrides()` helpt niet in slot-inhoud: het icoon valt dan terug op zijn eigen kleur uit de
+  Icons-library. Vervang de instance door een verse instance van de juiste variant.
+- **Iconkleuren auditen in twee stappen.** (1) Per geneste instance de `Shape` vergelijken met die in haar
+  eigen main component vindt losse overrides (vaak #333332 na een icon-swap). (2) Dat mist iconen die de parent
+  bewust anders kleurt (status, `vl-icon--light`, actieve `vl-nav-link` = #333332): toets die aan de computed
+  kleur in Storybook. Op een boolean `Shape` telt enkel haar eigen fill, niet die van de kinderen.
 - **`Fill` in een `Hug`-parent is circulair.** Een frame blijft dan op zijn laatste breedte; een tekst valt
   terug op zijn natuurlijke breedte. Oplossing: parent `Fixed`, kind `Fill`.
 - **Native SLOT vs `[Flux] Slot`-instance.** In een instance kan je enkel bouwen in een native SLOT, of
   een placeholder swappen (`swapComponent`) naar iets dat inhoud draagt (`.vl-stacked`, `.vl-group`).
-  `figma.createSlot` bestaat niet en een SLOT klonen levert een FRAME op: slots zijn editorwerk.
+  Een SLOT klonen levert een FRAME op.
+- **Een slot maken kan met `component.createSlot()`** (op een COMPONENT, niet `figma.createSlot`): dat geeft
+  een native SLOT met een slot-property, genoemd naar de laag. In een set maakt elke variant zijn eigen
+  property; koppel de slot van de andere varianten aan de eerste (`componentPropertyReferences =
+  { slotContentId }`) en verwijder de dubbele. Een lege slot houdt 100 px: zet ze `FIXED`, `resize(w, 0.01)`
+  en dan weer `HUG`. Een verborgen plaatshouder helpt niet, die telt mee.
 - **Een laag van parent wisselen of opnieuw aanmaken** breekt de overrides van álle bestaande instances
   (ze vallen terug op de default). Deprecated varianten beschermen niet; test op een canary.
+- **Een geneste instance in een main component niet van variant wisselen** om één eigenschap te veranderen
+  (bv. een `vl-title` van h4 naar h5 voor een kleinere letter). De overrides van afnemers hangen aan de lagen
+  van de oude variant; na de wissel bestaan die lagen niet meer, dus elke eigen tekst valt terug op de default,
+  ook in projectbestanden na de library-update. De eigen overrides op die instance in het main component
+  (marge, sizing) verdwijnen ook. Override de eigenschap zelf (`fontSize`) op de bestaande variant. Terug naar
+  de oude variant brengt de overrides weer.
 - **Een nieuwe TEXT-property koppelen aan een bestaande tekstlaag behoudt de overrides** — Figma zet de
   eigen tekst om in de property-waarde.
 - **`isExposedInstance = true`** op een geneste instance toont haar properties bovenaan in het paneel.
@@ -169,6 +194,10 @@ reden waarom hij open is en een werkende omweg.
 - **Eén override vernieuwt de id's in de boom** — haal nodes na elke mutatie opnieuw op, en check
   "node niet gevonden" tegen een screenshot vóór je verlies meldt.
 - **`visible = false` op een slot-kind verwijdert het**; gebruik daar `remove()`.
+- **Een slot-kind met eigen slots (bv. een `vl-info-tile` met tabel) niet klonen of tussen instances
+  verplaatsen**: de kloon heeft kapotte geneste nodes ("node … does not exist"), en een verplaatste node blijft
+  aan zijn oude instance hangen. Maak een verse instance, swap de `content slot` naar `.vl-stacked`, bouw ze
+  los op en verplaats ze dan. Rijen (`table-row`) klonen binnen een slot werkt wel.
 - **Genest icoon: override of geërfd?** Zoek de node terug in het main component van de buitenste
   geneste instance `T`: via id (`I<T>;a;b` → `Ia;b`), anders via het pad van kind-indexen. Staat daar
   hetzelfde, dan is het geërfd — niet aanraken, het komt mee met de bron. Breekt het pad, dan is het
@@ -200,6 +229,9 @@ reden waarom hij open is en een werkende omweg.
   bovenaan elk script, anders geven `findOne`/`findAll` `null` voor kinderen van verborgen instances.
   Match variantnamen met een predicaat, niet op string.
 - **Een laag verbergen en dan van variant wisselen snoeit de node**; maak liever een verse instance.
+- **Een variantwissel op een geneste instance wist haar eigen `visible`-override.** Een `vl-link` in de
+  data van een `vl-property` die met de hand zichtbaar stond, verdwijnt na `setProperties({ icon })`. Zet
+  `visible = true` terug en controleer in een aparte call.
 - **Een script dat faalt, wordt volledig teruggedraaid.** Een script zonder write-access faalt altijd, ook
   als het enkel leest.
 - **Houd de return klein** (ruwweg < 20 KB): een groter resultaat breekt de MCP-respons ("Failed to parse
@@ -245,5 +277,8 @@ reden waarom hij open is en een werkende omweg.
   leveren hun naam via `metadata.props.icon`.
 - De `vl-alert`-template schrijft bij `naked` nooit `closable` uit, ook al laat code die combinatie toe.
 - `figma connect preview` resolvet niet over bestandsgrenzen; controleer geneste iconen in Dev Mode.
+- **`findConnectedInstances` zoekt niet in slot-inhoud.** Wordt een frame met geneste instances een SLOT, dan
+  vindt het template ze niet meer (gemeten bij `vl-cascader`: 5 → 0). Lees ze via `getSlot('<naam>')`. Preview
+  rendert geen slot-inhoud, dus verifieer dat in Dev Mode na publicatie.
 - Dev Mode toont "Not started" op een component set en "Connected" op een instance: demonstreer vanuit
   een design.
