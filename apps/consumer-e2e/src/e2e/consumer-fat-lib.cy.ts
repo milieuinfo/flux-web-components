@@ -37,4 +37,12 @@ describe('cypress-e2e - consumer app - fat-lib', () => {
         cy.visit(consumerFatLibUrl);
         cy.get('#footer__container').find('.vlw__footer').should('exist');
     });
+
+    it('should register the next compliance components', () => {
+        cy.visit(consumerFatLibUrl);
+        cy.window().then((win) => {
+            expect(win.customElements.get('vl-header-next')).to.exist;
+            expect(win.customElements.get('vl-footer-next')).to.exist;
+        });
+    });
 });
