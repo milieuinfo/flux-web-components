@@ -18,6 +18,7 @@ const pagerTemplate = ({
     paginationDisabled,
     alignCenter,
     alignRight,
+    label,
     change,
 }: typeof pagerArgs) => html`
     <vl-pager
@@ -27,6 +28,7 @@ const pagerTemplate = ({
         ?pagination-disabled=${paginationDisabled}
         ?align-center=${alignCenter}
         ?align-right=${alignRight}
+        label=${label}
         @change=${(event: any) => change(event.detail)}
         data-cy="pager"
     ></vl-pager>

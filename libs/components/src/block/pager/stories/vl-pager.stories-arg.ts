@@ -10,6 +10,7 @@ export const pagerArgs = {
     paginationDisabled: false,
     alignCenter: false,
     alignRight: false,
+    label: 'Paginering',
     change: action('change'),
 };
 
@@ -67,6 +68,16 @@ export const pagerArgTypes: ArgTypes<typeof pagerArgs> = {
             type: { summary: 'boolean' },
             category: 'Attributes',
             defaultValue: { summary: 'false' },
+        },
+    },
+    label: {
+        name: 'label',
+        description:
+            'This attribute determines the accessible name of the navigation landmark. Give each pager its own label when there are multiple pagers on the page, e.g. "Paginering adviezen".',
+        table: {
+            type: { summary: 'string' },
+            category: 'Attributes',
+            defaultValue: { summary: pagerArgs.label },
         },
     },
     change: {
