@@ -97,6 +97,59 @@ tabs.addEventListener('vl-tab-change', (event) => {
 });
 ```
 
+## Een actie naast de tabs
+
+Zet een knop in het slot `actions` om naast de tabs een actie te tonen, zoals "Tab toevoegen". De actie is geen tab: ze staat buiten de tablist, of buiten de navigatie bij `horizontal-navigation`, de pijltjestoetsen slaan ze over en ze staat niet in de lijst op mobiel. Op desktop staat ze na de tabs en krijgt ze met Tab de focus na de tabs, vóór het tabpaneel. Op mobiel staat ze naast de knop die de lijst opent.
+
+```html
+<vl-tabs-next label="Mijn tab widget">
+    <vl-tab-next id="tab1" panel="tabpanel1">Trein</vl-tab-next>
+    <vl-tab-next id="tab2" panel="tabpanel2">Metro, tram en bus</vl-tab-next>
+    <vl-tab-next id="tab3" panel="tabpanel3">Fiets</vl-tab-next>
+
+    <vl-button id="tab-toevoegen" slot="actions" tertiary icon="plus">Tab toevoegen</vl-button>
+
+    <vl-tab-panel-next id="tabpanel1" slot="panel" aria-labelledby="tab1">Inhoud van tab 1</vl-tab-panel-next>
+    <vl-tab-panel-next id="tabpanel2" slot="panel" aria-labelledby="tab2">Inhoud van tab 2</vl-tab-panel-next>
+    <vl-tab-panel-next id="tabpanel3" slot="panel" aria-labelledby="tab3">Inhoud van tab 3</vl-tab-panel-next>
+</vl-tabs-next>
+```
+
+Wat de actie doet, bepaal je zelf. Voor "Tab toevoegen" voeg je een `<vl-tab-next>` met zijn `<vl-tab-panel-next>` toe en roep je `select()` aan op de nieuwe tab. Die wordt dan geselecteerd en krijgt op desktop de focus; op mobiel blijft de focus op de actie.
+
+```js
+const tabs = document.querySelector('vl-tabs-next');
+
+document.querySelector('#tab-toevoegen').addEventListener('vl-click', () => {
+    const nummer = tabs.querySelectorAll('vl-tab-next').length + 1;
+
+    const tab = document.createElement('vl-tab-next');
+    tab.id = `tab${nummer}`;
+    tab.setAttribute('panel', `tabpanel${nummer}`);
+    tab.textContent = `Tab ${nummer}`;
+
+    const panel = document.createElement('vl-tab-panel-next');
+    panel.id = `tabpanel${nummer}`;
+    panel.slot = 'panel';
+    panel.setAttribute('aria-labelledby', tab.id);
+    panel.textContent = `Inhoud van tab ${nummer}`;
+
+    tabs.append(tab, panel);
+    tab.select();
+});
+```
+
+<Canvas of={VlTabsStories.TabsActionsSlot} />
+
+- Geef de actie een naam die zegt wat ze doet. Een knop met enkel een icoon heeft een `label` nodig, bijvoorbeeld `<vl-button slot="actions" ghost icon="plus" label="Tab toevoegen"></vl-button>`.
+- Met `::part(actions)` stijl je het element rond het slot, bijvoorbeeld om de actie op desktop rechts uit te lijnen:
+
+```css
+vl-tabs-next::part(actions) {
+    margin-inline-start: auto;
+}
+```
+
 ## Varianten
 
 ### Horizontale navigatie

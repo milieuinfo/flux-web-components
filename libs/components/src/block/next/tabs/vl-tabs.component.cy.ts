@@ -1,13 +1,16 @@
 import { registerWebComponents } from '@domg-wc/common';
-import { html } from 'lit';
+import { VlButtonComponent } from '@domg-wc/components/atom';
+import { html, nothing, TemplateResult } from 'lit';
 import { VlTabLinkComponent } from './vl-tab-link.component';
 import { VlTabPanelComponent } from './vl-tab-panel.component';
 import { VlTabComponent } from './vl-tab.component';
 import { TabChangeEventDetail, VlTabsComponent } from './vl-tabs.component';
 
-registerWebComponents([VlTabsComponent, VlTabComponent, VlTabLinkComponent, VlTabPanelComponent]);
+registerWebComponents([VlTabsComponent, VlTabComponent, VlTabLinkComponent, VlTabPanelComponent, VlButtonComponent]);
 
-const mountTabs = () =>
+const action = html`<vl-button id="add-tab" slot="actions" tertiary>Tab toevoegen</vl-button>`;
+
+const mountTabs = (actions: TemplateResult | typeof nothing = nothing) =>
     cy.mount(html`
         <vl-tabs-next label="Example tabs">
             <vl-tab-next id="tab-1" panel="panel-1">Tab 1</vl-tab-next>
@@ -17,16 +20,18 @@ const mountTabs = () =>
             <vl-tab-panel-next id="panel-1" slot="panel">Panel 1</vl-tab-panel-next>
             <vl-tab-panel-next id="panel-2" slot="panel" hidden>Panel 2</vl-tab-panel-next>
             <vl-tab-panel-next id="panel-3" slot="panel" hidden>Panel 3</vl-tab-panel-next>
+            ${actions}
         </vl-tabs-next>
     `);
 
-const mountTabLinks = () =>
+const mountTabLinks = (actions: TemplateResult | typeof nothing = nothing) =>
     cy.mount(html`
         <div id="tab-links-container">
             <vl-tabs-next horizontal-navigation label="Example navigation">
                 <vl-tab-link-next id="link-1" href="#tab-link-1">Link 1</vl-tab-link-next>
                 <vl-tab-link-next id="link-2" href="#tab-link-2">Link 2</vl-tab-link-next>
                 <vl-tab-link-next id="link-3" href="https://www.vlaanderen.be" external>Link 3</vl-tab-link-next>
+                ${actions}
             </vl-tabs-next>
         </div>
     `);
@@ -78,6 +83,17 @@ const shouldHaveChangeDetail = (call: 'firstCall' | 'lastCall', tabId: string, p
 
 const mobileToggleButton = () =>
     cy.get('vl-tabs-next').shadow().find('.vl-tabs__mobile-toggle').shadow().find('button');
+
+// cy.press(Cypress.Keyboard.Keys.ENTER) sends no text, and without it Enter does not activate a button.
+const pressEnter = () =>
+    (['keyDown', 'keyUp'] as const).forEach((type) =>
+        cy.then(() =>
+            Cypress.automation('remote:debugger:protocol', {
+                command: 'Input.dispatchKeyEvent',
+                params: { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' },
+            }),
+        ),
+    );
 
 const shouldHaveOnlyFirstTabSelected = () => {
     cy.get('vl-tabs-next')
@@ -498,6 +514,63 @@ describe('cypress-component - block components - vl-tabs-next - desktop', () => 
         shouldHaveOnlyFirstTabLinkSelected();
     });
 
+    it('should show an action after the last tab, outside the tablist and before the panel in the tab order', () => {
+        mountTabs(action);
+
+        cy.get('vl-tabs-next').shadow().find('[part="actions"] slot[name="actions"]').should('exist');
+        cy.get('vl-tabs-next').shadow().find('[role="tablist"] slot[name="actions"]').should('not.exist');
+        cy.get('vl-tabs-next').should(([tabs]) => {
+            const lastTab = tabs.querySelector('#tab-3')!.getBoundingClientRect();
+            const actionRect = tabs.querySelector('#add-tab')!.getBoundingClientRect();
+            expect(actionRect.left).to.be.closeTo(lastTab.right, 1);
+            expect(actionRect.top).to.be.lessThan(lastTab.bottom);
+            expect(actionRect.bottom).to.be.greaterThan(lastTab.top);
+        });
+
+        cy.get('#tab-1').focus();
+        cy.press(Cypress.Keyboard.Keys.TAB);
+        cy.get('#add-tab').shadow().find('button').should('have.focus');
+        cy.press(Cypress.Keyboard.Keys.TAB);
+        cy.get('#panel-1').should('have.focus');
+    });
+
+    it('should keep the action clear of a tab that does not fit next to it', () => {
+        cy.mount(html`
+            <div id="narrow-container" style="width: 330px">
+                <vl-tabs-next label="Example tabs">
+                    <vl-tab-next id="tab-1" panel="panel-1">Trein</vl-tab-next>
+                    <vl-tab-next id="tab-2" panel="panel-2">Omgevingsvergunningsaanvragen</vl-tab-next>
+                    <vl-tab-panel-next id="panel-1" slot="panel">Panel 1</vl-tab-panel-next>
+                    <vl-tab-panel-next id="panel-2" slot="panel" hidden>Panel 2</vl-tab-panel-next>
+                    ${action}
+                </vl-tabs-next>
+            </div>
+        `);
+
+        cy.get('#narrow-container vl-tabs-next').should(([tabs]) => {
+            const actionRect = tabs.querySelector('#add-tab')!.getBoundingClientRect();
+            expect(actionRect.width).to.be.greaterThan(0);
+            tabs.querySelectorAll('vl-tab-next').forEach((tab) => {
+                const tabRect = tab.getBoundingClientRect();
+                const overlapsAction =
+                    tabRect.left < actionRect.right &&
+                    tabRect.right > actionRect.left &&
+                    tabRect.top < actionRect.bottom &&
+                    tabRect.bottom > actionRect.top;
+                expect(overlapsAction, `${tab.id} overlaps the action`).to.equal(false);
+            });
+        });
+    });
+
+    it('should keep the tablist over the full width without an action', () => {
+        mountTabs();
+
+        cy.get('vl-tabs-next').should(([tabs]) => {
+            const tablist = tabs.shadowRoot!.querySelector('[role="tablist"]')!;
+            expect(tablist.getBoundingClientRect().width).to.be.closeTo(tabs.getBoundingClientRect().width, 1);
+        });
+    });
+
     it('should be accessible as a complete tablist widget', () => {
         mountTabs();
         cy.injectAxe();
@@ -773,6 +846,42 @@ describe('cypress-component - block components - vl-tabs-next - mobile', () => {
         cy.get('vl-tabs-next').shadow().find('.vl-tabs__mobile-toggle').shadow().find('button').click();
 
         cy.focused().should('have.id', 'tab-option-1').and('have.attr', 'aria-selected', 'true');
+    });
+
+    [
+        { variant: 'tabs', mount: mountTabs },
+        { variant: 'horizontal navigation', mount: mountTabLinks },
+    ].forEach(({ variant, mount }) => {
+        it(`should show an action on the row of the toggle, clear of the open list - ${variant}`, () => {
+            mount(action);
+
+            mobileToggleButton().click();
+            cy.get('vl-tabs-next').shadow().find('.vl-tabs__mobile-dropdown').should('be.visible');
+            cy.get('vl-tabs-next').should(([tabs]) => {
+                const toggle = tabs.shadowRoot!.querySelector('.vl-tabs__mobile-toggle')!.getBoundingClientRect();
+                const list = tabs.shadowRoot!.querySelector('.vl-tabs__mobile-dropdown')!.getBoundingClientRect();
+                const actionRect = tabs.querySelector('#add-tab')!.getBoundingClientRect();
+                expect(actionRect.width).to.be.greaterThan(0);
+                expect(actionRect.left).to.be.at.least(toggle.right);
+                expect(actionRect.top).to.be.lessThan(toggle.bottom);
+                // The list starts half a pixel above the bottom of the toggle.
+                expect(list.top - actionRect.bottom).to.be.greaterThan(-1);
+            });
+        });
+    });
+
+    it('should run the action and not choose a tab on Enter on the action while the listbox is open', () => {
+        mountTabs(action);
+        cy.get('#add-tab').then(([button]) => button.addEventListener('vl-click', cy.stub().as('action-click')));
+
+        mobileToggleButton().click();
+        cy.get('vl-tabs-next').shadow().find('#tab-option-1').focus();
+        cy.get('#add-tab').shadow().find('button').focus();
+        pressEnter();
+
+        cy.get('@action-click').should('have.been.calledOnce');
+        mobileToggleButton().should('have.attr', 'aria-expanded', 'true');
+        shouldHaveOnlyFirstTabSelected();
     });
 
     it('should be accessible on mobile', () => {
