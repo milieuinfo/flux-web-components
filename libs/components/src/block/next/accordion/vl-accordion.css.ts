@@ -8,6 +8,7 @@ export const vlAccordionStyles: CSSResult = css`
 
     :host([alt-background]) {
         background-color: var(--vl-color--background-subtle);
+        --vl-button-secondary-background-color: var(--vl-color--white);
     }
 
     .accordion__header {
