@@ -11,6 +11,7 @@ type MountDefaultProps = {
     numeric?: boolean;
     steps: string[];
     showLabels: boolean;
+    staticSteps?: boolean;
     onClickStep: (event: CustomEvent) => void;
 };
 
@@ -20,6 +21,7 @@ const props: MountDefaultProps = {
     numeric: false,
     steps: [],
     showLabels: false,
+    staticSteps: false,
     onClickStep: (event) => {
         console.log(event);
     },
@@ -31,6 +33,7 @@ const mountDefault = (props: MountDefaultProps) =>
         ?show-labels=${props.showLabels}
         ?focus-on-change=${props.focusOnChange}
         ?numeric=${props.numeric}
+        ?static-steps=${props.staticSteps}
         .steps=${props.steps}
         @vl-click-step=${(event: CustomEvent) => props.onClickStep(event.detail)}
     >
@@ -61,6 +64,15 @@ const VlProgressIndicatorTestUtils = {
             .shadow()
             .find(`vl-tooltip[for="step-${stepNumber}"]`)
             .should('have.attr', 'open');
+    },
+    shouldHaveAriaCurrentOnlyOnStep: function shouldHaveAriaCurrentOnlyOnStep(stepNumber: number) {
+        cy.get('vl-progress-indicator')
+            .shadow()
+            .find('[aria-current]')
+            .should('have.length', 1)
+            .and('have.class', 'vl-progress-indicator__step')
+            .and('have.attr', 'id', `step-${stepNumber}`)
+            .and('have.attr', 'aria-current', 'step');
     },
 };
 
@@ -171,6 +183,38 @@ describe('cypress-component - block components - vl-progress-indicator - propert
         cy.get('vl-progress-indicator').shadow().find('.vl-progress-indicator__segment:nth-child(1) button').click();
 
         cy.get('@vl-click-step').should('have.been.calledWithMatch', { detail: { step: steps[0], number: 1 } });
+    });
+});
+
+describe('cypress-component - block components - vl-progress-indicator - aria-current', () => {
+    const steps = ['Step 1', 'Step 2', 'Step 3'];
+
+    it('should set aria-current="step" only on the button of the active step', () => {
+        mountDefault({ ...props, steps, activeStep: 2 });
+
+        cy.get('vl-progress-indicator').shadow().find('button.vl-progress-indicator__step').should('have.length', 3);
+        VlProgressIndicatorTestUtils.shouldHaveAriaCurrentOnlyOnStep(2);
+    });
+
+    it('should move aria-current to the new active step when <activeStep> changes', () => {
+        mountDefault({ ...props, steps });
+        VlProgressIndicatorTestUtils.shouldHaveAriaCurrentOnlyOnStep(1);
+
+        VlProgressIndicatorTestUtils.changeActiveStep(3);
+        VlProgressIndicatorTestUtils.shouldHaveAriaCurrentOnlyOnStep(3);
+
+        VlProgressIndicatorTestUtils.changeActiveStep(2);
+        VlProgressIndicatorTestUtils.shouldHaveAriaCurrentOnlyOnStep(2);
+    });
+
+    it('should set and move aria-current on the active step when <staticSteps> property is true', () => {
+        mountDefault({ ...props, steps, activeStep: 2, staticSteps: true });
+
+        cy.get('vl-progress-indicator').shadow().find('div.vl-progress-indicator__step').should('have.length', 3);
+        VlProgressIndicatorTestUtils.shouldHaveAriaCurrentOnlyOnStep(2);
+
+        VlProgressIndicatorTestUtils.changeActiveStep(3);
+        VlProgressIndicatorTestUtils.shouldHaveAriaCurrentOnlyOnStep(3);
     });
 });
 
