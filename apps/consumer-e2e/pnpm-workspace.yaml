@@ -1,3 +1,10 @@
+# Aparte pnpm-workspace die de root-overrides niet erft; houd deze gelijk aan de root-versie.
+overrides:
+  # CVE-2026-137197 (GHSA-w3gc-668g-rf8f): houdt de kwetsbare cross-spawn-versies buiten, ook als een
+  # dependency er exact op pint. De selector is het kwetsbare bereik uit de advisory.
+  'cross-spawn@>=7.0.0 <7.1.1': ^7.1.1
+  'cross-spawn@<6.0.8': ^6.0.8
+
 strictDepBuilds: true
 
 minimumReleaseAge: 1440
