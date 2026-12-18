@@ -71,7 +71,11 @@ describe('cypress-component - form components - vl-select-rich - single', () => 
     it('should set disabled', () => {
         cy.mount(html`
             <div class="snapshot-wrapper" style="width: 400px; padding: 20px; background: white;">
-                <vl-select-rich label="geboorteplaats" disabled .options=${options}></vl-select-rich>
+                <vl-select-rich
+                    label="geboorteplaats"
+                    disabled
+                    .options=${options.map((option, index) => ({ ...option, selected: index === 0 }))}
+                ></vl-select-rich>
             </div>
         `);
         cy.injectAxe();
@@ -83,12 +87,11 @@ describe('cypress-component - form components - vl-select-rich - single', () => 
         cy.get('vl-select-rich').shadow().find('select').should('be.disabled');
         cy.get('vl-select-rich')
             .shadow()
-            .find('.js-vl-select.is-disabled')
-            .shouldHaveComputedStyle({ style: 'background-color', value: 'rgb(243, 245, 246)' });
-        cy.get('vl-select-rich')
-            .shadow()
             .find('.js-vl-select.is-disabled .vl-select__inner')
-            .shouldHaveComputedStyle({ style: 'border-color', value: 'rgb(134, 149, 168)' });
+            .shouldHaveComputedStyle({ style: 'background-color', value: 'rgb(243, 245, 246)' })
+            .shouldHaveComputedStyle({ style: 'border-color', value: 'rgb(134, 149, 168)' })
+            .find('[data-item]')
+            .shouldHaveComputedStyle({ style: 'color', value: 'rgb(104, 116, 131)' });
     });
 
     it('should set error', () => {
@@ -1338,6 +1341,19 @@ describe('cypress-component - form components - vl-select-rich - multiple', () =
         cy.get('vl-select-rich').shadow().find('select');
         cy.wait(100);
         cy.get('.snapshot-wrapper').matchImageSnapshot('select-rich-multiple-mount');
+    });
+
+    it('should show the placeholder of a disabled multiselect in the disabled text color', () => {
+        cy.mount(html`
+            <vl-select-rich label="hobby's" placeholder="Vul hobby's in" multiple disabled .options=${options}>
+            </vl-select-rich>
+        `);
+
+        cy.get('vl-select-rich')
+            .shadow()
+            .find('.vl-select__inner input.vl-input-field')
+            .should('have.attr', 'placeholder', "Vul hobby's in")
+            .shouldHaveComputedStyle({ pseudo: '::placeholder', style: 'color', value: 'rgb(104, 116, 131)' });
     });
 
     describe('pill padding', () => {

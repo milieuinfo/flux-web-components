@@ -154,6 +154,8 @@ export const vlSelectComponentStyles: CSSResult = css`
         border-color: var(--vl-color--border-alt);
         background-color: var(--vl-color--border-alt--background);
         color: var(--vl-color--text-alt);
+        /* Overrides the opacity of 0.7 that Chromium's UA stylesheet gives a disabled select. */
+        opacity: 1;
     }
 
     .vl-select.vl-select--disabled ~ .vl-select__button {

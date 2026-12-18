@@ -64,6 +64,16 @@ describe('cypress-component - form components - vl-input-field', () => {
         cy.get('vl-input-field').shadow().find('input').should('be.disabled');
     });
 
+    it('should show the value and the placeholder of a disabled input field in the disabled text color', () => {
+        cy.mount(html`<vl-input-field disabled value="Actief" placeholder="Kies een status"></vl-input-field>`);
+
+        cy.get('vl-input-field')
+            .shadow()
+            .find('input')
+            .shouldHaveComputedStyle({ style: 'color', value: 'rgb(104, 116, 131)' })
+            .shouldHaveComputedStyle({ style: 'color', value: 'rgb(104, 116, 131)', pseudo: '::placeholder' });
+    });
+
     it('should set error', () => {
         cy.mount(html`<vl-input-field error></vl-input-field>`);
 
