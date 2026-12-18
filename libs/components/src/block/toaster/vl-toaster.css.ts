@@ -84,6 +84,22 @@ export const toasterStyles = css`
         background: none;
     }
 
+    /* zo tellen de marges van de toasts mee in de hoogte */
+    output {
+        display: flow-root;
+    }
+
+    /* tabindex: meer toasts dan er op het scherm passen. Enkel dan: scrollen snijdt een popover in een toast af */
+    output[tabindex] {
+        overflow-y: auto;
+
+        /* binnen de toaster: daarbuiten valt de focusring van het scherm */
+        &:focus-visible {
+            outline: var(--vl-focus--outline);
+            outline-offset: -3px;
+        }
+    }
+
     /* longhands: de animation shorthand zet animation-play-state terug op running en breekt zo de pauze */
     :host output > * {
         animation-name: fade-in;
@@ -99,10 +115,12 @@ export const toasterStyles = css`
 
     /*
      * Enkel de fade-out pauzeren (een gepauzeerde fade-in houdt een nieuwe toast onzichtbaar); op de output, want in
-     * de top layer matcht de host in recente browsers geen :hover of :focus-within meer.
+     * de top layer matcht de host in recente browsers geen :hover of :focus-within meer. Een klik geeft een scrollende
+     * output zelf de focus: die telt enkel mee als ze van het toetsenbord komt.
      */
     :host output:hover > *,
-    :host output:focus-within > * {
+    :host output:focus-visible > *,
+    :host output:focus-within:not(:focus) > * {
         animation-play-state: running, paused;
     }
 
