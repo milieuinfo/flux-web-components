@@ -179,6 +179,12 @@ Je kunt de volgende CSS-klassen gebruiken om specifieke stijlen toe te passen op
 
 Deze klassen kunnen zowel op een `<tr>` element worden toegepast om een hele rij te stylen, als op een `<td>` element om een individuele cel te stylen.
 
+Toont de tabel een lijst waaruit de gebruiker één item kiest (bv. met het detail ernaast), duid de gekozen rij dan aan
+met `aria-current="true"` op de `<tr>`. De rij krijgt een blauwe achtergrond en links een blauwe balk; een rij met een
+statusklasse houdt haar achtergrond en krijgt enkel de balk. Verplaats het attribuut zelf naar de nieuwe rij wanneer de
+gebruiker een andere rij kiest, en laat die keuze via een link of knop in de rij gebeuren, zodat ze ook met het
+toetsenbord kan.
+
 <Canvas of={VlTableStories.TableRowStyling} layout="padded" />
 
 ## Toegankelijkheid
