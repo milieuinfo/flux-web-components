@@ -1,0 +1,83 @@
+import { ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as VlChartLineStories from './vl-chart-line.stories';
+
+# Chart line
+
+<FluxComponentMetaData id="widgets-datavis-chart-chart-line" />
+
+## Doel
+
+Gebruik de `vl-chart-line` component om te tonen hoe een waarde verandert, bv. de concentratie per jaar op een aantal
+meetpunten: één lijn per reeks, met de naam en de laatste waarde aan het einde van de lijn.
+
+## Voorbeeld
+
+Zet de grafiek in een [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie) voor een kop, tabel en
+uitleg. De data komt uit een [vl-datavis](/docs/widgets-datavis-datavis--documentatie), of geef ze zelf mee met de
+property `model`.
+
+```js
+import { VlChartLineComponent } from '@domg-wc/widgets/datavis';
+
+document.querySelector('vl-chart-line').model = {
+    meta: {
+        sources: [{ title: 'Vlaamse Milieumaatschappij' }],
+        x: { type: 'number', title: 'Jaar' },
+        y: { type: 'number', title: 'Concentratie', unit: 'µg/m³' },
+    },
+    series: [
+        { name: 'Meetpunt Gent', x: Float64Array.from([2022, 2023, 2024]), y: Float64Array.from([11.2, 10.8, 10.1]) },
+    ],
+};
+```
+
+```html
+<vl-chart-line></vl-chart-line>
+```
+
+<Canvas of={VlChartLineStories.ChartLineDefault} />
+
+## Configuratie
+
+<ArgTypes of={VlChartLineStories.ChartLineDefault} />
+
+Het model volgt deze regels:
+
+- `meta.sources` heeft minstens één bron. Met een `metadataId` komen titel, eigenaar en licentie uit de
+  [metadatacatalogus](https://metadata.omgeving.vlaanderen.be).
+- `meta.x.type` is `number`, `time` (milliseconden) of `category`. `meta.y.unit` is verplicht.
+- Hoogstens zes reeksen. `NaN` in `y` is een ontbrekende meting.
+
+## Varianten
+
+### Met een kleurfamilie
+
+Zijn de reeksen geordend, bv. jaren, kies dan één kleurfamilie met `palette`: van licht naar donker. Families:
+`omgevingsgroen`, `schelde`, `azalea`, `geuze`, `iris`, `heide` en `noordzee`. Hoogstens vier reeksen.
+
+<Canvas of={VlChartLineStories.ChartLinePalette} />
+
+### Met een onderbreking
+
+`NaN` onderbreekt de lijn; de lijn wordt nooit doorgetrokken.
+
+<Canvas of={VlChartLineStories.ChartLineGap} />
+
+### Toestanden
+
+Zonder tekening zegt de grafiek waarom: ze laadt, er zijn geen metingen in de periode, of de data klopt niet. Kies
+de toestand bij de controls.
+
+<Canvas of={VlChartLineStories.ChartLineStates} />
+
+## Gedrag
+
+- De kleuren komen uit het omgevingspalet en zijn getest op contrast en kleurenblindheid. Eigen kleuren kan je niet
+  kiezen.
+- Passen de namen niet aan het einde van de lijnen, dan staan ze in een legende boven de grafiek.
+- De waarde-as bevat altijd 0.
+- De hoogte volgt de breedte, tussen 24rem en 40rem. Een andere hoogte zet je met `--vl-chart-height`.
+- Pijltjestoetsen lopen door de waarden, `Home` en `End` springen naar begin en einde. Een schermlezer leest elke
+  waarde voor.
+- Ook een jaar minuutdata tekent vlot: de grafiek tekent enkel wat op die breedte te zien is, zonder pieken te
+  verliezen.

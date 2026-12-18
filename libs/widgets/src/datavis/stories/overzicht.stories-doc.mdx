@@ -1,0 +1,100 @@
+import { Canvas } from '@storybook/addon-docs/blocks';
+import * as OverzichtStories from './overzicht.stories';
+
+# Datavis
+
+Meetdata tonen als grafiek, op een consistente en toegankelijke manier. Een grafiek bouw je in drie lagen, die je in
+elkaar nest:
+
+**Data.** [vl-datavis](/docs/widgets-datavis-datavis--documentatie) haalt de data op en kiest de periode. Een meetpunt
+kiezen kan met [vl-datavis-select-measuring-point](/docs/widgets-datavis-select-measuring-point--documentatie).
+
+**Panel.** [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie) en zijn onderdelen vertellen het verhaal:
+kop, periode, kerncijfers, tabel en uitleg.
+
+**Chart.** [vl-chart-line](/docs/widgets-datavis-chart-chart-line--documentatie) tekent de data, met
+[vl-chart-reference](/docs/widgets-datavis-chart-chart-reference--documentatie) voor een referentielijn.
+
+## Voorbeeld
+
+```js
+import {
+    VlChartLineComponent,
+    VlChartReferenceComponent,
+    VlDatavisComponent,
+    VlDatavisPanelComponent,
+    VlDatavisReadingGuideComponent,
+    VlDatavisTimeRangeComponent,
+} from '@domg-wc/widgets/datavis';
+```
+
+```html
+<vl-datavis src="https://example.org/FROST-Server/v1.1/Things(1)" period="24h">
+    <vl-datavis-panel heading="Magnetische fluxdichtheid" subheading="{name}, {period}">
+        <vl-datavis-time-range></vl-datavis-time-range>
+        <vl-chart-line>
+            <vl-chart-reference value="0.4" label="Vlaamse streefwaarde"></vl-chart-reference>
+        </vl-chart-line>
+        <vl-datavis-reading-guide>
+            <vl-paragraph>Elke lijn is een meetpunt. Boven de streefwaarde is het veld sterker.</vl-paragraph>
+        </vl-datavis-reading-guide>
+    </vl-datavis-panel>
+</vl-datavis>
+```
+
+<Canvas of={OverzichtStories.OverzichtDefault} />
+
+## Je eigen data
+
+`vl-datavis` leest een SensorThings API, zoals FROST. Komt je data ergens anders vandaan, zet ze dan zelf om naar een
+model en geef dat aan de grafiek, zonder `vl-datavis`:
+
+```js
+const rows = await (await fetch('/api/luchtkwaliteit/gent')).json(); // [{ jaar: 2022, waarde: 11.2 }, …]
+
+document.querySelector('vl-chart-line').model = {
+    meta: {
+        sources: [{ title: 'Vlaamse Milieumaatschappij' }],
+        x: { type: 'number', title: 'Jaar' },
+        y: { type: 'number', title: 'Stikstofdioxide', unit: 'µg/m³' },
+    },
+    series: [
+        {
+            name: 'Gent',
+            x: Float64Array.from(rows.map((row) => row.jaar)),
+            y: Float64Array.from(rows.map((row) => row.waarde)),
+        },
+    ],
+};
+```
+
+Het panel werkt zoals altijd, met tabel en downloads. Klopt het model niet, dan tekent de grafiek niets en zet ze de
+reden in de console van de browser. Vooraf controleren kan met `validateChartModel(model)`: dat geeft dezelfde redenen
+als een lijst. De periodekeuze en de velden in de kop hebben `vl-datavis` nodig.
+
+## Wat het kan
+
+- **Grafiek**: een lijngrafiek, met referentielijnen.
+- **Horizontale as**: een getal (bv. jaren), een tijd of een categorie.
+- **Reeksen**: hoogstens zes per grafiek.
+- **Data ophalen**: een SensorThings API 1.0 of 1.1, of een eigen model.
+- **Taal**: Nederlands.
+
+## Kleuren
+
+Elke reeks krijgt een kleur uit het omgevingspalet, in een vaste volgorde. Zijn de reeksen geordend, bv. jaren, kies
+dan met `palette` één kleurfamilie, van licht naar donker. Eigen kleuren kan je niet kiezen: elk palet is getest op
+contrast en kleurenblindheid. Zie [vl-chart-line](/docs/widgets-datavis-chart-chart-line--documentatie).
+
+## Wat je erbij krijgt
+
+- Een tabel met alle cijfers, en downloads als CSV en PNG.
+- Bediening met het toetsenbord, en elke waarde voorgelezen door een schermlezer.
+- Ook een jaar minuutdata tekent vlot, zonder pieken te verliezen.
+- Bron, eigenaar en licentie uit de metadatacatalogus van Omgeving, met een `metadataId`.
+
+## Afspraken
+
+- De tabel is verplicht: ze is het tekstalternatief van de grafiek.
+- De opbouw van het panel ligt vast.
+- De waarde-as bevat altijd 0, zodat verschillen niet groter lijken dan ze zijn.

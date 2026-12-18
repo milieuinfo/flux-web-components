@@ -1,0 +1,74 @@
+import { ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as VlKeyFiguresStories from './vl-datavis-key-figures.stories';
+
+# Key figures
+
+<FluxComponentMetaData id="widgets-datavis-panel-key-figures" />
+
+## Doel
+
+Gebruik de `vl-datavis-key-figures` component om in een [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie)
+de belangrijkste cijfers boven de grafiek te tonen, bv. de hoogste waarde en het gemiddelde.
+
+## Voorbeeld
+
+```js
+import { VlDatavisKeyFiguresComponent, VlDatavisKeyFigureComponent } from '@domg-wc/widgets/datavis';
+```
+
+```html
+<vl-datavis-key-figures></vl-datavis-key-figures>
+```
+
+<Canvas of={VlKeyFiguresStories.DatavisKeyFiguresDefault} />
+
+## Configuratie
+
+<ArgTypes of={VlKeyFiguresStories.DatavisKeyFiguresDefault} />
+
+Kies zelf welke cijfers er staan, en in welke volgorde, met een `vl-datavis-key-figure` per cijfer:
+
+| Attribuut | Wat het doet                                                                                     |
+| --------- | ------------------------------------------------------------------------------------------------ |
+| `type`    | `maximum` of `average`: het panel rekent het cijfer uit de data, per reeks.                      |
+| `value`   | Een vast getal, in plaats van `type`, bv. een jaargemiddelde dat het panel niet kent.            |
+| `label`   | Het begrip boven het cijfer. Verplicht bij `value`; bij `type` vervangt het het standaardbegrip. |
+
+## Varianten
+
+### Met een vast getal
+
+Een `vl-chart-reference` in een vast getal zegt of het eronder of erboven ligt.
+
+```html
+<vl-datavis-key-figures>
+    <vl-datavis-key-figure type="maximum"></vl-datavis-key-figure>
+    <vl-datavis-key-figure type="average"></vl-datavis-key-figure>
+    <vl-datavis-key-figure value="0.38" label="Jaargemiddelde 2025">
+        <vl-chart-reference value="0.4" label="Vlaamse streefwaarde"></vl-chart-reference>
+    </vl-datavis-key-figure>
+</vl-datavis-key-figures>
+```
+
+<Canvas of={VlKeyFiguresStories.DatavisKeyFiguresFixed} />
+
+### Tegels
+
+Met `appearance="tiles"` staan de cijfers groot naast elkaar. Op een smal scherm komen ze onder elkaar.
+
+<Canvas of={VlKeyFiguresStories.DatavisKeyFiguresTiles} />
+
+### Twee reeksen
+
+Elke reeks krijgt haar eigen cijfers, met haar naam erboven.
+
+<Canvas of={VlKeyFiguresStories.DatavisKeyFiguresTwoSeries} />
+
+## Gedrag
+
+- Zonder `vl-datavis-key-figure` erin: de hoogste waarde en het gemiddelde.
+- Het gemiddelde heet "Daggemiddelde" bij 24 uur, anders "Gemiddelde". Een onderbreking telt niet mee.
+- Enkel een vast getal vergelijkt met een referentie: een norm geldt voor een gemiddelde, nooit voor een piek. De
+  vergelijking staat er in woorden en met een icoon, niet enkel in kleur.
+- Zolang de data laadt, staat er een streepje.
+- Een schermlezer leest bij elk cijfer het begrip voor.
