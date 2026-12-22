@@ -1,0 +1,59 @@
+import { ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as VlSelectMeasuringPointStories from './vl-datavis-select-measuring-point.stories';
+
+# Select measuring point
+
+<FluxComponentMetaData id="widgets-datavis-select-measuring-point" />
+
+## Doel
+
+Gebruik de `vl-datavis-select-measuring-point` component om de gebruiker een meetpunt te laten kiezen door op zijn naam
+te zoeken. Het gekozen meetpunt wordt de bron van een [vl-datavis](/docs/widgets-datavis-datavis--documentatie).
+
+## Voorbeeld
+
+```js
+import { VlFormLabelComponent } from '@domg-wc/components/form';
+import { VlDatavisSelectMeasuringPointComponent } from '@domg-wc/widgets/datavis';
+```
+
+```html
+<vl-form-label for="meetpunt" label="Meetpunt" block></vl-form-label>
+<vl-datavis-select-measuring-point id="meetpunt" src="https://iot.hamburg.de/v1.1"></vl-datavis-select-measuring-point>
+<vl-datavis period="7d">
+    <vl-chart-line></vl-chart-line>
+</vl-datavis>
+```
+
+```js
+select.addEventListener('vl-datavis-measuring-point-change', (event) => (datavis.src = event.detail.src));
+```
+
+<Canvas of={VlSelectMeasuringPointStories.DatavisSelectMeasuringPointWithDatavis} />
+
+Geef de keuzelijst een zichtbaar label met `vl-form-label`, zoals elk Flux-formulierveld.
+
+## Configuratie
+
+<ArgTypes of={VlSelectMeasuringPointStories.DatavisSelectMeasuringPointDefault} />
+
+## Varianten
+
+### Een eigen bron
+
+Komen je meetpunten niet uit een SensorThings API, geef dan met de property `catalogue` een eigen zoekfunctie mee. Die
+geeft meetpunten met een `src` en een `format`. `vl-datavis` leest voorlopig enkel `format: 'sensorthings'`.
+
+```js
+select.catalogue = {
+    search: async (term, { limit, signal }) => ({ points: [...], hasMore: false }),
+};
+```
+
+## Gedrag
+
+- `src` is een SensorThings-server, versie 1.0 of 1.1.
+- Vanaf 2 letters zoekt de server op naam, zonder onderscheid tussen hoofd- en kleine letters. Zijn er meer dan
+  `max-results` meetpunten, dan vraagt de lijst om verder te typen.
+- Het event geeft de `src` van het meetpunt, klaar voor `vl-datavis`, en zijn plaats voor een kaart. Een meetpunt
+  zonder plaats kan je ook kiezen; `location` is dan `null`.

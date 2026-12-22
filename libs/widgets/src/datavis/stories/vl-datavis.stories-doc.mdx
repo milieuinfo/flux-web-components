@@ -1,0 +1,149 @@
+import { ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as VlDatavisStories from './vl-datavis.stories';
+
+# Datavis
+
+<FluxComponentMetaData id="widgets-datavis-datavis" />
+
+## Doel
+
+Gebruik de `vl-datavis` component om meetdata uit een [SensorThings API](https://docs.ogc.org/is/18-088/18-088.html),
+zoals FROST, te tonen in de panels en grafieken erin. Alle grafieken tonen dezelfde periode. De component zelf is
+onzichtbaar.
+
+Komt je data niet uit een SensorThings API, geef de grafiek dan zelf een model. Zie het
+[Overzicht](/docs/widgets-datavis-overzicht--documentatie).
+
+## Voorbeeld
+
+```js
+import { VlChartLineComponent, VlDatavisPanelComponent, VlDatavisComponent } from '@domg-wc/widgets/datavis';
+```
+
+```html
+<vl-datavis src="https://example.org/FROST-Server/v1.1/Things(1)" period="24h">
+    <vl-datavis-panel heading="Magnetische fluxdichtheid">
+        <vl-chart-line></vl-chart-line>
+    </vl-datavis-panel>
+</vl-datavis>
+```
+
+<Canvas of={VlDatavisStories.DatavisDefault} />
+
+## Configuratie
+
+<ArgTypes of={VlDatavisStories.DatavisDefault} />
+
+`src` kan drie dingen zijn:
+
+- **Een meetpunt**, bv. `…/v1.1/Things(1)`: alle meetreeksen van dat meetpunt.
+- **Een meetreeks**, bv. `…/v1.1/Datastreams(1)`.
+- **Een server**, bv. `…/v1.1`: de grafieken wachten tot de gebruiker een meetpunt kiest, bv. met
+  [vl-datavis-select-measuring-point](/docs/widgets-datavis-select-measuring-point--documentatie).
+
+Heb je het meetpunt al, bv. uit een klik op de kaart, geef dan zijn `@iot.selfLink` mee.
+
+## Varianten
+
+### Eén grootheid per grafiek
+
+Meet een meetpunt meerdere grootheden? Kies er dan één per grafiek met `observed-property`. Dat blijft werken als de
+gebruiker een ander meetpunt kiest dat dezelfde grootheid meet.
+
+```html
+<vl-datavis src="https://example.org/FROST-Server/v1.1/Things(1)">
+    <vl-datavis-panel heading="Magnetische fluxdichtheid">
+        <vl-chart-line observed-property="Magnetische fluxdichtheid"></vl-chart-line>
+    </vl-datavis-panel>
+    <vl-datavis-panel heading="Elektrische veldsterkte">
+        <vl-chart-line observed-property="Elektrische veldsterkte"></vl-chart-line>
+    </vl-datavis-panel>
+</vl-datavis>
+```
+
+### Eén meetreeks per grafiek
+
+Heeft een meetpunt meer sensoren voor dezelfde grootheid, kies dan één meetreeks met `series`, op haar naam, bv.
+`series="Magnetische fluxdichtheid — SENS-269"`. Die naam hoort bij één meetpunt.
+
+### Een jaar minuutdata
+
+Ook een lange periode met veel metingen tekent vlot, zonder pieken te verliezen.
+
+<Canvas of={VlDatavisStories.DatavisYear} />
+
+## Gedrag
+
+- De component haalt enkel de metingen op van wat de grafieken tonen, en onthoudt voorbije maanden zolang de pagina
+  open is.
+- Zonder `end` eindigt de periode op de dag van de laatste meting, nooit na vandaag.
+- Wisselt `src` snel, bv. bij klikken op een kaart, dan toont de grafiek altijd de laatste keuze.
+- Is de bron niet bereikbaar, dan toont de grafiek een melding met "Opnieuw proberen".
+- Bestaat de gekozen meetreeks of grootheid niet, dan noemt de melding wat er wel is.
+
+### Van SensorThings naar grafiek
+
+<table>
+    <caption>Wat de grafiek uit het sensorplatform haalt</caption>
+    <thead>
+        <tr>
+            <th scope="col">In de grafiek</th>
+            <th scope="col">Uit het platform</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Naam van de lijn</td>
+            <td>
+                <code>name</code> van de Thing; bij meer meetreeksen die van de Datastream
+            </td>
+        </tr>
+        <tr>
+            <td>Titel van de waarde-as</td>
+            <td>
+                <code>name</code> van de ObservedProperty
+            </td>
+        </tr>
+        <tr>
+            <td>Eenheid</td>
+            <td>
+                <code>unitOfMeasurement.symbol</code>, gelijk voor alle meetreeksen in één grafiek
+            </td>
+        </tr>
+        <tr>
+            <td>Uitleg bij de eenheid</td>
+            <td>
+                <code>properties.unitDefinition</code> van de ObservedProperty, anders van de Datastream
+            </td>
+        </tr>
+        <tr>
+            <td>Bron</td>
+            <td>
+                <code>properties.source</code> van de Datastream, met een <code>metadataId</code>. Zonder
+                <code>properties.source</code>: de naam van de server, bv. <code>sensorthings-wq.brgm-rec.fr</code>
+            </td>
+        </tr>
+        <tr>
+            <td>Open data</td>
+            <td>
+                <code>properties.isOpenData</code>
+            </td>
+        </tr>
+        <tr>
+            <td>Onderbreking</td>
+            <td>
+                geen meting langer dan <code>properties.gapThreshold</code>, bv. <code>PT5M</code>
+            </td>
+        </tr>
+        <tr>
+            <td>Laatst bijgewerkt</td>
+            <td>
+                het laatste einde van <code>phenomenonTime</code> van de Datastreams, voor
+                <code>show-last-updated</code> op het panel
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+De `metadataId` is de UUID van de record in de [metadatacatalogus](https://metadata.omgeving.vlaanderen.be). De
+grafiek haalt er de titel, de eigenaar en de licentie uit.

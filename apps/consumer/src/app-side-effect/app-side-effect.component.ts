@@ -1,6 +1,7 @@
 import '@domg-wc/components/atom/title';
 import './component/components-side-effect.component';
 import './component/map-side-effect.component';
+import './component/widgets-side-effect.component';
 
 export class AppSideEffectComponent extends HTMLElement {
     connectedCallback() {
@@ -12,6 +13,8 @@ export class AppSideEffectComponent extends HTMLElement {
                 <consumer-components-side-effect></consumer-components-side-effect>
                 <br><br>
                 <consumer-map-side-effect></consumer-map-side-effect>
+                <br><br>
+                <consumer-widgets-side-effect></consumer-widgets-side-effect>
             </div>
       `;
     }

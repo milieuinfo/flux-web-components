@@ -1,0 +1,52 @@
+import { ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as VlDownloadButtonStories from './vl-datavis-download-button.stories';
+
+# Download button
+
+<FluxComponentMetaData id="widgets-datavis-panel-download-button" />
+
+## Doel
+
+Gebruik de `vl-datavis-download-button` component om een [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie) als bestand te bewaren: `png`
+(de grafiek met titel en bron, om te delen) of `csv` (de cijfers, om mee te rekenen). Elk panel heeft standaard een
+PNG-knop naast de titel en een CSV-knop bij de tabel.
+
+## Voorbeeld
+
+Zet de knop in een [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie): ze komt naast de titel.
+
+Zet je zelf een knop in het panel, dan verdwijnen de standaardknoppen voor PNG en volledig scherm. Voeg dus elke knop
+toe die je wil houden. De CSV-knop bij de tabel blijft.
+
+```js
+import { VlDatavisDownloadButtonComponent } from '@domg-wc/widgets/datavis';
+```
+
+```html
+<vl-datavis-download-button format="png"></vl-datavis-download-button>
+```
+
+<Canvas of={VlDownloadButtonStories.DatavisDownloadButtonDefault} />
+
+## Configuratie
+
+<ArgTypes of={VlDownloadButtonStories.DatavisDownloadButtonDefault} />
+
+## Varianten
+
+### CSV
+
+<Canvas of={VlDownloadButtonStories.DatavisDownloadButtonCsv} />
+
+### Met tekst
+
+`show-label` toont de naam naast het icoon. Staan twee downloadknoppen naast elkaar, geef er dan minstens één
+`show-label`: hun iconen lijken op elkaar.
+
+<Canvas of={VlDownloadButtonStories.DatavisDownloadButtonShowLabel} />
+
+## Gedrag
+
+- Het bestand krijgt de naam van de paneltitel; zonder titel heet het `grafiek`.
+- De naam van de knop noemt het formaat, bv. "Download cijfers (CSV)", en staat in een tooltip.
+- Tijdens het laden is de knop onzichtbaar, maar houdt hij zijn plaats.

@@ -1,5 +1,6 @@
 import './component/components-named.component';
 import './component/map-named.component';
+import './component/widgets-named.component';
 import { registerWebComponents } from '@domg-wc/common';
 import { VlTitleComponent } from '@domg-wc/components/atom';
 
@@ -15,6 +16,8 @@ export class AppNamedComponent extends HTMLElement {
                 <consumer-components-named></consumer-components-named>
                 <br><br>
                 <consumer-map-named></consumer-map-named>
+                <br><br>
+                <consumer-widgets-named></consumer-widgets-named>
             </div>
       `;
     }

@@ -1,0 +1,37 @@
+import { ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as VlFullscreenButtonStories from './vl-datavis-fullscreen-button.stories';
+
+# Fullscreen button
+
+<FluxComponentMetaData id="widgets-datavis-panel-fullscreen-button" />
+
+## Doel
+
+Gebruik de `vl-datavis-fullscreen-button` component om een [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie) op volledig scherm te tonen, bv.
+bij veel meetpunten of op een klein scherm. Elk panel heeft deze knop standaard.
+
+## Voorbeeld
+
+Zet de knop in een [vl-datavis-panel](/docs/widgets-datavis-panel-panel--documentatie): ze komt naast de titel.
+
+Zet je zelf een knop in het panel, dan verdwijnen de standaardknoppen voor PNG en volledig scherm. Voeg dus elke knop
+toe die je wil houden. De CSV-knop bij de tabel blijft.
+
+```js
+import { VlDatavisFullscreenButtonComponent } from '@domg-wc/widgets/datavis';
+```
+
+```html
+<vl-datavis-fullscreen-button></vl-datavis-fullscreen-button>
+```
+
+<Canvas of={VlFullscreenButtonStories.DatavisFullscreenButtonDefault} />
+
+## Configuratie
+
+<ArgTypes of={VlFullscreenButtonStories.DatavisFullscreenButtonDefault} />
+
+## Gedrag
+
+- De knop heet "Grafiek vergroten", en op volledig scherm "Grafiek verkleinen". `Escape` sluit het volledige scherm.
+- Werkt het niet in Storybook, open de story dan in een apart tabblad.
