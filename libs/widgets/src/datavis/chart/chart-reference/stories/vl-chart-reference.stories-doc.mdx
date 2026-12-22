@@ -1,0 +1,45 @@
+import { ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as VlChartReferenceStories from './vl-chart-reference.stories';
+
+# Chart reference
+
+<FluxComponentMetaData id="widgets-datavis-chart-chart-reference" />
+
+## Doel
+
+Gebruik de `vl-chart-reference` component om een norm of streefwaarde als lijn in de grafiek te tonen, zodat de lezer
+ziet of de metingen erboven of eronder liggen.
+
+## Voorbeeld
+
+```js
+import { VlChartLineComponent, VlChartReferenceComponent } from '@domg-wc/widgets/datavis';
+```
+
+```html
+<vl-chart-line>
+    <vl-chart-reference value="0.4" label="Vlaamse streefwaarde" extend-axis></vl-chart-reference>
+</vl-chart-line>
+```
+
+<Canvas of={VlChartReferenceStories.ChartReferenceDefault} />
+
+## Configuratie
+
+<ArgTypes of={VlChartReferenceStories.ChartReferenceDefault} />
+
+## Varianten
+
+### Buiten de as
+
+Ligt de waarde buiten de as, dan staat ze als notitie boven de grafiek. Met `extend-axis` wordt de as langer, zodat de
+lijn zichtbaar is. Gebruik dat enkel als de waarde dicht bij de data ligt.
+
+<Canvas of={VlChartReferenceStories.ChartReferenceFarAway} />
+
+## Gedrag
+
+- De lijn draagt haar label en waarde, bv. "Vlaamse streefwaarde: 0,4 µT".
+- Meer lijnen kan; elke lijn krijgt een eigen streepjespatroon. Kies een label dat zegt wat de
+  lijn betekent, bv. "Vlaamse streefwaarde" in plaats van "Norm".
+- Een schermlezer leest de referentielijnen voor als beschrijving van de grafiek.

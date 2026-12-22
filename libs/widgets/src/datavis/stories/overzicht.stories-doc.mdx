@@ -1,0 +1,125 @@
+import { Canvas } from '@storybook/addon-docs/blocks';
+import * as OverzichtStories from './overzicht.stories';
+
+# Datavisualisatie
+
+Het doel is om meetdata weer te geven als grafiek, op een consistente en
+toegankelijke manier.
+
+**Opgelet**: Op dit moment werken de datavisualisatiecomponenten nog enkel
+met [SensorThings API (v1.0 of 1.1)](https://docs.ogc.org/is/18-088/18-088.html).
+Voor andere bronnen geef je je [eigen data](#je-eigen-data) door.
+
+---
+
+Een grafiek bouw je op in drie lagen:
+
+**Data.**
+[vl-datavis](/docs/widgets-datavis-datavis--documentatie) haalt de
+data en metadata op voor de gekozen periode (standaard de laatste dag). Een
+meetpunt selecteren kan met [vl-datavis-select-measuring-point](/docs/widgets-datavis-select-measuring-point--documentatie).
+
+**Panel.**
+`vl-datavis-panel` en bijhorende onderdelen geven de grafiek context met
+behulp van metadata, titels, periode, kerncijfers, tabel en (optionele) uitleg.
+
+**Chart.**
+Hier kies je het grafiektype. [vl-chart-line](/docs/widgets-datavis-chart-chart-line--documentatie)
+tekent de data. Elke grafiek kan aangevuld worden met een [referentielijn](/docs/widgets-datavis-chart-chart-reference--documentatie).
+
+## Voorbeeld
+
+```js
+import {
+    VlChartLineComponent,
+    VlChartReferenceComponent,
+    VlDatavisComponent,
+    VlDatavisPanelComponent,
+    VlDatavisReadingGuideComponent,
+    VlDatavisTimeRangeComponent,
+} from '@domg-wc/widgets/datavis';
+```
+
+```html
+<vl-datavis src="https://example.org/FROST-Server/v1.1/Things(1)" period="24h">
+    <vl-datavis-panel heading="Magnetische fluxdichtheid" subheading="{name}, {period}">
+        <vl-datavis-time-range></vl-datavis-time-range>
+        <vl-chart-line>
+            <vl-chart-reference value="0.4" label="Vlaamse streefwaarde"></vl-chart-reference>
+        </vl-chart-line>
+        <vl-datavis-reading-guide>
+            <vl-paragraph>Elke lijn is een meetpunt. Boven de streefwaarde is het veld sterker.</vl-paragraph>
+        </vl-datavis-reading-guide>
+    </vl-datavis-panel>
+</vl-datavis>
+```
+
+<Canvas of={OverzichtStories.OverzichtDefault} />
+
+## Je eigen data
+
+`vl-datavis` leest een SensorThings API, zoals FROST. Met data uit een
+andere bron heb je de mogelijkheid om deze om te zetten naar een eigen
+datamodel dat je rechtstreeks aan de grafiek kan doorgeven, zonder de
+`vl-datavis` tag.
+
+```js
+const rows = await (await fetch('/api/luchtkwaliteit/gent')).json(); // [{ jaar: 2022, waarde: 11.2 }, …]
+
+document.querySelector('vl-chart-line').model = {
+    meta: {
+        sources: [{ title: 'Vlaamse Milieumaatschappij' }],
+        x: { type: 'number', title: 'Jaar' },
+        y: { type: 'number', title: 'Stikstofdioxide', unit: 'µg/m³' },
+    },
+    series: [
+        {
+            name: 'Gent',
+            x: Float64Array.from(rows.map((row) => row.jaar)),
+            y: Float64Array.from(rows.map((row) => row.waarde)),
+        },
+    ],
+};
+```
+
+**Opgelet**: Bij een ongeldig model tekent de grafiek niets. Fouten worden
+gelogd in de console. Gebruik `validateChartModel` om het model vooraf te
+valideren. Voor de periodekeuze en placeholders zoals `{name}` en `{period}` heb
+je wel de `vl-datavis` HTML-tag nodig.
+
+## Mogelijkheden
+
+- **Grafiek**: een lijngrafiek, met optionele referentielijnen.
+- **Horizontale as**: een getal (bv. jaren), een tijd of een categorie.
+- **Reeksen**: maximaal zes reeksen per grafiek.
+- **Data ophalen**: een SensorThings API (1.0 of 1.1), of een eigen model.
+
+## Kleuren
+
+Elke reeks krijgt automatisch een kleur uit het datavisualisatiepalet
+van departement Omgeving. Bij geordende reeksen (bv. jaren) heb je de
+mogelijkheid om een `palette` binnen één kleurfamilie te kiezen (van licht
+naar donker).
+
+Eigen kleuren instellen is niet mogelijk. Elk palet is getest op contrast en
+kleurenblindheid en kan in toekomstige updates worden gewijzigd om
+verbeteringen aan te brengen.
+
+Zie [vl-chart-line](/docs/widgets-datavis-chart-chart-line--documentatie)
+voor alle opties.
+
+## Standaard inbegrepen
+
+- Een tabel met alle cijfers, en downloads als CSV en PNG.
+- Volledige toetsenbordbediening en schermlezerondersteuning voor elke waarde.
+- Vlotte weergave van grote datasets (bv. een jaar aan minuutdata) zonder
+data te vertekenen.
+- Bron, eigenaar en licentie uit de metadatacatalogus van Omgeving, met een `metadataId`.
+
+## Afspraken
+
+- De tabel is verplicht: ze is het tekstalternatief van de grafiek en wordt
+standaard gerenderd.
+- De opbouw van het panel ligt vast, net als de labels "Hoe lees je deze
+grafiek?", "Over deze data" en "Bekijk de cijfers".
+- De waarde-as bevat altijd **0** om geen vertekend beeld weer te geven.

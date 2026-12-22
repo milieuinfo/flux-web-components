@@ -71,7 +71,7 @@ node -e '
 ' "${NEXT_RELEASE_VERSION}"
 
 # Controleer het resultaat, zodat een stille misser hier faalt en niet pas blijkt als de oude versie getest werd
-for PKG in common components map; do
+for PKG in common components map widgets; do
     ACTUAL="$(node -p "require('./package.json').dependencies['@domg-wc/${PKG}']")"
     if [[ "${ACTUAL}" != "${NEXT_RELEASE_VERSION}" ]]; then
         echo "[FOUT] - verify-release - @domg-wc/${PKG} staat op '${ACTUAL}', verwacht ${NEXT_RELEASE_VERSION}" >&2

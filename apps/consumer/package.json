@@ -24,6 +24,7 @@
     "dependencies": {
         "@domg-wc/common": "2.17.0",
         "@domg-wc/components": "2.17.0",
-        "@domg-wc/map": "2.17.0"
+        "@domg-wc/map": "2.17.0",
+        "@domg-wc/widgets": "2.17.0"
     }
 }

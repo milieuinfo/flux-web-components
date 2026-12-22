@@ -44,4 +44,9 @@ describe('cypress-e2e - consumer app - named', () => {
                 expect(vlMapBaseLayer.title).to.equal('GRB basis laag grijs');
             });
     });
+
+    it('widgets - chart line should draw the line', () => {
+        cy.visit(consumerNamedUrl);
+        cy.get('#consumer-widgets').find('vl-chart-line').shadow().find('.plot svg.main-svg').should('exist');
+    });
 });

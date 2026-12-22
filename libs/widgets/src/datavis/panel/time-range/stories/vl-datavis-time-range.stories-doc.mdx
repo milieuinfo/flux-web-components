@@ -1,0 +1,39 @@
+import { ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as VlTimeRangeStories from './vl-datavis-time-range.stories';
+
+# Time range
+
+<FluxComponentMetaData id="widgets-datavis-panel-time-range" />
+
+## Doel
+
+Gebruik de `vl-datavis-time-range` component om de gebruiker de periode van de grafieken te laten kiezen: 24 uur,
+7 dagen, 30 dagen of 1 jaar, met vorige, volgende en een datumkiezer.
+
+## Voorbeeld
+
+Zet de keuze in een [vl-datavis](/docs/widgets-datavis-datavis--documentatie): ze kiest de periode van alle grafieken
+erin. In een panel komt ze vanzelf onder de titel.
+
+```js
+import { VlDatavisTimeRangeComponent } from '@domg-wc/widgets/datavis';
+```
+
+```html
+<vl-datavis-time-range></vl-datavis-time-range>
+```
+
+<Canvas of={VlTimeRangeStories.DatavisTimeRangeDefault} />
+
+## Configuratie
+
+<ArgTypes of={VlTimeRangeStories.DatavisTimeRangeDefault} />
+
+## Gedrag
+
+- De startperiode zet je op `vl-datavis`, met `period` en `end`.
+- Met `durations` kies je welke lengtes de gebruiker krijgt, bv. `durations="24h 7d 30d"`.
+- "24 uur" is één kalenderdag. Vorige en volgende verschuiven een hele periode, nooit voorbij vandaag en nooit vóór de
+  oudste meting.
+- De periodes zijn een radiogroep, te doorlopen met de pijltjestoetsen. Na vorige of volgende leest een schermlezer de
+  nieuwe periode voor.

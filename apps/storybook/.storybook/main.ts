@@ -22,6 +22,9 @@ const config: StorybookConfig = {
         '../../../libs/components/src/compliance/**/*.stories.@(js|jsx|ts|tsx)',
         '../../../libs/components/src/form/**/*.stories.@(js|jsx|ts|tsx)',
         '../../../libs/map/src/**/*.stories.@(js|jsx|ts|tsx)',
+        // Widgets: eerst het overzicht en het hoofdelement van een categorie, daarna de onderdelen
+        '../../../libs/widgets/src/*/stories/*.stories.@(js|jsx|ts|tsx)',
+        '../../../libs/widgets/src/*/!(stories)/**/*.stories.@(js|jsx|ts|tsx)',
         '../../../libs/styles/src/**/*.stories.@(js|jsx|ts|tsx)',
     ],
     addons: [

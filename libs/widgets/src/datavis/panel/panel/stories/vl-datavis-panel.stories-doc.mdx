@@ -1,0 +1,84 @@
+import { ArgTypes, Canvas } from '@storybook/addon-docs/blocks';
+import * as VlPanelStories from './vl-datavis-panel.stories';
+
+# Panel
+
+<FluxComponentMetaData id="widgets-datavis-panel-panel" />
+
+## Doel
+
+Gebruik de `vl-datavis-panel` component om één grafiek context te geven: een titel, de periode, kerncijfers, een tabel
+met alle cijfers en uitleg. De opbouw is altijd dezelfde.
+
+## Voorbeeld
+
+```js
+import { VlChartLineComponent, VlDatavisPanelComponent } from '@domg-wc/widgets/datavis';
+```
+
+```html
+<vl-datavis-panel
+    heading="Sinds 2019 daalt de concentratie in Gent elk jaar"
+    subheading="Jaargemiddelde per meetpunt, 2018-2024"
+>
+    <vl-chart-line></vl-chart-line>
+</vl-datavis-panel>
+```
+
+<Canvas of={VlPanelStories.DatavisPanelDefault} />
+
+## Configuratie
+
+<ArgTypes of={VlPanelStories.DatavisPanelDefault} />
+
+## Varianten
+
+### Titel met placeholders
+
+In een `vl-datavis` worden placeholders in `heading` en `subheading` ingevuld met gegevens van het meetpunt en de data.
+Kiest de gebruiker een ander meetpunt, dan past de titel zich aan.
+
+```html
+<vl-datavis-panel heading="ELF in {location}" subheading="{description}"></vl-datavis-panel>
+```
+
+| Placeholder           | Voorbeeld                 |
+| --------------------- | ------------------------- |
+| `{name}`              | Meetpunt Kruibeke         |
+| `{description}`       | de beschrijving           |
+| `{location}`          | Kruibeke                  |
+| `{properties.lijn}`   | 380 kV                    |
+| `{observed-property}` | Magnetische fluxdichtheid |
+| `{unit}`              | µT                        |
+| `{period}`            | 1 dec 2025                |
+
+Heeft een placeholder geen waarde, dan valt hij weg, samen met de komma ervoor.
+
+### Voetnoot
+
+Met `show-last-updated` zegt het panel wanneer de bron het laatst gemeten heeft. Een eigen voetnoot zet je in het slot
+`footnote`.
+
+<Canvas of={VlPanelStories.DatavisPanelFootnote} />
+
+## Gedrag
+
+Van boven naar onder:
+
+1. **Titel**, met rechts de knoppen voor PNG en volledig scherm.
+2. **Periode**, met `vl-datavis-time-range`.
+3. **Kerncijfers**, met `vl-datavis-key-figures`.
+4. **Grafiek**, met de bron eronder, en de voetnoot.
+5. **Uitleg**: altijd "Bekijk de cijfers" (de tabel), dan `vl-datavis-reading-guide` en "Over deze data".
+
+- De onderdelen zetten zich zelf op hun plaats; je hoeft geen `slot` te schrijven.
+- Zonder `heading` toont het panel wat er gemeten wordt, bv. "Magnetische fluxdichtheid". Zonder `subheading` in een
+  `vl-datavis`: het meetpunt en de periode.
+- Zet je zelf een `vl-datavis-download-button` of `vl-datavis-fullscreen-button` in het panel, dan verdwijnen de
+  standaardknoppen voor PNG en volledig scherm. Voeg dus elke knop toe die je wil houden. De CSV-knop bij de tabel
+  blijft.
+- Een eigen `vl-datavis-about` vervangt "Over deze data".
+- De tabel staat er altijd: ze is het tekstalternatief van de grafiek.
+- De titel geeft het panel zijn naam voor een schermlezer. Kies het niveau met `heading-level`, zodat het in de
+  koppenstructuur van je pagina past.
+- De titel, de ondertitel en de voetnoot staan ook op de PNG.
