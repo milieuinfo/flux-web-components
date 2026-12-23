@@ -1,13 +1,26 @@
 import { createSkipToContentLink, registerWebComponents } from '@domg-wc/common';
 import { VlLinkComponent } from '@domg-wc/components/atom';
-import { VlTableComponent } from '@domg-wc/components/block';
+import { VlSideSheet, VlStepsComponent, VlTableComponent } from '@domg-wc/components/block';
+import { VlRadioComponent, VlSelectRichComponent, VlUploadComponent } from '@domg-wc/components/form';
 import { html, nothing, render } from 'lit';
 import { VlDashboardHeader } from './vl-dashboard-header.component';
 import { VlDashboard } from './vl-dashboard.component';
 import { VlNavLink } from './vl-nav-link.component';
 import { VlNavSub } from './vl-nav-sub.component';
 
-registerWebComponents([VlDashboard, VlDashboardHeader, VlNavLink, VlNavSub, VlTableComponent, VlLinkComponent]);
+registerWebComponents([
+    VlDashboard,
+    VlDashboardHeader,
+    VlNavLink,
+    VlNavSub,
+    VlTableComponent,
+    VlLinkComponent,
+    VlStepsComponent,
+    VlRadioComponent,
+    VlUploadComponent,
+    VlSelectRichComponent,
+    VlSideSheet,
+]);
 
 // een app shell die vl-dashboard in zijn shadow root rendert, zoals een Lit applicatie
 class DashboardShell extends HTMLElement {
@@ -192,6 +205,45 @@ const innerActiveElementTag = () =>
         .then(([dashboard]) =>
             (dashboard as VlDashboard).shadowRoot?.activeElement?.shadowRoot?.activeElement?.tagName.toLowerCase(),
         );
+
+const selectRichOptions = [
+    { label: 'Hasselt', value: 'hasselt' },
+    { label: 'Turnhout', value: 'turnhout' },
+    { label: 'Lier', value: 'lier' },
+];
+
+// inhoud met een eigen z-index (1 tot 999), die niet over de header en de mobiele balk mag schuiven
+const contentWithZIndex = () => html`
+    <div style="display: flex; gap: 8px; align-items: flex-start" data-cy="z-index-content">
+        <vl-steps style="flex: 1">
+            <vl-step><span slot="icon">1</span><span slot="title">Stap</span></vl-step>
+        </vl-steps>
+        <vl-radio style="flex: 1" value="ja">Ja</vl-radio>
+        <vl-upload style="flex: 1" label="Bijlage"></vl-upload>
+        <vl-select-rich style="flex: 1" label="Gemeente" .options=${selectRichOptions}></vl-select-rich>
+    </div>
+`;
+
+const scrollContentWithZIndexTo = (target: Element, scroller: Element | Window) => {
+    cy.get('[data-cy="z-index-content"] vl-select-rich').shadow().find('.js-vl-select');
+    cy.get('[data-cy="z-index-content"] vl-upload').shadow().find('.vl-upload__element');
+    cy.get('[data-cy="z-index-content"]').then(([content]) => {
+        scroller.scrollBy(0, content.getBoundingClientRect().top - target.getBoundingClientRect().top);
+    });
+};
+
+const elementsAbove = (rect: DOMRect, root: Document | ShadowRoot, expected: Element) => {
+    const above = new Set<string>();
+    for (let x = rect.left + 2; x < rect.right - 2; x += 10) {
+        for (let y = rect.top + 2; y < rect.bottom - 2; y += 10) {
+            const hit = root.elementFromPoint(x, y);
+            if (!hit || !expected.contains(hit)) {
+                above.add(hit?.localName ?? 'niets');
+            }
+        }
+    }
+    return [...above];
+};
 
 // De Cypress mount-harness zet [data-cy-root] zelf in een <main> (support/component-index.html), waardoor
 // het <main> van vl-dashboard altijd genest en dubbel is. Dat is een artefact van de harness, niet van vl-dashboard.
@@ -551,11 +603,12 @@ describe('cypress-component - structures - vl-dashboard', () => {
                 .should('have.css', 'flex-basis', '200px');
         });
 
-        it('should keep the header in place when the content scrolls', () => {
+        it('should keep the header in place and above the content when the content scrolls', () => {
             cy.mount(html`
                 <vl-dashboard>
                     <div slot="content">
                         <vl-dashboard-header page-title="Overzicht" data-cy="dashboard-header"></vl-dashboard-header>
+                        ${contentWithZIndex()}
                         <div style="height: 3000px" data-cy="long-content">lange inhoud</div>
                     </div>
                 </vl-dashboard>
@@ -573,15 +626,22 @@ describe('cypress-component - structures - vl-dashboard', () => {
                 cy.get('[data-cy="long-content"]').should(([content]) => {
                     expect(content.getBoundingClientRect().top).to.be.lessThan(topBefore);
                 });
+
+                cy.get('@contentArea').then(([contentArea]) => scrollContentWithZIndexTo(header, contentArea));
+
+                cy.document().should((document) => {
+                    expect(elementsAbove(header.getBoundingClientRect(), document, header)).to.deep.equal([]);
+                });
             });
         });
 
-        it('should keep the header below the mobile bar when the page scrolls on a small viewport', () => {
+        it('should keep the header below the mobile bar and both above the content on a small viewport', () => {
             cy.viewport(375, 812);
             cy.mount(html`
                 <vl-dashboard style="--vl-dashboard-header-height: 0px">
                     <div slot="content">
                         <vl-dashboard-header page-title="Overzicht" data-cy="dashboard-header"></vl-dashboard-header>
+                        ${contentWithZIndex()}
                         <div style="height: 3000px">lange inhoud</div>
                     </div>
                 </vl-dashboard>
@@ -596,6 +656,138 @@ describe('cypress-component - structures - vl-dashboard', () => {
                 cy.get('[data-cy="dashboard-header"]').should(([header]) => {
                     expect(header.getBoundingClientRect().top).to.be.closeTo(barRect.bottom, 1);
                 });
+            });
+
+            cy.window().then((window) => {
+                cy.get('@mobileBar').then(([bar]) => {
+                    scrollContentWithZIndexTo(bar, window);
+                    cy.get('vl-dashboard').should(([dashboard]) => {
+                        const shadowRoot = dashboard.shadowRoot as ShadowRoot;
+                        expect(elementsAbove(bar.getBoundingClientRect(), shadowRoot, bar)).to.deep.equal([]);
+                    });
+                });
+                cy.get('[data-cy="dashboard-header"]').then(([header]) => {
+                    scrollContentWithZIndexTo(header, window);
+                    cy.document().should((document) => {
+                        expect(elementsAbove(header.getBoundingClientRect(), document, header)).to.deep.equal([]);
+                    });
+                });
+            });
+        });
+
+        it('should keep the toggle button of a closed vl-side-sheet before the dashboard above the mobile bar', () => {
+            cy.viewport(375, 667);
+            cy.mount(html`
+                <vl-side-sheet data-cy="side-sheet"></vl-side-sheet>
+                <vl-dashboard>
+                    <div slot="content">
+                        <vl-dashboard-header page-title="Overzicht"></vl-dashboard-header>
+                        <div style="height: 3000px">lange inhoud</div>
+                    </div>
+                </vl-dashboard>
+            `);
+            cy.window().scrollTo(0, 1000);
+
+            getDashboard()
+                .find('.vl-dashboard__mobile-bar')
+                .then(([bar]) => {
+                    cy.get('[data-cy="side-sheet"]').should(([sideSheet]) => {
+                        const button = (sideSheet as VlSideSheet).toggleButtonRect as DOMRect;
+                        const x = button.left + button.width / 2;
+                        const y = button.top + button.height / 2;
+                        const barRect = bar.getBoundingClientRect();
+                        expect(y).to.be.within(barRect.top, barRect.bottom);
+                        expect(sideSheet.ownerDocument.elementFromPoint(x, y)?.localName).to.equal('vl-side-sheet');
+                    });
+                });
+        });
+
+        it('should show an open vl-select-rich in the content above the header', () => {
+            cy.mount(html`
+                <vl-dashboard>
+                    <div slot="content">
+                        <vl-dashboard-header page-title="Overzicht" data-cy="dashboard-header"></vl-dashboard-header>
+                        <vl-select-rich
+                            label="Gemeente"
+                            .options=${selectRichOptions}
+                            data-cy="select-rich"
+                        ></vl-select-rich>
+                        <div style="height: 3000px">lange inhoud</div>
+                    </div>
+                </vl-dashboard>
+            `);
+            cy.get('[data-cy="select-rich"]').shadow().find('.vl-select__inner').click({ scrollBehavior: false });
+            cy.get('[data-cy="select-rich"]').shadow().find('.vl-select__list--dropdown').as('list');
+            cy.get('@list').should('be.visible');
+
+            cy.get('[data-cy="dashboard-header"]').then(([header]) => {
+                cy.get('@list').then(([list]) => {
+                    const delta = list.getBoundingClientRect().top - header.getBoundingClientRect().top - 10;
+                    getDashboard().find('.vl-dashboard__content-area').scrollTo(0, delta);
+                });
+                cy.get('@list').then(([list]) => {
+                    cy.get('[data-cy="select-rich"]').should(([selectRich]) => {
+                        const { left, width } = list.getBoundingClientRect();
+                        const rect = new DOMRect(left, header.getBoundingClientRect().top + 10, width, 20);
+                        expect(elementsAbove(rect, selectRich.ownerDocument, selectRich)).to.deep.equal([]);
+                    });
+                });
+            });
+        });
+
+        it('should show an open vl-select-rich in the header-actions above the content', () => {
+            cy.mount(html`
+                <vl-dashboard>
+                    <div slot="content">
+                        <vl-dashboard-header page-title="Overzicht">
+                            <vl-select-rich
+                                slot="header-actions"
+                                style="width: 20rem"
+                                label="Filter"
+                                .options=${selectRichOptions}
+                                data-cy="header-select-rich"
+                            ></vl-select-rich>
+                        </vl-dashboard-header>
+                        ${contentWithZIndex()}
+                    </div>
+                </vl-dashboard>
+            `);
+            cy.get('[data-cy="z-index-content"] vl-select-rich').shadow().find('.js-vl-select');
+
+            cy.get('[data-cy="header-select-rich"]').shadow().find('.vl-select__inner').click();
+
+            cy.get('[data-cy="header-select-rich"]')
+                .shadow()
+                .find('.vl-select__list--dropdown')
+                .should('be.visible')
+                .then(([list]) => {
+                    cy.get('[data-cy="header-select-rich"]').should(([selectRich]) => {
+                        const above = elementsAbove(list.getBoundingClientRect(), selectRich.ownerDocument, selectRich);
+                        expect(above).to.deep.equal([]);
+                    });
+                });
+        });
+
+        [
+            { value: '1234', header: '1234', mobileBar: '1235' },
+            // zoals zonder de globale stijlen (bv. met autoRegisterStyles uit): dan bestaat de variabele niet
+            { value: 'initial', header: '1000', mobileBar: '1001' },
+        ].forEach(({ value, header, mobileBar }) => {
+            it(`should derive the z-index of the header and the mobile bar from the variable value ${value}`, () => {
+                cy.viewport(375, 812);
+                cy.mount(html`
+                    <vl-dashboard style="--vl-z-layer--dashboard-header: ${value}">
+                        <div slot="content">
+                            <vl-dashboard-header
+                                page-title="Overzicht"
+                                data-cy="dashboard-header"
+                            ></vl-dashboard-header>
+                        </div>
+                    </vl-dashboard>
+                `);
+
+                cy.get('[data-cy="dashboard-header"]').should('have.css', 'z-index', header);
+                getDashboard().find('.vl-dashboard__mobile-bar').should('have.css', 'z-index', mobileBar);
             });
         });
     });

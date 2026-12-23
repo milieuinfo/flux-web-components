@@ -14,9 +14,15 @@
     --vl-z-layer--autocomplete: 1000;
     --vl-z-layer--datepicker: 1000;
     --vl-z-layer--search: 1000;
+    /*
+    Boven een dichtgeklapte select-dropdown (999). Een opengeklapte select-dropdown, autocomplete en datepicker (1000)
+    staan na de header in de DOM en winnen zo de gelijke stand; hoger dan 1000 zou de header ze bedekken.
+    De mobiele balk van vl-dashboard staat één hoger en moet onder --vl-z-layer--side-sheet blijven.
+    */
+    --vl-z-layer--dashboard-header: 1000;
     --vl-z-layer--search-filter: 10011;
-    --vl-z-layer--side-sheet: 1001;
-    --vl-z-layer--side-sheet-open: 1002;
+    --vl-z-layer--side-sheet: 1002;
+    --vl-z-layer--side-sheet-open: 1003;
     --vl-z-layer--info-tile-menu: 10009;
     --vl-z-layer--popover: 10010;
     --vl-z-layer--skip-link: 10100;
