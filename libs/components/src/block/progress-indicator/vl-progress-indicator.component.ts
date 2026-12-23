@@ -156,8 +156,15 @@ export class VlProgressIndicatorComponent extends BaseLitElement {
     }
 
     private renderStep(step: string, index: number) {
+        const ariaCurrent = this.activeStep === index + 1 ? 'step' : nothing;
+
         return html`${this.staticSteps
-            ? html`<div class="vl-progress-indicator__step" tabindex="0" id="step-${index + 1}">
+            ? html`<div
+                  class="vl-progress-indicator__step"
+                  tabindex="0"
+                  id="step-${index + 1}"
+                  aria-current=${ariaCurrent}
+              >
                   ${this.renderBullet(step, index)}
               </div>`
             : html` <button
@@ -166,6 +173,7 @@ export class VlProgressIndicatorComponent extends BaseLitElement {
                   class="vl-progress-indicator__step"
                   type="button"
                   id="step-${index + 1}"
+                  aria-current=${ariaCurrent}
               >
                   ${this.renderBullet(step, index)}
               </button>`}
