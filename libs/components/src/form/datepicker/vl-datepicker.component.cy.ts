@@ -169,6 +169,25 @@ const shouldOpenCalendar = () => {
     cy.get('vl-datepicker').shadow().find('.flatpickr-calendar').should('be.visible');
 };
 
+// cy.trigger('mouseover') zet :hover niet; via het Chrome DevTools Protocol beweegt de echte muisaanwijzer.
+const realMouseMove = (x: number, y: number) =>
+    Cypress.automation('remote:debugger:protocol', {
+        command: 'Input.dispatchMouseEvent',
+        params: { type: 'mouseMoved', x, y },
+    });
+
+const realHover = ($element: JQuery<HTMLElement>) => {
+    const element = $element[0];
+    const autWindow = element.ownerDocument.defaultView!;
+    const frameRect = autWindow.frameElement!.getBoundingClientRect();
+    const scale = frameRect.width / autWindow.innerWidth;
+    const elementRect = element.getBoundingClientRect();
+    return realMouseMove(
+        frameRect.left + (elementRect.left + elementRect.width / 2) * scale,
+        frameRect.top + (elementRect.top + elementRect.height / 2) * scale,
+    );
+};
+
 describe('cypress-component - form components - vl-datepicker - basic functionality', () => {
     it('should mount', () => {
         cy.mount(html`
@@ -257,6 +276,30 @@ describe('cypress-component - form components - vl-datepicker - properties & sta
         cy.get('vl-datepicker').shadow().find('input').should('have.class', 'vl-input-field--disabled');
         cy.get('vl-datepicker').shadow().find('input').should('be.disabled');
         cy.checkA11y('vl-datepicker');
+    });
+
+    it('should show the toggle button of a disabled datepicker in the disabled field colors, also on hover', () => {
+        cy.mount(html`<vl-datepicker disabled label="geboortedatum"></vl-datepicker>`);
+
+        const shouldHaveDisabledFieldColors = () => {
+            cy.get('vl-datepicker')
+                .shadow()
+                .find('button#toggle-calendar')
+                .shouldHaveComputedStyle({ style: 'background-color', value: 'rgb(243, 245, 246)' })
+                .shouldHaveComputedStyle({ style: 'border-color', value: 'rgb(134, 149, 168)' })
+                .shouldHaveComputedStyle({ style: 'box-shadow', value: 'none' })
+                .find('.vl-icon')
+                .shouldHaveComputedStyle({ style: 'color', value: 'rgb(104, 116, 131)' });
+        };
+
+        shouldHaveDisabledFieldColors();
+        cy.get('vl-datepicker')
+            .shadow()
+            .find('button#toggle-calendar')
+            .then(($button) => realHover($button));
+        cy.get('vl-datepicker').shadow().find('button#toggle-calendar').should('match', ':hover');
+        shouldHaveDisabledFieldColors();
+        cy.then(() => realMouseMove(0, 0));
     });
 
     it('should set readonly', () => {
