@@ -1,3 +1,14 @@
+# [2.25.0](https://github.com/milieuinfo/flux-web-components/compare/v2.24.0...v2.25.0) (2026-12-23)
+
+### Bug Fixes
+
+* FLUX-968 - vl-cascader, vl-cascader-item - Code Connect leest de content-slots ([b564953](https://github.com/milieuinfo/flux-web-components/commit/b564953427506e6593cf5b5d08c33032b3ec6c00))
+
+### Features
+
+* TSSS-804 - datavis - vl-datavis met SensorThings-bron, lijngrafiek, panel, kerncijfers en meetpuntkeuze ([1c08ab8](https://github.com/milieuinfo/flux-web-components/commit/1c08ab812b5d6d9919f686e2f7829c379b290085))
+* TSSS-804 - widgets - nieuwe library @domg-wc/widgets met datavis in build, CI, web-types en Storybook ([45e13c6](https://github.com/milieuinfo/flux-web-components/commit/45e13c69d1fd7548187db7379fe06f63d3720b8f))
+
 # [2.24.0](https://github.com/milieuinfo/flux-web-components/compare/v2.23.0...v2.24.0) (2026-12-17)
 
 ### Bug Fixes
