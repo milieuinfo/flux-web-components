@@ -1071,3 +1071,128 @@ describe('cypress-component - block components - vl-table - expandable with cust
         shouldDetailsRowBeVisible(false);
     });
 });
+
+const selectedBackground = 'rgb(230, 238, 250)';
+const selectedBar = 'rgb(0, 85, 204) 4px 0px 0px 0px inset';
+const noBackground = 'rgba(0, 0, 0, 0)';
+
+const mountWithSelectedRow = ({
+    hover,
+    zebra,
+    collapsedM,
+    collapsedS,
+    collapsedXS,
+    rowClass,
+    cellClass,
+}: Partial<typeof tableDefaults> & { rowClass?: string; cellClass?: string }) =>
+    cy.mount(html`
+        <vl-table
+            ?hover=${hover}
+            ?zebra=${zebra}
+            ?collapsed-m=${collapsedM}
+            ?collapsed-s=${collapsedS}
+            ?collapsed-xs=${collapsedXS}
+        >
+            <table>
+                <caption>
+                    Dossiers
+                </caption>
+                <thead>
+                    <tr>
+                        <th>Dossier</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr id="selected-row" aria-current="true" class=${rowClass ?? nothing}>
+                        <th data-title="Dossier">Dossier 1</th>
+                        <td data-title="Type">Vergunning</td>
+                        <td id="last-cell" data-title="Status" class=${cellClass ?? nothing}>In behandeling</td>
+                    </tr>
+                    <tr id="not-selected-row" aria-current="false">
+                        <th data-title="Dossier">Dossier 2</th>
+                        <td data-title="Type">Melding</td>
+                        <td data-title="Status">Afgerond</td>
+                    </tr>
+                    <tr id="plain-row">
+                        <th data-title="Dossier">Dossier 3</th>
+                        <td data-title="Type">Vergunning</td>
+                        <td data-title="Status">Afgerond</td>
+                    </tr>
+                </tbody>
+            </table>
+        </vl-table>
+    `);
+
+// shouldHaveComputedStyle kijkt enkel naar het eerste element van de selectie.
+const shouldEachHaveComputedStyle = (style: string, value: string) => ($elements: JQuery<HTMLElement>) =>
+    $elements.each((_, element) => {
+        expect(window.getComputedStyle(element).getPropertyValue(style)).to.equal(value);
+    });
+
+describe('cypress-component - block components - vl-table - selected row', () => {
+    beforeEach(() => {
+        cy.then(() => GlobalStyles.getInstance().register());
+    });
+
+    it('should style only a row with aria-current="true" as selected', () => {
+        mountWithSelectedRow({});
+        cy.injectAxe();
+
+        cy.get('#selected-row').children().should(shouldEachHaveComputedStyle('background-color', selectedBackground));
+        cy.get('#selected-row > :first-child').shouldHaveComputedStyle({ style: 'box-shadow', value: selectedBar });
+        cy.get('#selected-row > :not(:first-child)').should(shouldEachHaveComputedStyle('box-shadow', 'none'));
+        cy.get('#not-selected-row, #plain-row')
+            .children()
+            .should(shouldEachHaveComputedStyle('background-color', noBackground))
+            .and(shouldEachHaveComputedStyle('box-shadow', 'none'));
+        cy.checkA11y('vl-table');
+    });
+
+    it('should cover the zebra and hover tint of a selected row', () => {
+        mountWithSelectedRow({ hover: true, zebra: true });
+
+        // De tr zelf heeft de zebratint, of de hover-tint als de muis er toevallig boven staat.
+        cy.get('#selected-row').shouldHaveComputedStyle({ style: 'background-color', value: noBackground, not: true });
+        cy.get('#selected-row').children().should(shouldEachHaveComputedStyle('background-color', selectedBackground));
+    });
+
+    [
+        { status: 'error', background: 'rgb(251, 235, 236)' },
+        { status: 'warning', background: 'rgb(255, 246, 231)' },
+        { status: 'success', background: 'rgb(230, 245, 237)' },
+        { status: 'disabled', background: 'rgb(203, 210, 217)' },
+    ].forEach(({ status, background }) => {
+        it(`should keep the ${status} background on a selected row and only add the bar`, () => {
+            mountWithSelectedRow({ hover: true, rowClass: `vl-table--${status}` });
+
+            cy.get('#selected-row').children().should(shouldEachHaveComputedStyle('background-color', background));
+            cy.get('#selected-row > :first-child').shouldHaveComputedStyle({ style: 'box-shadow', value: selectedBar });
+        });
+    });
+
+    it('should keep the status background on a cell in a selected row', () => {
+        mountWithSelectedRow({ cellClass: 'vl-table--warning' });
+
+        cy.get('#last-cell').shouldHaveComputedStyle({ style: 'background-color', value: 'rgb(255, 246, 231)' });
+        cy.get('#selected-row > :not(#last-cell)').should(
+            shouldEachHaveComputedStyle('background-color', selectedBackground),
+        );
+    });
+
+    [
+        { collapsed: { collapsedM: true }, breakpoint: 'medium', width: 1000 },
+        { collapsed: { collapsedS: true }, breakpoint: 'small', width: 700 },
+        { collapsed: { collapsedXS: true }, breakpoint: 'extra small', width: 450 },
+    ].forEach(({ collapsed, breakpoint, width }) => {
+        it(`should show the bar on every cell of a selected row collapsed on the ${breakpoint} breakpoint`, () => {
+            cy.viewport(width, 600);
+            mountWithSelectedRow(collapsed);
+
+            cy.get('#selected-row > td').shouldHaveComputedStyle({ style: 'display', value: 'block' });
+            cy.get('#selected-row').children().should(shouldEachHaveComputedStyle('box-shadow', selectedBar));
+            cy.get('#plain-row').children().should(shouldEachHaveComputedStyle('box-shadow', 'none'));
+        });
+    });
+});
