@@ -269,6 +269,25 @@ describe('cypress-component - block components - vl-info-tile - alt', () => {
     });
 });
 
+describe('cypress-component - block components - vl-info-tile - alt with secondary buttons', () => {
+    it('should give a secondary button, also an error button, a white background', () => {
+        mountDefault({
+            titleSlot,
+            contentSlot: `<div slot="content">
+                <vl-button secondary>Annuleren</vl-button>
+                <vl-button secondary error>Verwijderen</vl-button>
+            </div>`,
+            type: 'alt',
+        });
+
+        cy.get('vl-info-tile vl-button')
+            .should('have.length', 2)
+            .each(($button) =>
+                cy.wrap($button).shadow().find('button').should('have.css', 'background-color', 'rgb(255, 255, 255)'),
+            );
+    });
+});
+
 describe('cypress-component - block components - vl-info-tile - warning', () => {
     beforeEach(() => {
         mountDefault({

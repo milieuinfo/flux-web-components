@@ -1,9 +1,10 @@
 import { registerWebComponents } from '@domg-wc/common';
 import { html } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
+import { VlButtonComponent } from '../../../atom/button';
 import { VlAccordionComponent } from './vl-accordion.component';
 
-registerWebComponents([VlAccordionComponent]);
+registerWebComponents([VlAccordionComponent, VlButtonComponent]);
 
 const content = '<p slot="content" id="inhoud">Onderwijs helpt jonge mensen.</p>';
 
@@ -212,6 +213,19 @@ describe('cypress-component - block components - vl-accordion-next', () => {
         mountAccordion('open content-padding="large"');
 
         cy.get('vl-accordion-next').shadow().find('.accordion__panel').should('have.css', 'padding', '20px');
+    });
+
+    it('should give a secondary button a white background with alt-background', () => {
+        cy.mount(html`
+            <vl-accordion-next toggle-text="Onderwijsdoelstelling" alt-background open>
+                <vl-button secondary slot="content">Annuleren</vl-button>
+            </vl-accordion-next>
+        `);
+
+        cy.get('vl-accordion-next vl-button')
+            .shadow()
+            .find('button')
+            .should('have.css', 'background-color', 'rgb(255, 255, 255)');
     });
 
     it('should expose its parts', () => {
