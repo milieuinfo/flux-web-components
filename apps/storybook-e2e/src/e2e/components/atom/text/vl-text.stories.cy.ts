@@ -8,6 +8,7 @@ const textUnderlineUrl = 'http://localhost:8080/iframe.html?id=components-atom-t
 const textAnnotationUrl =
     'http://localhost:8080/iframe.html?id=components-atom-text--text-annotation&viewMode=story';
 const textSmallUrl = 'http://localhost:8080/iframe.html?id=components-atom-text--text-small&viewMode=story';
+const textMaxLinesUrl = 'http://localhost:8080/iframe.html?id=components-atom-text--text-max-lines&viewMode=story';
 
 describe('cypress-e2e - atom components - vl-text - default story', () => {
     it('should render', () => {
@@ -69,5 +70,12 @@ describe('cypress-e2e - atom components - vl-text - small story', () => {
     it('should render', () => {
         cy.visit(textSmallUrl);
         cy.get('vl-text').shadow().find('span');
+    });
+});
+
+describe('cypress-e2e - atom components - vl-text - max-lines story', () => {
+    it('should render', () => {
+        cy.visit(textMaxLinesUrl);
+        cy.get('vl-text').shadow().find('span.vl-text--max-lines');
     });
 });

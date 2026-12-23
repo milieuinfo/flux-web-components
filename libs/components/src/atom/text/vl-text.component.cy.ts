@@ -4,6 +4,10 @@ import { VlTextComponent } from './vl-text.component';
 
 registerWebComponents([VlTextComponent]);
 
+const longText =
+    'De omgevingsvergunning is een vergunning voor projecten met stedenbouwkundige handelingen, verkavelingen ' +
+    'of de exploitatie van ingedeelde inrichtingen. Je vraagt ze aan via het omgevingsloket.';
+
 describe('cypress-component - atom components - vl-text', () => {
     it('should mount', () => {
         cy.mount(html` <vl-text></vl-text>`);
@@ -62,5 +66,41 @@ describe('cypress-component - atom components - vl-text', () => {
         cy.mount(html` <vl-text small>tekst - small</vl-text>`);
         cy.get('vl-text').should('have.attr', 'small');
         cy.get('vl-text').shadow().find('span').should('have.class', 'vl-text--small');
+    });
+
+    it('should show at most max-lines lines, ending in an ellipsis', () => {
+        cy.mount(html`
+            <div id="max-lines-container" style="width: 200px; line-height: 20px">
+                <vl-text max-lines="2">${longText}</vl-text>
+            </div>
+        `);
+        cy.get('vl-text')
+            .shadow()
+            .find('span')
+            .should(([span]) => {
+                expect(getComputedStyle(span).getPropertyValue('-webkit-line-clamp')).to.equal('2');
+                expect(span.clientHeight).to.equal(40);
+                expect(span.scrollHeight).to.be.greaterThan(span.clientHeight);
+            });
+    });
+
+    it('should break a word that is wider than the container when max-lines is set', () => {
+        cy.mount(html`
+            <div id="max-lines-container" style="width: 150px">
+                <vl-text max-lines="2">Omgevingsvergunningsaanvraag</vl-text>
+            </div>
+        `);
+        cy.get('vl-text')
+            .shadow()
+            .find('span')
+            .should(([span]) => {
+                expect(span.scrollWidth).to.equal(span.clientWidth);
+            });
+    });
+
+    it('should stay hidden with the hidden attribute and max-lines', () => {
+        cy.mount(html` <vl-text hidden max-lines="2">${longText}</vl-text>`);
+        cy.get('vl-text').shadow().find('span.vl-text--max-lines');
+        cy.get('vl-text').should('have.css', 'display', 'none');
     });
 });
