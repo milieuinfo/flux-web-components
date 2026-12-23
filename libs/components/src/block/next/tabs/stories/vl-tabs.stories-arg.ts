@@ -38,6 +38,17 @@ export const tabsArgTypes: ArgTypes<TabsArgs> = {
             defaultValue: { summary: String(tabsArgs.panelSlot) },
         },
     },
+    actionsSlot: {
+        name: 'actions',
+        description:
+            'Gebruik dit slot voor een actie naast de tabs, zoals een knop "Tab toevoegen".' +
+            ' De actie is geen tab: ze staat buiten de tablist of de navigatie en niet in de lijst op mobiel.',
+        table: {
+            type: { summary: TYPES.HTML },
+            category: CATEGORIES.SLOTS,
+            defaultValue: { summary: String(tabsArgs.actionsSlot) },
+        },
+    },
     label: {
         name: 'label',
         description: 'Toegankelijke naam van de tab navigatie of widget.',

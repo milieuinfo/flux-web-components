@@ -8,6 +8,7 @@ export const vlTabsFluxStyles: CSSResult = css`
 
     .vl-tabs {
         border-bottom: 1px solid var(--vl-color--border-default);
+        display: flex;
     }
 
     .vl-tabs--no-border {
@@ -16,7 +17,25 @@ export const vlTabsFluxStyles: CSSResult = css`
 
     .vl-tabs nav {
         display: flex;
+        flex: 1 1 auto;
         flex-wrap: wrap;
+        min-width: 0;
+    }
+
+    /* Without an action the nav keeps the full width; with one it ends after the last tab. An action that does not
+       fit next to the tabs wraps below them: without the wrap the nav shrinks and a long tab runs under the action */
+    .vl-tabs--has-actions {
+        flex-wrap: wrap;
+    }
+
+    .vl-tabs--has-actions nav {
+        flex-grow: 0;
+    }
+
+    .vl-tabs__actions {
+        align-items: center;
+        display: flex;
+        flex-shrink: 0;
     }
 
     /* Horizontal navigation */
@@ -29,10 +48,20 @@ export const vlTabsFluxStyles: CSSResult = css`
     /* Mobile version */
     .vl-tabs--mobile {
         border: 0;
+        display: block;
         position: relative;
 
+        .vl-tabs__mobile-row {
+            display: flex;
+        }
+
+        .vl-tabs__actions ::slotted(*) {
+            margin-inline-start: var(--vl-spacing--xsmall);
+        }
+
         .vl-tabs__mobile-toggle {
-            flex-shrink: 0;
+            flex: 1;
+            min-width: 0;
 
             &::part(button) {
                 justify-content: space-between;
@@ -67,6 +96,8 @@ export const vlTabsFluxStyles: CSSResult = css`
            style themselves as dropdown options on mobile (vl-tab.flux-css.ts) */
         nav {
             display: block;
+            flex: 1;
+            min-width: 0;
         }
 
         .vl-tabs__mobile-option {

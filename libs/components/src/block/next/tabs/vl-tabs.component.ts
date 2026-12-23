@@ -3,7 +3,8 @@ import { VlButtonComponent } from '@domg-wc/components/atom';
 import { SelectOption, VlSelectComponent } from '@domg-wc/components/form';
 import { vlMediaScreenSmall, vlResetStyles } from '@domg-wc/styles';
 import { CSSResult, html, TemplateResult } from 'lit';
-import { property } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
+import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { when } from 'lit/directives/when.js';
 import { VlTabLinkComponent } from './vl-tab-link.component';
@@ -31,6 +32,8 @@ export type TabChangeEventDetail = {
  * @property {string} label - Beschrijvende label voor de tabs container.
  * @property {boolean} noBorder - Verwijdert de rand onder de tabs.
  * @property {boolean} horizontalNavigation - Schakelt horizontale navigatie in voor <vl-tab-link-next>.
+ * @slot actions - Een actie naast de tabs, zoals een knop "Tab toevoegen". Ze is geen tab en staat buiten de tablist.
+ * @csspart actions - Het element rond het slot `actions`, bijvoorbeeld om de actie rechts uit te lijnen.
  * @fires vl-tab-change - Vuurt vóór de gebruiker naar een andere tab wisselt.
  *   Roep preventDefault() aan om de wissel te weigeren.
  * @fires vl-tab-click - Vuurt bij een klik, Enter of Spatie op een <vl-tab-next> en bij select(),
@@ -61,6 +64,9 @@ export class VlTabsComponent extends BaseLitElement {
 
     @property({ type: Number })
     private mobileDropdownFocusedIndex = -1;
+
+    @state()
+    private hasActions = false;
 
     private mobileMediaQuery?: MediaQueryList;
     
@@ -329,7 +335,12 @@ export class VlTabsComponent extends BaseLitElement {
     }
 
     protected renderDesktop(): TemplateResult {
-        return html`<div class="vl-tabs ${this.noBorder ? 'vl-tabs--no-border' : ''}">
+        const classes = {
+            'vl-tabs': true,
+            'vl-tabs--no-border': this.noBorder,
+            'vl-tabs--has-actions': this.hasActions,
+        };
+        return html`<div class="${classMap(classes)}">
                 <nav
                     id="tabs-nav"
                     aria-label="${ifDefined(this.label ? this.label : undefined)}"
@@ -344,9 +355,21 @@ export class VlTabsComponent extends BaseLitElement {
                             </ul>`,
                     )}
                 </nav>
+                ${this.renderActions()}
             </div>
             ${when(!this.horizontalNavigation, () => html` <slot name="panel"></slot> `)} `;
     }
+
+    // Never inside a <nav>: allTabs takes the first slot in a nav, and an action is not part of the tabs or the links.
+    private renderActions(): TemplateResult {
+        return html`<div part="actions" class="vl-tabs__actions">
+            <slot name="actions" @slotchange="${this.onActionsSlotChange}"></slot>
+        </div>`;
+    }
+
+    private onActionsSlotChange = (e: Event) => {
+        this.hasActions = (e.target as HTMLSlotElement).assignedElements().length > 0;
+    };
 
     private focusMobileOption(index: number): void {
         const option = this.shadowRoot?.querySelector<HTMLDivElement>(`#tab-option-${index}`);
@@ -370,7 +393,7 @@ export class VlTabsComponent extends BaseLitElement {
     };
 
     private onMobileListboxKeyDown = (e: KeyboardEvent) => {
-        if (!this.mobileDropdownOpen) return;
+        if (!this.mobileDropdownOpen || this.isFromActions(e)) return;
 
         const key = e.key.toLowerCase();
         if (this.horizontalNavigation) {
@@ -421,6 +444,12 @@ export class VlTabsComponent extends BaseLitElement {
         }
     };
 
+    // Keydowns from the actions slot also bubble through the host: Enter there runs the action, it never picks a tab.
+    private isFromActions(e: Event): boolean {
+        const actionsSlot = this.shadowRoot?.querySelector('slot[name="actions"]');
+        return !!actionsSlot && e.composedPath().includes(actionsSlot);
+    }
+
     // Keyboard of the mobile horizontal navigation (FLUX-739). The items are links, not listbox options: a choice
     // must not navigate by itself (WCAG 3.2.2) and a link must stay a link (WCAG 4.1.2), so no listbox or combobox
     // here. Because the list looks like a dropdown, the arrow keys, Home and End move the focus between the links, as
@@ -463,21 +492,24 @@ export class VlTabsComponent extends BaseLitElement {
         // See onMobileNavigationKeyDown and the documentation (FLUX-739) before changing this.
         return html`
             <div class="vl-tabs vl-tabs--mobile ${this.noBorder ? 'vl-tabs--no-border' : ''}">
-                <nav aria-label="${ifDefined(this.label || undefined)}">
-                    <vl-button
-                        icon="arrow-down-fat"
-                        icon-placement="after"
-                        tertiary
-                        block
-                        aria-expanded="${this.mobileDropdownOpen ? 'true' : 'false'}"
-                        class="vl-tabs__mobile-toggle"
-                        @click="${this.onMobileToggle}"
-                        >${selectedTabLabel}</vl-button
-                    >
-                    <ul class="vl-tabs__mobile-dropdown" ?hidden="${!this.mobileDropdownOpen}">
-                        <slot @slotchange="${this.onMobileSlotChange}"></slot>
-                    </ul>
-                </nav>
+                <div class="vl-tabs__mobile-row">
+                    <nav aria-label="${ifDefined(this.label || undefined)}">
+                        <vl-button
+                            icon="arrow-down-fat"
+                            icon-placement="after"
+                            tertiary
+                            block
+                            aria-expanded="${this.mobileDropdownOpen ? 'true' : 'false'}"
+                            class="vl-tabs__mobile-toggle"
+                            @click="${this.onMobileToggle}"
+                            >${selectedTabLabel}</vl-button
+                        >
+                        <ul class="vl-tabs__mobile-dropdown" ?hidden="${!this.mobileDropdownOpen}">
+                            <slot @slotchange="${this.onMobileSlotChange}"></slot>
+                        </ul>
+                    </nav>
+                    ${this.renderActions()}
+                </div>
             </div>
         `;
     }
@@ -489,18 +521,21 @@ export class VlTabsComponent extends BaseLitElement {
         }
         return html`
             <div class="vl-tabs vl-tabs--mobile ${this.noBorder ? 'vl-tabs--no-border' : ''}">
-                <vl-button
-                    icon="arrow-down-fat"
-                    icon-placement="after"
-                    tertiary
-                    block
-                    aria-expanded="${this.mobileDropdownOpen ? 'true' : 'false'}"
-                    aria-controls="tabs-dropdown"
-                    aria-haspopup="listbox"
-                    class="vl-tabs__mobile-toggle"
-                    @click="${this.onMobileToggle}"
-                    >${selectedTabLabel}</vl-button
-                >
+                <div class="vl-tabs__mobile-row">
+                    <vl-button
+                        icon="arrow-down-fat"
+                        icon-placement="after"
+                        tertiary
+                        block
+                        aria-expanded="${this.mobileDropdownOpen ? 'true' : 'false'}"
+                        aria-controls="tabs-dropdown"
+                        aria-haspopup="listbox"
+                        class="vl-tabs__mobile-toggle"
+                        @click="${this.onMobileToggle}"
+                        >${selectedTabLabel}</vl-button
+                    >
+                    ${this.renderActions()}
+                </div>
 
                 <div
                     id="tabs-dropdown"
